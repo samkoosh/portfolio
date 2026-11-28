@@ -9,6 +9,7 @@ import Matter from 'matter-js';
 // both apply the same poses, so the drum works in either mode.
 
 import { restOf } from './rest.js';
+import { DRUM_SPEED } from './drum.js';
 
 const { Engine, Bodies, Body, Composite } = Matter;
 
@@ -121,7 +122,7 @@ export function createLaundry(parts, frame, onPose) {
         acc -= STEP;
         // The drum starts turning at once and reaches full speed in under a second.
         const ramp = Math.min(1, (now - t0) / 800);
-        const rate = ramp * 0.0016;   // radians per millisecond
+        const rate = ramp * DRUM_SPEED;   // radians per millisecond
         Body.setPosition(drum, { x: frame.cx, y: frame.navelY });
         Body.setVelocity(drum, { x: 0, y: 0 });
         Body.setAngularVelocity(drum, rate * (1000 / 60));   // matter.js counts per 1/60 s
@@ -134,27 +135,44 @@ export function createLaundry(parts, frame, onPose) {
     raf = requestAnimationFrame(step);
   }
 
-  function putBack() {
-    if (state === 'home') return;
+  // Ease every part from where it is now to a set of target poses, turning
+  // each the short way round.
+  function glide(targets, ms, endState) {
     cancelAnimationFrame(raf);
-    state = 'returning';
-    const from = poses.map((p) => ({ ...p, da: Math.atan2(Math.sin(p.da), Math.cos(p.da)) }));
+    const from = poses.map((p, i) => {
+      const turn = Math.atan2(Math.sin(targets[i].da - p.da), Math.cos(targets[i].da - p.da));
+      return { ...p, da: targets[i].da - turn };
+    });
     const t0 = performance.now();
-    const ms = 1100;
     const ease = (k) => 1 - Math.pow(1 - k, 3);
     const step = (now) => {
       const k = Math.min(1, (now - t0) / ms);
       const e = ease(k);
-      poses = from.map((p) => ({ dx: p.dx * (1 - e), dy: p.dy * (1 - e), da: p.da * (1 - e) }));
+      poses = from.map((p, i) => {
+        const q = targets[i];
+        return { dx: p.dx + (q.dx - p.dx) * e, dy: p.dy + (q.dy - p.dy) * e, da: p.da + (q.da - p.da) * e };
+      });
       onPose(poses);
       if (k < 1) raf = requestAnimationFrame(step);
-      else { state = 'home'; poses = still(); onPose(poses); }
+      else { state = endState; poses = targets.map((q) => ({ ...q })); onPose(poses); }
     };
     raf = requestAnimationFrame(step);
   }
 
+  function putBack() {
+    if (state === 'home') return;
+    state = 'returning';
+    glide(still(), 1100, 'home');
+  }
+
+  // Glide into any arrangement, such as the parts spelling a name.
+  function arrange(targets) {
+    state = 'arranging';
+    glide(targets, 1400, 'arranged');
+  }
+
   return {
-    release, putBack,
+    release, putBack, arrange,
     get state() { return state; },
     get poses() { return poses; },
     // For tests: the deepest overlap right now, between two parts and between a part and the drum.

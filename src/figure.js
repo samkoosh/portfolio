@@ -83,6 +83,9 @@ export function createFigure(svg, onPick, { pins = true } = {}) {
   // separate with a small gap. Ghost: the other Vitruvian pose, legs straight down.
   const ghostLegs = [0, 1, 2, 3].map(() => el('rect', { class: 'ghost' }, body));
   const ghostFeet = [0, 1].map(() => el('rect', { class: 'ghost' }, body));
+  // The other arm pose too: straight out to the sides, touching the square.
+  const ghostArms = [0, 1, 2, 3].map(() => el('rect', { class: 'ghost' }, body));
+  const ghostHands = [0, 1].map(() => el('circle', { class: 'ghost' }, body));
 
   // Each arm and leg is two bars, upper and lower, with an elbow or knee gap.
   const legL = [part('legs', 'rect', {}), part('legs', 'rect', {})];
@@ -230,6 +233,23 @@ export function createFigure(svg, onPick, { pins = true } = {}) {
       shapes.push({ kind: 'rect', ghost: true, x: gx, y: legTop, w: limbW, h: seg });
       shapes.push({ kind: 'rect', ghost: true, x: gx, y: legTop + seg + gap, w: limbW, h: seg });
       shapes.push({ kind: 'rect', ghost: true, x: fx, y: GROUND - gFootH, w: fw, h: gFootH });
+    });
+
+    // Ghost arms: level with the shoulders, split at the elbow, the hands
+    // reaching the square's sides, as in the original drawing.
+    [-1, 1].forEach((dir, i) => {
+      const hcx = cx + dir * (H / 2 - handR0);
+      const x0 = cx + dir * (sw + gap);
+      const x1 = hcx - dir * (handR0 + gap);
+      const seg = (Math.abs(x1 - x0) - gap) / 2;
+      const y = armY - limbW / 2;
+      const near = dir < 0 ? x0 - seg : x0;
+      const far = dir < 0 ? x1 : x1 - seg;
+      set(ghostArms[i * 2], { x: near, y, width: seg, height: limbW });
+      set(ghostArms[i * 2 + 1], { x: far, y, width: seg, height: limbW });
+      set(ghostHands[i], { cx: hcx, cy: armY, r: handR0 });
+      shapes.push({ kind: 'rect', ghost: true, x: near, y, w: seg, h: limbW });
+      shapes.push({ kind: 'rect', ghost: true, x: far, y, w: seg, h: limbW });
     });
 
     set(head, { cx, cy: headCy, r: headR });

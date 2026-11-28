@@ -222,7 +222,6 @@ body.home { min-height: 100vh; min-height: 100dvh; }
 .body.is-static .part { cursor: default; pointer-events: none; }
 
 .lead { cursor: pointer; outline: none; }
-.lead polyline { fill: none; stroke: var(--ink); stroke-width: 1.4; transition: stroke 0.2s, stroke-width 0.2s; }
 .lead circle { fill: var(--paper); stroke: var(--ink); stroke-width: 2; transition: fill 0.2s; }
 .lead text {
   font: 700 24px var(--sans); text-transform: uppercase; letter-spacing: 0.12em; fill: var(--ink);
@@ -265,14 +264,16 @@ body.home { min-height: 100vh; min-height: 100dvh; }
 #figure .body .part { transition: opacity 0.6s; }
 body.is-3d .figure3d { opacity: 1; }
 body.is-3d #figure .body .part { opacity: 0; }   /* the ghost pose stays 2D */
-body.is-3d .lead polyline { opacity: 0; transition: opacity 0.4s; }
-.lead polyline { transition: opacity 0.4s; }
-.foot-links { display: flex; gap: 16px; align-items: baseline; }
+.foot-links { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px 16px; align-items: baseline; }
+.foot-links > * { white-space: nowrap; }
 .text-button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .text-button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 
 /* Ink splats (src/splats.js): behind everything, around the page edges. */
 .splats { position: absolute; top: 0; left: 0; z-index: -1; pointer-events: none; fill: var(--ink); }
 
-/* Laundry: while the parts are tumbling, the leader lines let go too. */
-body.is-released .lead polyline { opacity: 0; }
+/* While the parts are tumbling or spelling, the ghost pose steps aside. */
+.ghost { transition: opacity 0.5s; }
+body.is-released #figure .ghost { opacity: 0; }
+
+.outer-ring path { fill: none; stroke: var(--ink); stroke-width: 1.6; }
