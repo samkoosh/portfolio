@@ -2,8 +2,8 @@
 
 Sam Kushell's personal site.
 
-- `/` the landing page: the Vitruvian figure, centred, with indicator lines out to About, Portfolio and Projects.
-- `/about`, `/portfolio`, `/projects`: hand-written section pages.
+- `/` the landing page: the Vitruvian figure, centred, with indicator lines out to About, Timeline, Career and Projects.
+- `/about`, `/career`, `/projects`: hand-written section pages.
 - `/timeline`: a Bauhaus Vitruvian figure of Sam. Drag the year slider (or press play) and the figure ages from a baby to now. Click a body part to see that slice of the story: brain (what I know), hands (what I made), legs (what my body did), heart (people and parties), core (where I worked).
 - `/plain` the plain version: static HTML with no JavaScript, written for people in a hurry and for search and answer engines (it carries schema.org Person data).
 

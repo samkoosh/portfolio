@@ -10,7 +10,7 @@ export default defineConfig({
         plain: resolve(import.meta.dirname, 'plain.html'),
         timeline: resolve(import.meta.dirname, 'timeline.html'),
         about: resolve(import.meta.dirname, 'about.html'),
-        portfolio: resolve(import.meta.dirname, 'portfolio.html'),
+        career: resolve(import.meta.dirname, 'career.html'),
         projects: resolve(import.meta.dirname, 'projects.html'),
       },
     },

@@ -196,6 +196,7 @@ export function createFigure(svg, onPick, { pins = true } = {}) {
       brain: [cx + headR, headCy],
       heart: [cx + sw * 0.25 + headR * 0.32, chestY + (hipY - chestY) * 0.25],
       core: [cx - sw * 0.5, (chestY + hipY) / 2 - 4],
+      ground: [cx, GROUND + 1],
       handL: [hLx - handR0, hy],
       handR: [hRx + handR0, hy],
       legs: [cx + legStartX + lx * 0.6 + limbW / 2, legTop + ly * 0.6],
