@@ -49,7 +49,7 @@ export function createLaundry(parts, frame, onPose) {
       segs.push(Bodies.rectangle(cx + Math.cos(a) * (R + T / 2), cy + Math.sin(a) * (R + T / 2), len, T, { angle: a + Math.PI / 2 }));
     }
     drum = Body.create({ parts: segs, isStatic: true, friction: 0.9 });
-    // Paddles go in once the pile has settled at the bottom, clear of it.
+    // Paddles sit where no part is at rest (top, lower left, lower right).
     const pads = [];
     for (let i = 0; i < 3; i++) {
       const a = -Math.PI / 2 + (i / 3) * Math.PI * 2;
@@ -57,7 +57,7 @@ export function createLaundry(parts, frame, onPose) {
       pads.push(Bodies.rectangle(cx + Math.cos(a) * d, cy + Math.sin(a) * d, 18, 30, { angle: a }));
     }
     paddles = Body.create({ parts: pads, isStatic: true, friction: 0.9 });
-    Composite.add(engine.world, [drum, ...bodies.filter(Boolean)]);
+    Composite.add(engine.world, [drum, paddles, ...bodies.filter(Boolean)]);
   }
 
   function readPoses() {
@@ -101,13 +101,11 @@ export function createLaundry(parts, frame, onPose) {
     state = 'released';
     const t0 = performance.now();
     let last = t0;
-    let paddlesIn = false;
     const step = (now) => {
       const dt = Math.min(32, now - last);
       last = now;
-      // The drum sits still for a beat while things fall, then spins up.
-      const ramp = (now - t0 - 1100) / 1500;
-      if (ramp > 0 && !paddlesIn) { Composite.add(engine.world, paddles); paddlesIn = true; }
+      // The drum starts turning at once and reaches full speed in under a second.
+      const ramp = (now - t0) / 800;
       const omega = Math.min(1, Math.max(0, ramp)) * 0.0016 * dt;
       for (const d of [drum, paddles]) {
         Body.setAngle(d, d.angle + omega);
