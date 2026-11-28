@@ -93,6 +93,7 @@ export function createFigure3D(svg, model) {
       const g = new LineSegmentsGeometry().setPositions(pts);
       const ring = new LineSegments2(g, ink);
       ring.position.copy(mesh.position);
+      ring.userData = { centre: mesh.position.clone(), r: s.r };
       group.add(ring);
       silhouettes.push(ring);
     }
@@ -118,7 +119,13 @@ export function createFigure3D(svg, model) {
     );
     camera.up.set(0, 1, 0);
     camera.lookAt(target);
-    for (const ring of silhouettes) ring.quaternion.copy(camera.quaternion);
+    // Each outline sits on the sphere's camera-facing side, so the sphere's own
+    // facets can't bite into the inside of the line.
+    const toCam = new THREE.Vector3().subVectors(camera.position, target).normalize();
+    for (const ring of silhouettes) {
+      ring.quaternion.copy(camera.quaternion);
+      ring.position.copy(ring.userData.centre).addScaledVector(toCam, ring.userData.r * 1.02);
+    }
     renderer.render(scene, camera);
   }
 
