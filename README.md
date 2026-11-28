@@ -1,0 +1,27 @@
+# samkushell site
+
+Sam Kushell's personal site. Two pages:
+
+- `/` the fun version: a Bauhaus Vitruvian figure of Sam. Drag the year slider (or press play) and the figure ages from a baby to now. Click a body part to see that slice of the story: brain (what I know), hands (what I made), legs (what my body did), heart (people and parties), core (where I worked).
+- `/plain` the plain version: static HTML with no JavaScript, written for people in a hurry and for search and answer engines (it carries schema.org Person data).
+
+## Editing
+
+Everything on the figure page comes from `src/data/timeline.yaml`. Add or change an entry there and the figure, slider ticks and cards update. Field notes are at the top of that file.
+
+- `status: guess` shows a pink `?` on the card until Sam confirms it.
+- `status: private` keeps an entry off the site.
+- A blurb starting with `TODO(Sam)` shows as "Sam to write".
+- `person.born` is still a placeholder (the page assumes 1998 until it's set).
+
+The plain page is hand-written in `plain.html` and only lists confirmed facts.
+
+## Running
+
+```sh
+npm install
+npm run dev      # local preview at http://localhost:5173
+npm run build    # static output in dist/
+```
+
+Plain Vite, no framework. Deploys to Vercel or Netlify as a static site with zero config (`vercel.json` turns on clean URLs so `/plain` works).
