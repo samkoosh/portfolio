@@ -1,13 +1,14 @@
 :root {
-  --paper: #f1e8d6;
-  --paper-2: #e8dcc4;
-  --ink: #1b1a17;
-  --ink-2: #5b564c;
-  --red: #d6392b;
-  --blue: #1f4fa3;
-  --yellow: #f2b51d;
-  --pink: #e85fa0;
-  --teal: #2a9d8f;
+  /* Black and white for now. The colour names stay so colour can come back by changing these. */
+  --paper: #ffffff;
+  --paper-2: #f2f2f2;
+  --ink: #000000;
+  --ink-2: #555555;
+  --red: #000000;
+  --blue: #000000;
+  --yellow: #ffffff;
+  --pink: #000000;
+  --teal: #000000;
   --mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
   --sans: 'Jost', 'Futura', 'Century Gothic', system-ui, sans-serif;
 
@@ -24,8 +25,7 @@ body {
   margin: 0;
   color: var(--ink);
   background:
-    radial-gradient(circle at 1px 1px, rgba(27, 26, 23, 0.08) 1px, transparent 0) 0 0 / 14px 14px,
-    var(--paper);
+var(--paper);
   font-family: var(--sans);
   min-height: 100vh;
   display: flex;
@@ -84,17 +84,17 @@ a:hover { color: var(--red); }
 
 .ring { fill: none; stroke: var(--ink); stroke-width: 1.2; }
 .ground { stroke: var(--ink); stroke-width: 2; }
-.ghost { fill: none; stroke: var(--ink); opacity: 0.35; stroke-dasharray: 3 3; }
+.ghost { fill: none; stroke: var(--ink); stroke-width: 1; opacity: 0.35; stroke-dasharray: 3 3; }
 
 .part { cursor: pointer; transition: opacity 0.25s, filter 0.25s; outline: none; }
-line.part { stroke-linecap: round; }
 .part-brain { fill: var(--c-brain); stroke: var(--ink); stroke-width: 2; }
 .part-core { fill: var(--c-core); stroke: var(--ink); stroke-width: 2; }
-.part-heart { fill: var(--c-heart); stroke: var(--ink); stroke-width: 2; }
-line.part-hands { stroke: var(--ink); }
+.part-heart { fill: var(--paper); stroke: var(--ink); stroke-width: 2; }
+rect.part-hands { fill: var(--ink); }
 circle.part-hands { fill: var(--c-hands); stroke: var(--ink); stroke-width: 2; }
-line.part-legs { stroke: var(--ink); }
-circle.part-legs { fill: var(--yellow); stroke: var(--ink); stroke-width: 2; }
+rect.part-legs { fill: var(--ink); }
+polygon.part-legs { fill: var(--yellow); stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.part-core.pelvis { fill: var(--ink); }
 
 .part:hover, .part:focus-visible { filter: drop-shadow(3px 3px 0 var(--pink)); }
 .part.is-dim { opacity: 0.25; }
@@ -259,3 +259,9 @@ body.home { min-height: 100vh; min-height: 100dvh; }
 .page-head nav a[aria-current] { color: var(--red); }
 .plain h1.page-title { font-size: clamp(40px, 8vw, 72px); font-weight: 800; text-transform: uppercase; margin: 12px 0 8px; line-height: 0.95; }
 .home-nav[hidden] { display: none; }
+
+/* Black-and-white pass: no sun, and hover shows as weight instead of colour. */
+.sun { display: none; }
+.part-core.pelvis { fill: var(--paper); }
+.lead:hover text, .lead:focus-visible text { text-decoration: underline; text-decoration-thickness: 2px; }
+.part:hover, .part:focus-visible, .part.is-selected { filter: none; stroke-width: 4; }

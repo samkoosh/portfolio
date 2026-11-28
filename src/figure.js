@@ -42,6 +42,13 @@ function set(node, attrs) {
   for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, typeof v === 'number' ? v.toFixed(2) : v);
 }
 
+// A limb: a rectangle of width w laid from (x1, y1) to (x2, y2).
+function bar(node, x1, y1, x2, y2, w) {
+  const len = Math.hypot(x2 - x1, y2 - y1);
+  const deg = (Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI;
+  set(node, { x: x1, y: y1 - w / 2, width: len, height: w, transform: `rotate(${deg.toFixed(2)} ${x1.toFixed(2)} ${y1.toFixed(2)})` });
+}
+
 export function createFigure(svg, onPick, { pins = true } = {}) {
   const defs = el('defs', {}, svg);
   // Retro sun: warm gradient cut by horizontal slits that get fatter toward the bottom.
@@ -56,7 +63,7 @@ export function createFigure(svg, onPick, { pins = true } = {}) {
   }
 
   const backdrop = el('g', { class: 'backdrop' }, svg);
-  const sun = el('circle', { fill: 'url(#sun)', mask: 'url(#slits)', opacity: 0.55 }, backdrop);
+  const sun = el('circle', { class: 'sun', fill: 'url(#sun)', mask: 'url(#slits)', opacity: 0.55 }, backdrop);
   const ring = el('circle', { class: 'ring' }, backdrop);
   const square = el('rect', { class: 'ring' }, backdrop);
   el('line', { x1: 20, x2: 380, y1: GROUND + 1, y2: GROUND + 1, class: 'ground' }, backdrop);
@@ -72,17 +79,21 @@ export function createFigure(svg, onPick, { pins = true } = {}) {
     return node;
   };
 
-  // Ghost limbs: the second Vitruvian pose, drawn thin behind the main one.
-  const ghostArms = el('polyline', { class: 'ghost' }, body);
-  const ghostLegs = el('polyline', { class: 'ghost' }, body);
+  // Only circles, rectangles and triangles on the figure.
+  // Ghost limbs: the second Vitruvian pose, as dashed rectangles behind the main one.
+  const ghostArms = el('rect', { class: 'ghost' }, body);
+  const ghostLegL = el('rect', { class: 'ghost' }, body);
+  const ghostLegR = el('rect', { class: 'ghost' }, body);
 
-  const legL = part('legs', 'line', {});
-  const legR = part('legs', 'line', {});
-  const footL = part('legs', 'circle', {});
-  const footR = part('legs', 'circle', {});
-  const armL = part('hands', 'line', {});
-  const armR = part('hands', 'line', {});
-  const torso = part('core', 'path', {});
+  const legL = part('legs', 'rect', {});
+  const legR = part('legs', 'rect', {});
+  const footL = part('legs', 'polygon', {});
+  const footR = part('legs', 'polygon', {});
+  const armL = part('hands', 'rect', {});
+  const armR = part('hands', 'rect', {});
+  const pelvis = part('core', 'polygon', {});
+  pelvis.classList.add('pelvis');
+  const torso = part('core', 'polygon', {});
   const heart = part('heart', 'circle', {});
   const handL = part('hands', 'circle', {});
   const handR = part('hands', 'circle', {});
@@ -96,7 +107,7 @@ export function createFigure(svg, onPick, { pins = true } = {}) {
     labels[r].addEventListener('click', () => onPick(r));
   }
 
-  [head, torso, heart, armL, armR, handL, handR, legL, legR, footL, footR].forEach((n) => {
+  [head, torso, pelvis, heart, armL, armR, handL, handR, legL, legR, footL, footR].forEach((n) => {
     const t = el('title', {}, n);
     t.textContent = { brain: 'brain: what I know', core: 'core: where I worked', heart: 'heart: people and parties', hands: 'hands: what I made', legs: 'legs: what my body did' }[n.dataset.region];
   });
@@ -129,24 +140,31 @@ export function createFigure(svg, onPick, { pins = true } = {}) {
     const flat = 0;
     const armAngle = (a) => [Math.cos(a) * armLen, -Math.sin(a) * armLen];
     const [ax, ay] = armAngle(raise);
-    const [gx, gy] = armAngle(flat);
-    set(armL, { x1: cx - sw, y1: shoulderY, x2: cx - sw - ax, y2: shoulderY + ay, 'stroke-width': limb });
-    set(armR, { x1: cx + sw, y1: shoulderY, x2: cx + sw + ax, y2: shoulderY + ay, 'stroke-width': limb });
+    const [gx] = armAngle(flat);
+    bar(armL, cx - sw * 0.7, shoulderY + limb / 2, cx - sw - ax, shoulderY + ay, limb);
+    bar(armR, cx + sw * 0.7, shoulderY + limb / 2, cx + sw + ax, shoulderY + ay, limb);
     set(handL, { cx: cx - sw - ax, cy: shoulderY + ay, r: limb * 1.15 });
     set(handR, { cx: cx + sw + ax, cy: shoulderY + ay, r: limb * 1.15 });
-    set(ghostArms, { points: `${cx - sw - gx},${shoulderY + gy} ${cx + sw + gx},${shoulderY + gy}`, 'stroke-width': 1.2 });
+    set(ghostArms, { x: cx - sw - gx, y: shoulderY - limb / 2, width: 2 * (sw + gx), height: limb, transform: '' });
 
     const spread = 0.32 + 0.06 * Math.cos(t);
     const lx = Math.sin(spread) * legLen;
     const ly = Math.cos(spread) * legLen;
-    set(legL, { x1: cx - hw * 0.6, y1: hipY, x2: cx - hw * 0.6 - lx, y2: hipY + ly, 'stroke-width': limb * 1.3 });
-    set(legR, { x1: cx + hw * 0.6, y1: hipY, x2: cx + hw * 0.6 + lx, y2: hipY + ly, 'stroke-width': limb * 1.3 });
-    set(footL, { cx: cx - hw * 0.6 - lx, cy: hipY + ly, r: limb * 0.9 });
-    set(footR, { cx: cx + hw * 0.6 + lx, cy: hipY + ly, r: limb * 0.9 });
-    set(ghostLegs, { points: `${cx - hw * 0.6},${GROUND} ${cx - hw * 0.6},${hipY} ${cx + hw * 0.6},${hipY} ${cx + hw * 0.6},${GROUND}`, 'stroke-width': 1.2 });
+    const legW = limb * 1.3;
+    const fs = limb * 1.6;            // foot triangle size
+    bar(legL, cx - hw * 0.6, hipY, cx - hw * 0.6 - lx, hipY + ly - fs * 0.5, legW);
+    bar(legR, cx + hw * 0.6, hipY, cx + hw * 0.6 + lx, hipY + ly - fs * 0.5, legW);
+    const foot = (x) => `${x - fs},${GROUND} ${x + fs},${GROUND} ${x},${GROUND - fs * 1.2}`;
+    set(footL, { points: foot(cx - hw * 0.6 - lx) });
+    set(footR, { points: foot(cx + hw * 0.6 + lx) });
+    set(ghostLegL, { x: cx - hw * 0.6 - legW / 2, y: hipY, width: legW, height: legLen });
+    set(ghostLegR, { x: cx + hw * 0.6 - legW / 2, y: hipY, width: legW, height: legLen });
 
-    set(torso, { d: `M${cx - sw},${shoulderY} L${cx + sw},${shoulderY} L${cx + hw},${hipY} L${cx - hw},${hipY} Z` });
-    set(heart, { cx: cx + sw * 0.35, cy: shoulderY + (hipY - shoulderY) * 0.3, r: headR * 0.42 });
+    // Torso: a blue triangle point-down from the shoulders, over a black triangle point-up for the hips.
+    const waistY = hipY - (hipY - shoulderY) * 0.18;
+    set(torso, { points: `${cx - sw},${shoulderY} ${cx + sw},${shoulderY} ${cx},${hipY + limb * 0.4}` });
+    set(pelvis, { points: `${cx},${waistY} ${cx + hw * 1.15},${hipY + legW * 0.6} ${cx - hw * 1.15},${hipY + legW * 0.6}` });
+    set(heart, { cx: cx + sw * 0.3, cy: shoulderY + (hipY - shoulderY) * 0.25, r: headR * 0.38 });
     set(head, { cx, cy: headCy, r: headR });
 
     // Pins: a hairline from each part out to a label at the edge.
@@ -158,16 +176,16 @@ export function createFigure(svg, onPick, { pins = true } = {}) {
     };
     const anchors = {
       brain: [cx + headR, headCy],
-      heart: [cx + sw * 0.35 + headR * 0.42, shoulderY + (hipY - shoulderY) * 0.3],
-      core: [cx - sw, (shoulderY + hipY) / 2 + 6],
+      heart: [cx + sw * 0.3 + headR * 0.38, shoulderY + (hipY - shoulderY) * 0.25],
+      core: [cx - sw * 0.5, (shoulderY + hipY) / 2],
       handL: [cx - sw - ax - limb, shoulderY + ay],
       handR: [cx + sw + ax + limb, shoulderY + ay],
       legs: [cx + hw * 0.6 + lx * 0.6, hipY + ly * 0.6],
     };
     if (!pins) return anchors;
     pin('brain', cx + headR, headCy, 330, 1);
-    pin('heart', cx + sw * 0.35 + headR * 0.42, shoulderY + (hipY - shoulderY) * 0.3, 330, 1);
-    pin('core', cx - sw, (shoulderY + hipY) / 2 + 6, 70, -1);
+    pin('heart', cx + sw * 0.3 + headR * 0.38, shoulderY + (hipY - shoulderY) * 0.25, 330, 1);
+    pin('core', cx - sw * 0.5, (shoulderY + hipY) / 2, 70, -1);
     pin('hands', cx - sw - ax - limb, shoulderY + ay, 34, -1);
     pin('legs', cx + hw * 0.6 + lx * 0.6, hipY + ly * 0.6, 330, 1);
     return anchors;
