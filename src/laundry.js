@@ -91,6 +91,12 @@ export function createLaundry(parts, frame, onPose) {
       const p = poses[i];
       Body.setPosition(b, { x: rests[i].c[0] + p.dx, y: rests[i].c[1] + p.dy });
       Body.setAngle(b, (parts[i].kind === 'bar' ? rests[i].angle : 0) + p.da);
+      // A light burst out from the middle of the body, then gravity takes over.
+      const ox = b.position.x - frame.cx, oy = b.position.y - frame.navelY;
+      const d = Math.hypot(ox, oy) || 1;
+      const kick = 2.2 + Math.random() * 1.6;
+      Body.setVelocity(b, { x: (ox / d) * kick, y: (oy / d) * kick - 1.2 });
+      Body.setAngularVelocity(b, (Math.random() - 0.5) * 0.12);
     });
     state = 'released';
     const t0 = performance.now();
