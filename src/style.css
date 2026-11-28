@@ -24,8 +24,7 @@ html { background: var(--paper); }
 body {
   margin: 0;
   color: var(--ink);
-  background:
-var(--paper);
+  background: transparent;   /* html carries the paper, so splats can sit between */
   font-family: var(--sans);
   min-height: 100vh;
   display: flex;
@@ -271,3 +270,6 @@ body.is-3d .lead polyline { opacity: 0; transition: opacity 0.4s; }
 .foot-links { display: flex; gap: 16px; align-items: baseline; }
 .text-button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .text-button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+/* Ink splats (src/splats.js): behind everything, around the page edges. */
+.splats { position: absolute; top: 0; left: 0; z-index: -1; pointer-events: none; fill: var(--ink); }
