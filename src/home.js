@@ -67,3 +67,61 @@ if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
   };
   requestAnimationFrame(spin);
 }
+
+// 3D test: a button turns the person into a flat-shaded 3D model. The camera
+// starts dead front (where the model matches the drawing exactly), swings round
+// to a three-quarter view, then sways. Pressing again swings back and returns
+// to the drawing. The circle, square, ghost pose and labels stay 2D.
+const toggle = document.getElementById('toggle3d');
+let fig3d = null;
+let mode = '2d';
+let anim = 0;
+const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+
+function swing(fromYaw, toYaw, fromPitch, toPitch, ms, done) {
+  const t0 = performance.now();
+  cancelAnimationFrame(anim);
+  const step = (now) => {
+    const k = Math.min(1, (now - t0) / ms);
+    const e = ease(k);
+    fig3d.setView(fromYaw + (toYaw - fromYaw) * e, fromPitch + (toPitch - fromPitch) * e);
+    if (k < 1) anim = requestAnimationFrame(step);
+    else done?.();
+  };
+  anim = requestAnimationFrame(step);
+}
+
+let view = { yaw: 0, pitch: 0 };
+function sway() {
+  const t0 = performance.now();
+  const step = (now) => {
+    const s = (now - t0) / 1000;
+    view = { yaw: 0.65 + 0.35 * Math.sin(s * 0.5), pitch: 0.18 + 0.05 * Math.sin(s * 0.31) };
+    fig3d.setView(view.yaw, view.pitch);
+    anim = requestAnimationFrame(step);
+  };
+  anim = requestAnimationFrame(step);
+}
+
+toggle?.addEventListener('click', async () => {
+  if (!fig3d) {
+    const { createFigure3D } = await import('./figure3d.js');
+    fig3d = createFigure3D(svg, anchors);
+  }
+  if (mode === '2d') {
+    mode = '3d';
+    toggle.textContent = 'back to 2D';
+    fig3d.setView(0, 0);
+    document.body.classList.add('is-3d');
+    view = { yaw: 0.65, pitch: 0.18 };
+    swing(0, 0.65, 0, 0.18, 1400, () => { if (mode === '3d') sway(); });
+  } else {
+    mode = '2d';
+    toggle.textContent = 'view in 3D';
+    swing(view.yaw, 0, view.pitch, 0, 900, () => document.body.classList.remove('is-3d'));
+    view = { yaw: 0, pitch: 0 };
+  }
+});
+
+// Lets a test pin the 3D camera: window.__view3d(yaw, pitch).
+window.__view3d = (y, p) => { cancelAnimationFrame(anim); fig3d?.setView(y, p); };

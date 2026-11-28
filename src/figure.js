@@ -124,7 +124,6 @@ export function createFigure(svg, onPick, { pins = true } = {}) {
     const limb = Math.max(4, headR * 0.55);
     const span = H / 2;               // arm span equals height
     const armLen = span - sw;
-    const legLen = GROUND - hipY;
 
     // Vitruvian frame: square = height, circle centred on the navel.
     const R = (GROUND - navelY) * 1.0;
@@ -132,66 +131,94 @@ export function createFigure(svg, onPick, { pins = true } = {}) {
     set(sun, { cx, cy: navelY, r: R * 0.96 });
     set(square, { x: cx - H / 2, y: top, width: H, height: H });
 
+    // One gap size between every pair of neighbouring shapes.
     const gap = headR * 0.3;
     const limbW = limb * 1.3;
+    const shapes = [];   // every visible primitive, for the 3D version
 
-    // Shoulder line: no part drawn here, it only sets where the torso and arms start.
-    const barY = headCy + headR + gap;
-    const barH = limb * 0.5;
+    // Torso: one long triangle, point down at the hips, a gap under the head.
+    const chestY = headCy + headR + gap;
+    const torsoPts = [[cx - sw, chestY], [cx + sw, chestY], [cx, hipY]];
+    set(torso, { points: torsoPts.map((p) => p.join(',')).join(' ') });
+    shapes.push({ kind: 'tri', region: 'core', pts: torsoPts });
+    const heartC = [cx + sw * 0.25, chestY + (hipY - chestY) * 0.25];
+    const heartR = headR * 0.32;
+    set(heart, { cx: heartC[0], cy: heartC[1], r: heartR });
+    shapes.push({ kind: 'circle', region: 'heart', c: heartC, r: heartR, onTorso: true });
 
-    // Torso: one long triangle, point down at the hips. Heart in the upper chest.
-    const chestY = barY + barH + gap * 0.6;
-    set(torso, { points: `${cx - sw},${chestY} ${cx + sw},${chestY} ${cx},${hipY}` });
-    set(heart, { cx: cx + sw * 0.25, cy: chestY + (hipY - chestY) * 0.25, r: headR * 0.32 });
-
-    // Arms: separate bars angled up and out, hands floating just past them.
+    // Arms: bars angled up and out, starting a gap past the torso's top corners.
     const raise = 0.38 + 0.15 * Math.sin(t);
-    const armStart = sw * 1.1 + gap;
-    const reach = armLen * 0.78;
     const ux = Math.cos(raise), uy = -Math.sin(raise);
-    const shoulderMid = barY + barH / 2;
+    const armY = chestY + limbW / 2;               // arm's centre line meets the chest corner
+    const armStart = sw + gap + limbW / 2 * Math.abs(uy);
+    const reach = armLen * 0.74;
     const handR0 = limb * 0.95;
-    const handDist = armStart + reach + gap + handR0;
-    bar(armL, cx - armStart, shoulderMid, cx - armStart - ux * reach, shoulderMid + uy * reach, limbW);
-    bar(armR, cx + armStart, shoulderMid, cx + armStart + ux * reach, shoulderMid + uy * reach, limbW);
-    const hLx = cx - ux * handDist, hRx = cx + ux * handDist, hy = shoulderMid + uy * (handDist - armStart);
+    const handDist = reach + gap + handR0;
+    const arms = [];
+    for (const [arm, dir] of [[armL, -1], [armR, 1]]) {
+      const x0 = cx + dir * armStart;
+      const x1 = x0 + dir * ux * reach, y1 = armY + uy * reach;
+      bar(arm, x0, armY, x1, y1, limbW);
+      shapes.push({ kind: 'bar', region: 'hands', a: [x0, armY], b: [x1, y1], w: limbW });
+      arms.push([x0 + dir * ux * handDist, armY + uy * handDist]);
+    }
+    const [[hLx, hy], [hRx]] = arms;
     set(handL, { cx: hLx, cy: hy, r: handR0 });
     set(handR, { cx: hRx, cy: hy, r: handR0 });
+    shapes.push({ kind: 'circle', region: 'hands', c: [hLx, hy], r: handR0 });
+    shapes.push({ kind: 'circle', region: 'hands', c: [hRx, hy], r: handR0 });
 
-    // Legs: splayed bars from just under the torso's point, each with a foot bar set across its end.
-    const spread = 0.62 + 0.04 * Math.cos(t);
+    // Legs: splayed bars from just under the torso's point, a gap apart.
+    // Each foot's heel starts at the bottom of its leg and the toes point out;
+    // the leg length is solved so the bottom of the foot lands on the circle,
+    // like the open stance in the original drawing.
+    const spread = 0.5;
     const sx = Math.sin(spread), sy = Math.cos(spread);
     const footLen = limb * 3;
     const footW = limbW;
     const legTop = hipY + gap;
-    // Leg length chosen so the low end of each foot rests on the ground.
-    const legL0 = (GROUND - legTop - gap * sy - footW * sy / 2 - (footLen / 2) * sx) / sy;
-    const legStartX = limbW * 0.4;
+    const legStartX = gap / 2 + limbW / 2 / sy;
+    // Distance along the leg's axis from its top to the foot's sole.
+    const toSole = (L) => L + gap + footW;
+    // Solve |P(L) - centre| = R, where P is the point on the leg axis at toSole(L).
+    const px0 = legStartX, py0 = legTop - navelY;
+    const bq = 2 * (px0 * sx + py0 * sy);
+    const cq = px0 * px0 + py0 * py0 - R * R;
+    const dist = (-bq + Math.sqrt(bq * bq - 4 * cq)) / 2;
+    const legL0 = dist - gap - footW;
     let footTip = [cx, GROUND];
     for (const [leg, foot, dir] of [[legL, footL, -1], [legR, footR, 1]]) {
       const x0 = cx + dir * legStartX;
       const x1 = x0 + dir * sx * legL0, y1 = legTop + sy * legL0;
       bar(leg, x0, legTop, x1, y1, limbW);
-      // Foot centre sits a gap past the leg's end; the foot runs across the leg.
-      const fcx = x1 + dir * sx * (gap + footW / 2), fcy = y1 + sy * (gap + footW / 2);
-      const px = sy * (footLen / 2), py = -dir * sx * (footLen / 2);
-      bar(foot, fcx - px, fcy - py, fcx + px, fcy + py, footW);
-      if (dir > 0) footTip = [fcx + px + footW * 0.5 * sy, fcy + py + footW * 0.5 * sx];
+      shapes.push({ kind: 'bar', region: 'legs', a: [x0, legTop], b: [x1, y1], w: limbW });
+      // Foot: a gap below the leg's end, heel under the leg's inner edge, toes out.
+      const ox = dir * sy, oy = -sx;                    // outward, across the leg
+      const fy = gap + footW / 2;                       // down the leg to the foot's centre line
+      const hx = x1 + dir * sx * fy - ox * (limbW / 2), hyy = y1 + sy * fy - oy * (limbW / 2);
+      const tx = hx + ox * footLen, ty = hyy + oy * footLen;
+      bar(foot, hx, hyy, tx, ty, footW);
+      shapes.push({ kind: 'bar', region: 'legs', a: [hx, hyy], b: [tx, ty], w: footW });
+      if (dir > 0) footTip = [tx + ox * 2, ty + oy * 2];
     }
     const lx = sx * legL0, ly = sy * legL0;
 
-    // Ghost pose: the other Vitruvian stance.
+    // Ghost pose: the other Vitruvian stance, two straight legs on the square's base.
     const gFootH = limbW;
-    // Two straight legs side by side, each on its own block foot, with a gap between.
     [-1, 1].forEach((dir, i) => {
-      const apart = limbW * 0.9;     // half the space between the two legs
-      const lx0 = cx + dir * (apart + limbW / 2);
-      set(ghostLegs[i], { x: lx0 - limbW / 2, y: legTop, width: limbW, height: GROUND - gFootH - gap - legTop });
+      const apart = gap / 2;
+      const gx = dir < 0 ? cx - apart - limbW : cx + apart;
+      const gh = GROUND - gFootH - gap - legTop;
+      set(ghostLegs[i], { x: gx, y: legTop, width: limbW, height: gh });
       const fw = limbW * 2;
-      set(ghostFeet[i], { x: dir < 0 ? cx - apart - fw : cx + apart, y: GROUND - gFootH, width: fw, height: gFootH });
+      const fx = dir < 0 ? cx - apart - fw : cx + apart;
+      set(ghostFeet[i], { x: fx, y: GROUND - gFootH, width: fw, height: gFootH });
+      shapes.push({ kind: 'rect', ghost: true, x: gx, y: legTop, w: limbW, h: gh });
+      shapes.push({ kind: 'rect', ghost: true, x: fx, y: GROUND - gFootH, w: fw, h: gFootH });
     });
 
     set(head, { cx, cy: headCy, r: headR });
+    shapes.push({ kind: 'circle', region: 'brain', c: [cx, headCy], r: headR });
 
     // Pins: a hairline from each part out to a label at the edge.
     const pin = (r, x, y, lx2, side) => {
@@ -202,10 +229,12 @@ export function createFigure(svg, onPick, { pins = true } = {}) {
     };
     const anchors = {
       brain: [cx + headR, headCy],
-      heart: [cx + sw * 0.25 + headR * 0.32, chestY + (hipY - chestY) * 0.25],
+      heart: [heartC[0] + heartR, heartC[1]],
       core: [cx - sw * 0.5, (chestY + hipY) / 2 - 4],
       ground: [cx, GROUND + 1],
       ring: [cx, navelY, R],
+      shapes,
+      frame: { cx, navelY, R, top, H, ground: GROUND },
       footR: footTip,
       headTop: [cx, headCy - headR],
       handL: [hLx - handR0, hy],
@@ -214,7 +243,7 @@ export function createFigure(svg, onPick, { pins = true } = {}) {
     };
     if (!pins) return anchors;
     pin('brain', cx + headR, headCy, 330, 1);
-    pin('heart', cx + sw * 0.25 + headR * 0.32, chestY + (hipY - chestY) * 0.25, 330, 1);
+    pin('heart', heartC[0] + heartR, heartC[1], 330, 1);
     pin('core', cx - sw * 0.5, (chestY + hipY) / 2 - 4, 70, -1);
     pin('hands', hLx - handR0, hy, 34, -1);
     pin('legs', cx + legStartX + lx * 0.6 + limbW / 2, legTop + ly * 0.6, 330, 1);

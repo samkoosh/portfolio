@@ -259,3 +259,15 @@ body.home { min-height: 100vh; min-height: 100dvh; }
 .part:hover, .part:focus-visible, .part.is-selected { filter: none; stroke-width: 4; }
 
 .orbit { fill: var(--ink); }
+
+/* 3D test */
+.home-stage { position: relative; }
+.figure3d { position: absolute; pointer-events: none; opacity: 0; transition: opacity 0.6s; }
+#figure .body .part { transition: opacity 0.6s; }
+body.is-3d .figure3d { opacity: 1; }
+body.is-3d #figure .body .part { opacity: 0; }   /* the ghost pose stays 2D */
+body.is-3d .lead polyline { opacity: 0; transition: opacity 0.4s; }
+.lead polyline { transition: opacity 0.4s; }
+.foot-links { display: flex; gap: 16px; align-items: baseline; }
+.text-button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.text-button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
