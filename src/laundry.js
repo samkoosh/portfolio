@@ -16,14 +16,19 @@ export function createLaundry(parts, frame, onPose) {
   const rests = parts.map(restOf);
   const still = () => parts.map(() => ({ dx: 0, dy: 0, da: 0 }));
   let poses = still();
-  let engine = null, bodies = [], drum = null, paddles = null;
+  let engine = null, bodies = [], drum = null;
   // The heart rides on the torso (it overlaps it, so it can't be its own body).
   const torsoIx = parts.findIndex((s) => s.kind === 'tri');
   let raf = 0, state = 'home';
 
   function build() {
-    engine = Engine.create({ gravity: { x: 0, y: 1, scale: 0.0012 } });
-    const opts = { friction: 0.6, frictionAir: 0.004, restitution: 0.35, density: 0.002 };
+    // More solver passes than the default, so a pile of parts stays solid
+    // instead of sinking into itself.
+    engine = Engine.create({
+      gravity: { x: 0, y: 1, scale: 0.0012 },
+      positionIterations: 14, velocityIterations: 10,
+    });
+    const opts = { friction: 0.5, frictionAir: 0.006, restitution: 0.2, density: 0.002, slop: 0.01 };
     bodies = parts.map((s, i) => {
       const { c, angle } = rests[i];
       if (s.onTorso) return null;
@@ -48,16 +53,20 @@ export function createLaundry(parts, frame, onPose) {
       const len = (2 * Math.PI * (R + T / 2)) / N + 2;
       segs.push(Bodies.rectangle(cx + Math.cos(a) * (R + T / 2), cy + Math.sin(a) * (R + T / 2), len, T, { angle: a + Math.PI / 2 }));
     }
-    drum = Body.create({ parts: segs, isStatic: true, friction: 0.9 });
     // Paddles sit where no part is at rest (top, lower left, lower right).
-    const pads = [];
     for (let i = 0; i < 3; i++) {
       const a = -Math.PI / 2 + (i / 3) * Math.PI * 2;
       const d = R - 9;
-      pads.push(Bodies.rectangle(cx + Math.cos(a) * d, cy + Math.sin(a) * d, 18, 30, { angle: a }));
+      segs.push(Bodies.rectangle(cx + Math.cos(a) * d, cy + Math.sin(a) * d, 18, 30, { angle: a }));
     }
-    paddles = Body.create({ parts: pads, isStatic: true, friction: 0.9 });
-    Composite.add(engine.world, [drum, paddles, ...bodies.filter(Boolean)]);
+    // A moving body, not a static one: the solver then knows how fast the wall
+    // is going and pushes parts out cleanly, instead of the wall teleporting
+    // into them each step. It is far too heavy to be shoved, and is pinned to
+    // the centre every step.
+    drum = Body.create({ parts: segs, friction: 0.9, frictionAir: 0 });
+    Body.setMass(drum, 1e7);
+    Body.setInertia(drum, Infinity);
+    Composite.add(engine.world, [drum, ...bodies.filter(Boolean)]);
   }
 
   function readPoses() {
@@ -101,17 +110,23 @@ export function createLaundry(parts, frame, onPose) {
     state = 'released';
     const t0 = performance.now();
     let last = t0;
+    // Fixed small steps, whatever the frame rate, so fast parts can't pass
+    // through each other or the drum wall between frames.
+    const STEP = 1000 / 240;
+    let acc = 0;
     const step = (now) => {
-      const dt = Math.min(32, now - last);
+      acc += Math.min(50, now - last);
       last = now;
-      // The drum starts turning at once and reaches full speed in under a second.
-      const ramp = (now - t0) / 800;
-      const omega = Math.min(1, Math.max(0, ramp)) * 0.0016 * dt;
-      for (const d of [drum, paddles]) {
-        Body.setAngle(d, d.angle + omega);
-        Body.setAngularVelocity(d, omega);
+      while (acc >= STEP) {
+        acc -= STEP;
+        // The drum starts turning at once and reaches full speed in under a second.
+        const ramp = Math.min(1, (now - t0) / 800);
+        const rate = ramp * 0.0016;   // radians per millisecond
+        Body.setPosition(drum, { x: frame.cx, y: frame.navelY });
+        Body.setVelocity(drum, { x: 0, y: 0 });
+        Body.setAngularVelocity(drum, rate * (1000 / 60));   // matter.js counts per 1/60 s
+        Engine.update(engine, STEP);
       }
-      Engine.update(engine, dt);
       readPoses();
       onPose(poses);
       raf = requestAnimationFrame(step);
@@ -138,5 +153,17 @@ export function createLaundry(parts, frame, onPose) {
     raf = requestAnimationFrame(step);
   }
 
-  return { release, putBack, get state() { return state; }, get poses() { return poses; } };
+  return {
+    release, putBack,
+    get state() { return state; },
+    get poses() { return poses; },
+    // For tests: the deepest overlap right now, between two parts and between a part and the drum.
+    get overlap() {
+      if (!engine) return { parts: 0, wall: 0 };
+      const live = engine.pairs.list.filter((p) => p.isActive);
+      const isDrum = (p) => p.bodyA.parent === drum || p.bodyB.parent === drum;
+      const deepest = (list) => Math.max(0, ...list.map((p) => p.collision.depth));
+      return { parts: deepest(live.filter((p) => !isDrum(p))), wall: deepest(live.filter(isDrum)) };
+    },
+  };
 }

@@ -151,6 +151,7 @@ releaseBtn?.addEventListener('click', async () => {
     const [{ createLaundry }, rest] = await Promise.all([import('./laundry.js'), import('./rest.js')]);
     restMod = rest;
     laundry = createLaundry(parts, anchors.frame, applyPoses);
+    window.__laundry = laundry;
   }
   if (laundry.state === 'released') {
     laundry.putBack();

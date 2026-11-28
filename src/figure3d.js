@@ -124,14 +124,16 @@ export function createFigure3D(svg, model) {
     }
   }
 
-  // Apply laundry poses: shift each pivot and turn it in the drawing's plane,
-  // plus a little tumble out of the plane so the parts read as solids.
+  // Apply laundry poses: shift each pivot and turn it in the drawing's plane.
+  // The physics is flat, and every solid is a straight extrusion of its 2D
+  // shape centred on the same plane, so parts that don't overlap in 2D can't
+  // pass through each other in 3D. Any tilt out of the plane would break that.
   function setPose(poses) {
     poses.forEach((p, i) => {
       const pv = pivots[i];
       if (!pv) return;
       pv.position.set(pv.userData.rest.x + p.dx, pv.userData.rest.y - p.dy, 0);
-      pv.rotation.set(p.da * 0.35, p.da * 0.5, -p.da);
+      pv.rotation.set(0, 0, -p.da);
     });
     render();
   }
