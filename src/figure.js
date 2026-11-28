@@ -81,15 +81,16 @@ export function createFigure(svg, onPick, { pins = true } = {}) {
 
   // Drawn from Sam's sketch: only circles, rectangles and triangles, each part
   // separate with a small gap. Ghost: the other Vitruvian pose, legs straight down.
-  const ghostLegs = [0, 1].map(() => el('rect', { class: 'ghost' }, body));
+  const ghostLegs = [0, 1, 2, 3].map(() => el('rect', { class: 'ghost' }, body));
   const ghostFeet = [0, 1].map(() => el('rect', { class: 'ghost' }, body));
 
-  const legL = part('legs', 'rect', {});
-  const legR = part('legs', 'rect', {});
+  // Each arm and leg is two bars, upper and lower, with an elbow or knee gap.
+  const legL = [part('legs', 'rect', {}), part('legs', 'rect', {})];
+  const legR = [part('legs', 'rect', {}), part('legs', 'rect', {})];
   const footL = part('legs', 'rect', {});
   const footR = part('legs', 'rect', {});
-  const armL = part('hands', 'rect', {});
-  const armR = part('hands', 'rect', {});
+  const armL = [part('hands', 'rect', {}), part('hands', 'rect', {})];
+  const armR = [part('hands', 'rect', {}), part('hands', 'rect', {})];
   const torso = part('core', 'polygon', {});
   const heart = part('heart', 'circle', {});
   const handL = part('hands', 'circle', {});
@@ -104,7 +105,7 @@ export function createFigure(svg, onPick, { pins = true } = {}) {
     labels[r].addEventListener('click', () => onPick(r));
   }
 
-  [head, torso, heart, armL, armR, handL, handR, legL, legR, footL, footR].forEach((n) => {
+  [head, torso, heart, ...armL, ...armR, handL, handR, ...legL, ...legR, footL, footR].forEach((n) => {
     const t = el('title', {}, n);
     t.textContent = { brain: 'brain: what I know', core: 'core: where I worked', heart: 'heart: people and parties', hands: 'hands: what I made', legs: 'legs: what my body did' }[n.dataset.region];
   });
@@ -136,15 +137,28 @@ export function createFigure(svg, onPick, { pins = true } = {}) {
     const limbW = limb * 1.3;
     const shapes = [];   // every visible primitive, for the 3D version
 
+    // A limb from (x0, y0) to (x1, y1), split in two at the elbow or knee,
+    // with the same gap as everywhere else.
+    const jointed = ([upper, lower], region, x0, y0, x1, y1) => {
+      const len = Math.hypot(x1 - x0, y1 - y0);
+      const k = (len - gap) / 2 / len;
+      const mx = x0 + (x1 - x0) * k, my = y0 + (y1 - y0) * k;
+      const nx = x1 - (x1 - x0) * k, ny = y1 - (y1 - y0) * k;
+      bar(upper, x0, y0, mx, my, limbW);
+      bar(lower, nx, ny, x1, y1, limbW);
+      shapes.push({ kind: 'bar', region, a: [x0, y0], b: [mx, my], w: limbW, el: upper });
+      shapes.push({ kind: 'bar', region, a: [nx, ny], b: [x1, y1], w: limbW, el: lower });
+    };
+
     // Torso: one long triangle, point down at the hips, a gap under the head.
     const chestY = headCy + headR + gap;
     const torsoPts = [[cx - sw, chestY], [cx + sw, chestY], [cx, hipY]];
     set(torso, { points: torsoPts.map((p) => p.join(',')).join(' ') });
-    shapes.push({ kind: 'tri', region: 'core', pts: torsoPts });
+    shapes.push({ kind: 'tri', region: 'core', pts: torsoPts, el: torso });
     const heartC = [cx + sw * 0.25, chestY + (hipY - chestY) * 0.25];
     const heartR = headR * 0.32;
     set(heart, { cx: heartC[0], cy: heartC[1], r: heartR });
-    shapes.push({ kind: 'circle', region: 'heart', c: heartC, r: heartR, onTorso: true });
+    shapes.push({ kind: 'circle', region: 'heart', c: heartC, r: heartR, onTorso: true, el: heart });
 
     // Arms: bars angled up and out, starting a gap past the torso's top corners.
     const raise = 0.38 + 0.15 * Math.sin(t);
@@ -158,15 +172,14 @@ export function createFigure(svg, onPick, { pins = true } = {}) {
     for (const [arm, dir] of [[armL, -1], [armR, 1]]) {
       const x0 = cx + dir * armStart;
       const x1 = x0 + dir * ux * reach, y1 = armY + uy * reach;
-      bar(arm, x0, armY, x1, y1, limbW);
-      shapes.push({ kind: 'bar', region: 'hands', a: [x0, armY], b: [x1, y1], w: limbW });
+      jointed(arm, 'hands', x0, armY, x1, y1);
       arms.push([x0 + dir * ux * handDist, armY + uy * handDist]);
     }
     const [[hLx, hy], [hRx]] = arms;
     set(handL, { cx: hLx, cy: hy, r: handR0 });
     set(handR, { cx: hRx, cy: hy, r: handR0 });
-    shapes.push({ kind: 'circle', region: 'hands', c: [hLx, hy], r: handR0 });
-    shapes.push({ kind: 'circle', region: 'hands', c: [hRx, hy], r: handR0 });
+    shapes.push({ kind: 'circle', region: 'hands', c: [hLx, hy], r: handR0, el: handL });
+    shapes.push({ kind: 'circle', region: 'hands', c: [hRx, hy], r: handR0, el: handR });
 
     // Legs: splayed bars from just under the torso's point, a gap apart.
     // Each foot's heel starts at the bottom of its leg and the toes point out;
@@ -190,15 +203,14 @@ export function createFigure(svg, onPick, { pins = true } = {}) {
     for (const [leg, foot, dir] of [[legL, footL, -1], [legR, footR, 1]]) {
       const x0 = cx + dir * legStartX;
       const x1 = x0 + dir * sx * legL0, y1 = legTop + sy * legL0;
-      bar(leg, x0, legTop, x1, y1, limbW);
-      shapes.push({ kind: 'bar', region: 'legs', a: [x0, legTop], b: [x1, y1], w: limbW });
+      jointed(leg, 'legs', x0, legTop, x1, y1);
       // Foot: a gap below the leg's end, heel under the leg's inner edge, toes out.
       const ox = dir * sy, oy = -sx;                    // outward, across the leg
       const fy = gap + footW / 2;                       // down the leg to the foot's centre line
       const hx = x1 + dir * sx * fy - ox * (limbW / 2), hyy = y1 + sy * fy - oy * (limbW / 2);
       const tx = hx + ox * footLen, ty = hyy + oy * footLen;
       bar(foot, hx, hyy, tx, ty, footW);
-      shapes.push({ kind: 'bar', region: 'legs', a: [hx, hyy], b: [tx, ty], w: footW });
+      shapes.push({ kind: 'bar', region: 'legs', a: [hx, hyy], b: [tx, ty], w: footW, el: foot });
       if (dir > 0) footTip = [tx + ox * 2, ty + oy * 2];
     }
     const lx = sx * legL0, ly = sy * legL0;
@@ -209,16 +221,19 @@ export function createFigure(svg, onPick, { pins = true } = {}) {
       const apart = gap / 2;
       const gx = dir < 0 ? cx - apart - limbW : cx + apart;
       const gh = GROUND - gFootH - gap - legTop;
-      set(ghostLegs[i], { x: gx, y: legTop, width: limbW, height: gh });
+      const seg = (gh - gap) / 2;
+      set(ghostLegs[i * 2], { x: gx, y: legTop, width: limbW, height: seg });
+      set(ghostLegs[i * 2 + 1], { x: gx, y: legTop + seg + gap, width: limbW, height: seg });
       const fw = limbW * 2;
       const fx = dir < 0 ? cx - apart - fw : cx + apart;
       set(ghostFeet[i], { x: fx, y: GROUND - gFootH, width: fw, height: gFootH });
-      shapes.push({ kind: 'rect', ghost: true, x: gx, y: legTop, w: limbW, h: gh });
+      shapes.push({ kind: 'rect', ghost: true, x: gx, y: legTop, w: limbW, h: seg });
+      shapes.push({ kind: 'rect', ghost: true, x: gx, y: legTop + seg + gap, w: limbW, h: seg });
       shapes.push({ kind: 'rect', ghost: true, x: fx, y: GROUND - gFootH, w: fw, h: gFootH });
     });
 
     set(head, { cx, cy: headCy, r: headR });
-    shapes.push({ kind: 'circle', region: 'brain', c: [cx, headCy], r: headR });
+    shapes.push({ kind: 'circle', region: 'brain', c: [cx, headCy], r: headR, el: head });
 
     // Pins: a hairline from each part out to a label at the edge.
     const pin = (r, x, y, lx2, side) => {

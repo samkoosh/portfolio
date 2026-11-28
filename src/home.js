@@ -107,6 +107,7 @@ toggle?.addEventListener('click', async () => {
   if (!fig3d) {
     const { createFigure3D } = await import('./figure3d.js');
     fig3d = createFigure3D(svg, anchors);
+    if (laundry) fig3d.setPose(laundry.poses);
   }
   if (mode === '2d') {
     mode = '3d';
@@ -120,6 +121,46 @@ toggle?.addEventListener('click', async () => {
     toggle.textContent = 'view in 3D';
     swing(view.yaw, 0, view.pitch, 0, 900, () => document.body.classList.remove('is-3d'));
     view = { yaw: 0, pitch: 0 };
+  }
+});
+
+// Laundry: "release" drops every part of the person into the circle, which
+// then turns like a washing machine drum and tosses them about. "put back"
+// eases them all home. The same poses drive the drawing and the 3D model.
+const parts = anchors.shapes.filter((s) => !s.ghost);
+const releaseBtn = document.getElementById('release');
+let laundry = null;
+let restMod = null;
+
+function applyPoses(poses) {
+  poses.forEach((p, i) => {
+    const s = parts[i];
+    const el = s.el;
+    if (el.dataset.rest === undefined) el.dataset.rest = el.getAttribute('transform') || '';
+    const home = p.dx === 0 && p.dy === 0 && p.da === 0;
+    if (home) { el.setAttribute('transform', el.dataset.rest); return; }
+    const [cx, cy] = restMod.restOf(s).c;
+    const deg = (p.da * 180) / Math.PI;
+    el.setAttribute('transform', `translate(${p.dx.toFixed(2)} ${p.dy.toFixed(2)}) rotate(${deg.toFixed(2)} ${cx.toFixed(2)} ${cy.toFixed(2)}) ${el.dataset.rest}`);
+  });
+  fig3d?.setPose(poses);
+}
+
+releaseBtn?.addEventListener('click', async () => {
+  if (!laundry) {
+    const [{ createLaundry }, rest] = await Promise.all([import('./laundry.js'), import('./rest.js')]);
+    restMod = rest;
+    laundry = createLaundry(parts, anchors.frame, applyPoses);
+  }
+  if (laundry.state === 'released') {
+    laundry.putBack();
+    releaseBtn.textContent = 'release';
+    // Labels come back once everyone is home.
+    setTimeout(() => { if (laundry.state === 'home') document.body.classList.remove('is-released'); }, 1150);
+  } else {
+    laundry.release();
+    releaseBtn.textContent = 'put back';
+    document.body.classList.add('is-released');
   }
 });
 

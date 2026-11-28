@@ -273,3 +273,6 @@ body.is-3d .lead polyline { opacity: 0; transition: opacity 0.4s; }
 
 /* Ink splats (src/splats.js): behind everything, around the page edges. */
 .splats { position: absolute; top: 0; left: 0; z-index: -1; pointer-events: none; fill: var(--ink); }
+
+/* Laundry: while the parts are tumbling, the leader lines let go too. */
+body.is-released .lead polyline { opacity: 0; }

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
+import { restOf } from './rest.js';
 
 // An unshaded 3D version of the figure (the person only, not the circle,
 // square or ghost pose). Every solid is an extrusion of its 2D shape along z,
@@ -43,60 +44,96 @@ export function createFigure3D(svg, model) {
   const group = new THREE.Group();
   scene.add(group);
 
-  const edgeLines = (geo, matrix) => {
+  // Each part lives in its own pivot group, placed at the part's resting
+  // centre, so a pose { dx, dy, da } from the laundry drum can move and turn it.
+  const edgeLines = (geo, parent, matrix) => {
     const edges = new THREE.EdgesGeometry(geo, 20);
     const g = new LineSegmentsGeometry().fromEdgesGeometry(edges);
     const line = new LineSegments2(g, ink);
     if (matrix) line.applyMatrix4(matrix);
-    group.add(line);
+    parent.add(line);
   };
 
   // Torso depth sets the scale of everything else.
   const tri = shapes.find((s) => s.kind === 'tri');
   const torsoDepth = Math.abs(tri.pts[1][0] - tri.pts[0][0]) * 0.55;
 
+  // Outline for a sphere: a circle that always faces the camera, its silhouette.
+  // The low-poly sphere sits just inside it, so from the front it reads as the 2D circle.
+  function addRing(mesh, r) {
+    const pts = [];
+    const N = 64;
+    for (let i = 0; i < N; i++) {
+      const a0 = (i / N) * Math.PI * 2, a1 = ((i + 1) / N) * Math.PI * 2;
+      pts.push(Math.cos(a0) * r, Math.sin(a0) * r, 0, Math.cos(a1) * r, Math.sin(a1) * r, 0);
+    }
+    const ring = new LineSegments2(new LineSegmentsGeometry().setPositions(pts), ink);
+    ring.userData = { mesh, r };
+    scene.add(ring);   // placed in world space every frame
+    silhouettes.push(ring);
+  }
+
+  const pivots = [];      // one per non-ghost shape, in order (null: rides on another)
   const silhouettes = []; // spheres get a camera-facing outline circle
+  let torsoPivot = null;
   for (const s of shapes) {
     if (s.ghost) continue;
+    const c0 = restOf(s).c;
+    if (s.onTorso && torsoPivot) {
+      // The heart rides on the torso, so it shares the torso's pivot.
+      const t0 = torsoPivot.userData.rest;
+      const geo = new THREE.IcosahedronGeometry(s.r, 1);
+      const mesh = new THREE.Mesh(geo, solid);
+      mesh.position.set(c0[0] - t0.x, -c0[1] - t0.y, torsoDepth / 2 + s.r * 0.7);
+      torsoPivot.add(mesh);
+      addRing(mesh, s.r);
+      pivots.push(null);
+      continue;
+    }
+    const pivot = new THREE.Group();
+    pivot.position.set(c0[0], -c0[1], 0);
+    pivot.userData.rest = pivot.position.clone();
+    group.add(pivot);
+    pivots.push(pivot);
+    if (s.kind === 'tri') torsoPivot = pivot;
+    // Children are built in world space, then shifted so the pivot is their origin.
+    const local = new THREE.Matrix4().makeTranslation(-c0[0], c0[1], 0);
     if (s.kind === 'tri') {
       const shape = new THREE.Shape(s.pts.map(([x, y]) => new THREE.Vector2(x, -y)));
       const geo = new THREE.ExtrudeGeometry(shape, { depth: torsoDepth, bevelEnabled: false });
-      geo.translate(0, 0, -torsoDepth / 2);
-      group.add(new THREE.Mesh(geo, solid));
-      edgeLines(geo);
+      geo.translate(-c0[0], c0[1], -torsoDepth / 2);
+      pivot.add(new THREE.Mesh(geo, solid));
+      edgeLines(geo, pivot);
     } else if (s.kind === 'bar') {
       const [ax, ay] = s.a, [bx, by] = s.b;
       const len = Math.hypot(bx - ax, by - ay);
       const geo = new THREE.BoxGeometry(len, s.w, s.w);
       const m = new THREE.Matrix4()
         .makeRotationZ(-Math.atan2(by - ay, bx - ax))
-        .setPosition((ax + bx) / 2, -(ay + by) / 2, 0);
+        .setPosition((ax + bx) / 2, -(ay + by) / 2, 0)
+        .premultiply(local);
       const mesh = new THREE.Mesh(geo, solid);
       mesh.applyMatrix4(m);
-      group.add(mesh);
-      edgeLines(geo, m);
+      pivot.add(mesh);
+      edgeLines(geo, pivot, m);
     } else if (s.kind === 'circle') {
       const geo = new THREE.IcosahedronGeometry(s.r, 1);
       const mesh = new THREE.Mesh(geo, solid);
-      // The heart sits on the chest, poking out of the torso's front face.
-      const z = s.onTorso ? torsoDepth / 2 + s.r * 0.7 : 0;
-      mesh.position.set(s.c[0], -s.c[1], z);
-      group.add(mesh);
-      // Outline: a circle that always faces the camera, the sphere's silhouette.
-      // The low-poly sphere sits just inside it, so from the front it reads as the 2D circle.
-      const pts = [];
-      const N = 64;
-      for (let i = 0; i < N; i++) {
-        const a0 = (i / N) * Math.PI * 2, a1 = ((i + 1) / N) * Math.PI * 2;
-        pts.push(Math.cos(a0) * s.r, Math.sin(a0) * s.r, 0, Math.cos(a1) * s.r, Math.sin(a1) * s.r, 0);
-      }
-      const g = new LineSegmentsGeometry().setPositions(pts);
-      const ring = new LineSegments2(g, ink);
-      ring.position.copy(mesh.position);
-      ring.userData = { centre: mesh.position.clone(), r: s.r };
-      group.add(ring);
-      silhouettes.push(ring);
+      pivot.add(mesh);
+      addRing(mesh, s.r);
     }
+  }
+
+  // Apply laundry poses: shift each pivot and turn it in the drawing's plane,
+  // plus a little tumble out of the plane so the parts read as solids.
+  function setPose(poses) {
+    poses.forEach((p, i) => {
+      const pv = pivots[i];
+      if (!pv) return;
+      pv.position.set(pv.userData.rest.x + p.dx, pv.userData.rest.y - p.dy, 0);
+      pv.rotation.set(p.da * 0.35, p.da * 0.5, -p.da);
+    });
+    render();
   }
 
   function resize() {
@@ -122,9 +159,12 @@ export function createFigure3D(svg, model) {
     // Each outline sits on the sphere's camera-facing side, so the sphere's own
     // facets can't bite into the inside of the line.
     const toCam = new THREE.Vector3().subVectors(camera.position, target).normalize();
+    group.updateMatrixWorld(true);
+    const centre = new THREE.Vector3();
     for (const ring of silhouettes) {
+      ring.userData.mesh.getWorldPosition(centre);
       ring.quaternion.copy(camera.quaternion);
-      ring.position.copy(ring.userData.centre).addScaledVector(toCam, ring.userData.r * 1.02);
+      ring.position.copy(centre).addScaledVector(toCam, ring.userData.r * 1.02);
     }
     renderer.render(scene, camera);
   }
@@ -135,6 +175,7 @@ export function createFigure3D(svg, model) {
   return {
     canvas,
     setView(y, p) { yaw = y; pitch = p; render(); },
+    setPose,
     render,
   };
 }
