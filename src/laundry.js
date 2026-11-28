@@ -9,7 +9,9 @@ import Matter from 'matter-js';
 // both apply the same poses, so the drum works in either mode.
 
 import { restOf } from './rest.js';
-import { DRUM_SPEED } from './drum.js';
+
+// How fast the drum turns, in radians per millisecond (a lap in about 3.9 s).
+const DRUM_SPEED = 0.0016;
 
 const { Engine, Bodies, Body, Composite } = Matter;
 

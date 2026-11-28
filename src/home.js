@@ -1,5 +1,4 @@
 import { createFigure } from './figure.js';
-import { DRUM_SPEED } from './drum.js';
 
 // Landing: the adult figure with four indicator lines, all running out to a
 // column of labels on the right. Top to bottom: About, Timeline, Career, Projects.
@@ -43,7 +42,8 @@ made.forEach((m, i) => {
   m.text.setAttribute('y', y + 8);
 });
 
-// A small circle orbiting the outer Vitruvian circle at the laundry drum's speed.
+// A small circle orbiting the outer Vitruvian circle, a lap about every 8 seconds,
+// with the outer ring turning the other way at the same rate.
 // It sits behind the figure, and holds still for people who turn off motion.
 const [ox, oy, oR] = anchors.ring;
 const moon = document.createElementNS(NS, 'circle');
@@ -65,6 +65,7 @@ for (let i = 0; i < ARCS; i++) {
 svg.querySelector('.backdrop').appendChild(outer);
 const placeOuter = (a) => outer.setAttribute('transform', `rotate(${((a * 180) / Math.PI).toFixed(2)} ${ox} ${oy})`);
 
+const ORBIT_SPEED = 0.0008;   // radians per millisecond
 const placeMoon = (a) => {
   moon.setAttribute('cx', (ox + oR * Math.cos(a)).toFixed(2));
   moon.setAttribute('cy', (oy + oR * Math.sin(a)).toFixed(2));
@@ -74,8 +75,7 @@ if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
   placeMoon(-Math.PI / 4);
 } else {
   const spin = (now) => {
-    // Same speed and direction as the laundry drum.
-    placeMoon(-Math.PI / 2 + ((now * DRUM_SPEED) % (Math.PI * 2)));
+    placeMoon(-Math.PI / 2 + ((now * ORBIT_SPEED) % (Math.PI * 2)));
     requestAnimationFrame(spin);
   };
   requestAnimationFrame(spin);
