@@ -84,18 +84,12 @@ a:hover { color: var(--red); }
 
 .ring { fill: none; stroke: var(--ink); stroke-width: 1.2; }
 .ground { stroke: var(--ink); stroke-width: 2; }
-.ghost { fill: none; stroke: var(--ink); stroke-width: 1; opacity: 0.35; stroke-dasharray: 3 3; }
+.ghost { fill: none; stroke: var(--ink); stroke-width: 1.5; opacity: 0.6; stroke-dasharray: 4 3; }
 
 .part { cursor: pointer; transition: opacity 0.25s, filter 0.25s; outline: none; }
-.part-brain { fill: var(--c-brain); stroke: var(--ink); stroke-width: 2; }
-.part-core { fill: var(--c-core); stroke: var(--ink); stroke-width: 2; }
-.part-heart { fill: var(--paper); stroke: var(--ink); stroke-width: 2; }
-rect.part-hands { fill: var(--ink); }
-circle.part-hands { fill: var(--c-hands); stroke: var(--ink); stroke-width: 2; }
-rect.part-legs { fill: var(--ink); }
-polygon.part-legs { fill: var(--yellow); stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
-.part-core.pelvis { fill: var(--ink); }
-
+/* Line drawing, like the sketch: every part outlined, only the shoulder bar filled. */
+.part { fill: var(--paper); stroke: var(--ink); stroke-width: 2; stroke-linejoin: miter; }
+.part.shoulders { fill: var(--ink); }
 .part:hover, .part:focus-visible { filter: drop-shadow(3px 3px 0 var(--pink)); }
 .part.is-dim { opacity: 0.25; }
 .part.is-selected { filter: drop-shadow(4px 4px 0 var(--pink)); }
@@ -262,6 +256,5 @@ body.home { min-height: 100vh; min-height: 100dvh; }
 
 /* Black-and-white pass: no sun, and hover shows as weight instead of colour. */
 .sun { display: none; }
-.part-core.pelvis { fill: var(--paper); }
 .lead:hover text, .lead:focus-visible text { text-decoration: underline; text-decoration-thickness: 2px; }
 .part:hover, .part:focus-visible, .part.is-selected { filter: none; stroke-width: 4; }

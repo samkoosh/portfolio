@@ -79,21 +79,20 @@ export function createFigure(svg, onPick, { pins = true } = {}) {
     return node;
   };
 
-  // Only circles, rectangles and triangles on the figure.
-  // Ghost limbs: the second Vitruvian pose, as dashed rectangles behind the main one.
-  const ghostArms = el('rect', { class: 'ghost' }, body);
-  const ghostLegL = el('rect', { class: 'ghost' }, body);
-  const ghostLegR = el('rect', { class: 'ghost' }, body);
+  // Drawn from Sam's sketch: only circles, rectangles and triangles, each part
+  // separate with a small gap. Ghost: the other Vitruvian pose, one straight leg.
+  const ghostLeg = el('rect', { class: 'ghost' }, body);
+  const ghostFoot = el('rect', { class: 'ghost' }, body);
 
   const legL = part('legs', 'rect', {});
   const legR = part('legs', 'rect', {});
-  const footL = part('legs', 'polygon', {});
-  const footR = part('legs', 'polygon', {});
+  const footL = part('legs', 'rect', {});
+  const footR = part('legs', 'rect', {});
   const armL = part('hands', 'rect', {});
   const armR = part('hands', 'rect', {});
-  const pelvis = part('core', 'polygon', {});
-  pelvis.classList.add('pelvis');
   const torso = part('core', 'polygon', {});
+  const shoulders = part('core', 'rect', {});
+  shoulders.classList.add('shoulders');
   const heart = part('heart', 'circle', {});
   const handL = part('hands', 'circle', {});
   const handR = part('hands', 'circle', {});
@@ -107,7 +106,7 @@ export function createFigure(svg, onPick, { pins = true } = {}) {
     labels[r].addEventListener('click', () => onPick(r));
   }
 
-  [head, torso, pelvis, heart, armL, armR, handL, handR, legL, legR, footL, footR].forEach((n) => {
+  [head, shoulders, torso, heart, armL, armR, handL, handR, legL, legR, footL, footR].forEach((n) => {
     const t = el('title', {}, n);
     t.textContent = { brain: 'brain: what I know', core: 'core: where I worked', heart: 'heart: people and parties', hands: 'hands: what I made', legs: 'legs: what my body did' }[n.dataset.region];
   });
@@ -135,36 +134,58 @@ export function createFigure(svg, onPick, { pins = true } = {}) {
     set(sun, { cx, cy: navelY, r: R * 0.96 });
     set(square, { x: cx - H / 2, y: top, width: H, height: H });
 
-    // Pose sways gently between horizontal arms / closed legs and raised arms / open legs.
-    const raise = 0.35 + 0.15 * Math.sin(t);
-    const flat = 0;
-    const armAngle = (a) => [Math.cos(a) * armLen, -Math.sin(a) * armLen];
-    const [ax, ay] = armAngle(raise);
-    const [gx] = armAngle(flat);
-    bar(armL, cx - sw * 0.7, shoulderY + limb / 2, cx - sw - ax, shoulderY + ay, limb);
-    bar(armR, cx + sw * 0.7, shoulderY + limb / 2, cx + sw + ax, shoulderY + ay, limb);
-    set(handL, { cx: cx - sw - ax, cy: shoulderY + ay, r: limb * 1.15 });
-    set(handR, { cx: cx + sw + ax, cy: shoulderY + ay, r: limb * 1.15 });
-    set(ghostArms, { x: cx - sw - gx, y: shoulderY - limb / 2, width: 2 * (sw + gx), height: limb, transform: '' });
+    const gap = headR * 0.3;
+    const limbW = limb * 1.3;
 
-    const spread = 0.32 + 0.06 * Math.cos(t);
-    const lx = Math.sin(spread) * legLen;
-    const ly = Math.cos(spread) * legLen;
-    const legW = limb * 1.3;
-    const fs = limb * 1.6;            // foot triangle size
-    bar(legL, cx - hw * 0.6, hipY, cx - hw * 0.6 - lx, hipY + ly - fs * 0.5, legW);
-    bar(legR, cx + hw * 0.6, hipY, cx + hw * 0.6 + lx, hipY + ly - fs * 0.5, legW);
-    const foot = (x) => `${x - fs},${GROUND} ${x + fs},${GROUND} ${x},${GROUND - fs * 1.2}`;
-    set(footL, { points: foot(cx - hw * 0.6 - lx) });
-    set(footR, { points: foot(cx + hw * 0.6 + lx) });
-    set(ghostLegL, { x: cx - hw * 0.6 - legW / 2, y: hipY, width: legW, height: legLen });
-    set(ghostLegR, { x: cx + hw * 0.6 - legW / 2, y: hipY, width: legW, height: legLen });
+    // Shoulders: a short heavy bar under the head, not touching it.
+    const barY = headCy + headR + gap;
+    const barH = limb * 0.5;
+    set(shoulders, { x: cx - sw * 1.1, y: barY, width: sw * 2.2, height: barH });
 
-    // Torso: a blue triangle point-down from the shoulders, over a black triangle point-up for the hips.
-    const waistY = hipY - (hipY - shoulderY) * 0.18;
-    set(torso, { points: `${cx - sw},${shoulderY} ${cx + sw},${shoulderY} ${cx},${hipY + limb * 0.4}` });
-    set(pelvis, { points: `${cx},${waistY} ${cx + hw * 1.15},${hipY + legW * 0.6} ${cx - hw * 1.15},${hipY + legW * 0.6}` });
-    set(heart, { cx: cx + sw * 0.3, cy: shoulderY + (hipY - shoulderY) * 0.25, r: headR * 0.38 });
+    // Torso: one long triangle, point down at the hips. Heart in the upper chest.
+    const chestY = barY + barH + gap * 0.6;
+    set(torso, { points: `${cx - sw},${chestY} ${cx + sw},${chestY} ${cx},${hipY}` });
+    set(heart, { cx: cx + sw * 0.25, cy: chestY + (hipY - chestY) * 0.25, r: headR * 0.32 });
+
+    // Arms: separate bars angled up and out, hands floating just past them.
+    const raise = 0.38 + 0.15 * Math.sin(t);
+    const armStart = sw * 1.1 + gap;
+    const reach = armLen * 0.78;
+    const ux = Math.cos(raise), uy = -Math.sin(raise);
+    const shoulderMid = barY + barH / 2;
+    const handR0 = limb * 0.95;
+    const handDist = armStart + reach + gap + handR0;
+    bar(armL, cx - armStart, shoulderMid, cx - armStart - ux * reach, shoulderMid + uy * reach, limbW);
+    bar(armR, cx + armStart, shoulderMid, cx + armStart + ux * reach, shoulderMid + uy * reach, limbW);
+    const hLx = cx - ux * handDist, hRx = cx + ux * handDist, hy = shoulderMid + uy * (handDist - armStart);
+    set(handL, { cx: hLx, cy: hy, r: handR0 });
+    set(handR, { cx: hRx, cy: hy, r: handR0 });
+
+    // Legs: splayed bars from just under the torso's point, each with a foot bar set across its end.
+    const spread = 0.62 + 0.04 * Math.cos(t);
+    const sx = Math.sin(spread), sy = Math.cos(spread);
+    const footLen = limb * 3;
+    const footW = limbW;
+    const legTop = hipY + gap;
+    // Leg length chosen so the low end of each foot rests on the ground.
+    const legL0 = (GROUND - legTop - gap * sy - footW * sy / 2 - (footLen / 2) * sx) / sy;
+    const legStartX = limbW * 0.4;
+    for (const [leg, foot, dir] of [[legL, footL, -1], [legR, footR, 1]]) {
+      const x0 = cx + dir * legStartX;
+      const x1 = x0 + dir * sx * legL0, y1 = legTop + sy * legL0;
+      bar(leg, x0, legTop, x1, y1, limbW);
+      // Foot centre sits a gap past the leg's end; the foot runs across the leg.
+      const fcx = x1 + dir * sx * (gap + footW / 2), fcy = y1 + sy * (gap + footW / 2);
+      const px = sy * (footLen / 2), py = -dir * sx * (footLen / 2);
+      bar(foot, fcx - px, fcy - py, fcx + px, fcy + py, footW);
+    }
+    const lx = sx * legL0, ly = sy * legL0;
+
+    // Ghost pose: one straight leg down the middle on a block foot.
+    const gFootH = limbW;
+    set(ghostLeg, { x: cx - limbW / 2, y: legTop, width: limbW, height: GROUND - gFootH - gap - legTop });
+    set(ghostFoot, { x: cx - limbW * 1.6, y: GROUND - gFootH, width: limbW * 3.2, height: gFootH });
+
     set(head, { cx, cy: headCy, r: headR });
 
     // Pins: a hairline from each part out to a label at the edge.
@@ -176,18 +197,18 @@ export function createFigure(svg, onPick, { pins = true } = {}) {
     };
     const anchors = {
       brain: [cx + headR, headCy],
-      heart: [cx + sw * 0.3 + headR * 0.38, shoulderY + (hipY - shoulderY) * 0.25],
-      core: [cx - sw * 0.5, (shoulderY + hipY) / 2],
-      handL: [cx - sw - ax - limb, shoulderY + ay],
-      handR: [cx + sw + ax + limb, shoulderY + ay],
-      legs: [cx + hw * 0.6 + lx * 0.6, hipY + ly * 0.6],
+      heart: [cx + sw * 0.25 + headR * 0.32, chestY + (hipY - chestY) * 0.25],
+      core: [cx - sw * 0.5, (chestY + hipY) / 2 - 4],
+      handL: [hLx - handR0, hy],
+      handR: [hRx + handR0, hy],
+      legs: [cx + legStartX + lx * 0.6 + limbW / 2, legTop + ly * 0.6],
     };
     if (!pins) return anchors;
     pin('brain', cx + headR, headCy, 330, 1);
-    pin('heart', cx + sw * 0.3 + headR * 0.38, shoulderY + (hipY - shoulderY) * 0.25, 330, 1);
-    pin('core', cx - sw * 0.5, (shoulderY + hipY) / 2, 70, -1);
-    pin('hands', cx - sw - ax - limb, shoulderY + ay, 34, -1);
-    pin('legs', cx + hw * 0.6 + lx * 0.6, hipY + ly * 0.6, 330, 1);
+    pin('heart', cx + sw * 0.25 + headR * 0.32, chestY + (hipY - chestY) * 0.25, 330, 1);
+    pin('core', cx - sw * 0.5, (chestY + hipY) / 2 - 4, 70, -1);
+    pin('hands', hLx - handR0, hy, 34, -1);
+    pin('legs', cx + legStartX + lx * 0.6 + limbW / 2, legTop + ly * 0.6, 330, 1);
     return anchors;
   }
 
