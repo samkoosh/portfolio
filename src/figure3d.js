@@ -3,7 +3,7 @@ import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
 
-// A flat-shaded 3D version of the figure (the person only, not the circle,
+// An unshaded 3D version of the figure (the person only, not the circle,
 // square or ghost pose). Every solid is an extrusion of its 2D shape along z,
 // or a sphere for a circle, so an orthographic camera looking straight at the
 // front sees exactly the 2D drawing.
@@ -33,16 +33,10 @@ export function createFigure3D(svg, model) {
     -2000, 2000,
   );
 
-  // Lighting: a key light straight down the z axis plus ambient that add up to
-  // white, so every front face is pure white like the paper. Faces turned away
-  // fall to the ambient grey, which is the flat shading.
-  scene.add(new THREE.AmbientLight(0xffffff, 0.42));
-  const key = new THREE.DirectionalLight(0xffffff, 0.75 * Math.PI);
-  key.position.set(-0.25, 0.35, 1);
-  scene.add(key);
-
-  const solid = new THREE.MeshLambertMaterial({
-    color: 0xffffff, flatShading: true,
+  // Unshaded: every face is plain paper white, so the black edges alone show
+  // the form as it turns.
+  const solid = new THREE.MeshBasicMaterial({
+    color: 0xffffff,
     polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
   });
   const ink = new LineMaterial({ color: 0x000000, linewidth: 2 });
@@ -85,7 +79,7 @@ export function createFigure3D(svg, model) {
       const geo = new THREE.IcosahedronGeometry(s.r, 1);
       const mesh = new THREE.Mesh(geo, solid);
       // The heart sits on the chest, poking out of the torso's front face.
-      const z = s.onTorso ? torsoDepth / 2 : 0;
+      const z = s.onTorso ? torsoDepth / 2 + s.r * 0.7 : 0;
       mesh.position.set(s.c[0], -s.c[1], z);
       group.add(mesh);
       // Outline: a circle that always faces the camera, the sphere's silhouette.
