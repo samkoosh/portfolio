@@ -80,9 +80,9 @@ export function createFigure(svg, onPick, { pins = true } = {}) {
   };
 
   // Drawn from Sam's sketch: only circles, rectangles and triangles, each part
-  // separate with a small gap. Ghost: the other Vitruvian pose, one straight leg.
-  const ghostLeg = el('rect', { class: 'ghost' }, body);
-  const ghostFoot = el('rect', { class: 'ghost' }, body);
+  // separate with a small gap. Ghost: the other Vitruvian pose, legs straight down.
+  const ghostLegs = [0, 1].map(() => el('rect', { class: 'ghost' }, body));
+  const ghostFeet = [0, 1].map(() => el('rect', { class: 'ghost' }, body));
 
   const legL = part('legs', 'rect', {});
   const legR = part('legs', 'rect', {});
@@ -178,10 +178,16 @@ export function createFigure(svg, onPick, { pins = true } = {}) {
     }
     const lx = sx * legL0, ly = sy * legL0;
 
-    // Ghost pose: one straight leg down the middle on a block foot.
+    // Ghost pose: the other Vitruvian stance.
     const gFootH = limbW;
-    set(ghostLeg, { x: cx - limbW / 2, y: legTop, width: limbW, height: GROUND - gFootH - gap - legTop });
-    set(ghostFoot, { x: cx - limbW * 1.6, y: GROUND - gFootH, width: limbW * 3.2, height: gFootH });
+    // Two straight legs side by side, each on its own block foot, with a gap between.
+    [-1, 1].forEach((dir, i) => {
+      const apart = limbW * 0.9;     // half the space between the two legs
+      const lx0 = cx + dir * (apart + limbW / 2);
+      set(ghostLegs[i], { x: lx0 - limbW / 2, y: legTop, width: limbW, height: GROUND - gFootH - gap - legTop });
+      const fw = limbW * 2;
+      set(ghostFeet[i], { x: dir < 0 ? cx - apart - fw : cx + apart, y: GROUND - gFootH, width: fw, height: gFootH });
+    });
 
     set(head, { cx, cy: headCy, r: headR });
 
