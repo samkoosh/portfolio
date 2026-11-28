@@ -52,13 +52,5 @@ function place(anchors) {
   }
 }
 
-const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-let t = 0;
-function frame() {
-  place(figure.draw(30, t));
-  if (!still) {
-    t += 0.012;
-    requestAnimationFrame(frame);
-  }
-}
-frame();
+// Static pose, drawn once.
+place(figure.draw(30, 0));
