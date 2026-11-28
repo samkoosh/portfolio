@@ -45,3 +45,25 @@ for (const m of made) {
   m.text.setAttribute('x', COLUMN + 14);
   m.text.setAttribute('y', ly + 8);
 }
+
+// A small circle orbiting the outer Vitruvian circle, one lap every 24 seconds.
+// It sits behind the figure, and holds still for people who turn off motion.
+const [ox, oy, oR] = anchors.ring;
+const moon = document.createElementNS(NS, 'circle');
+moon.setAttribute('class', 'orbit');
+moon.setAttribute('r', 6);
+svg.querySelector('.backdrop').appendChild(moon);
+const LAP = 24000;
+const placeMoon = (a) => {
+  moon.setAttribute('cx', (ox + oR * Math.cos(a)).toFixed(2));
+  moon.setAttribute('cy', (oy + oR * Math.sin(a)).toFixed(2));
+};
+if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  placeMoon(-Math.PI / 4);
+} else {
+  const spin = (now) => {
+    placeMoon(-Math.PI / 2 + ((now % LAP) / LAP) * Math.PI * 2);
+    requestAnimationFrame(spin);
+  };
+  requestAnimationFrame(spin);
+}

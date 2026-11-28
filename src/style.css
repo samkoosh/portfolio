@@ -257,3 +257,5 @@ body.home { min-height: 100vh; min-height: 100dvh; }
 .sun { display: none; }
 .lead:hover text, .lead:focus-visible text { text-decoration: underline; text-decoration-thickness: 2px; }
 .part:hover, .part:focus-visible, .part.is-selected { filter: none; stroke-width: 4; }
+
+.orbit { fill: var(--ink); }

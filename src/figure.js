@@ -205,6 +205,7 @@ export function createFigure(svg, onPick, { pins = true } = {}) {
       heart: [cx + sw * 0.25 + headR * 0.32, chestY + (hipY - chestY) * 0.25],
       core: [cx - sw * 0.5, (chestY + hipY) / 2 - 4],
       ground: [cx, GROUND + 1],
+      ring: [cx, navelY, R],
       footR: footTip,
       headTop: [cx, headCy - headR],
       handL: [hLx - handR0, hy],
