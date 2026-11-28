@@ -167,6 +167,7 @@ export function createFigure(svg, onPick, { pins = true } = {}) {
     // Leg length chosen so the low end of each foot rests on the ground.
     const legL0 = (GROUND - legTop - gap * sy - footW * sy / 2 - (footLen / 2) * sx) / sy;
     const legStartX = limbW * 0.4;
+    let footTip = [cx, GROUND];
     for (const [leg, foot, dir] of [[legL, footL, -1], [legR, footR, 1]]) {
       const x0 = cx + dir * legStartX;
       const x1 = x0 + dir * sx * legL0, y1 = legTop + sy * legL0;
@@ -175,6 +176,7 @@ export function createFigure(svg, onPick, { pins = true } = {}) {
       const fcx = x1 + dir * sx * (gap + footW / 2), fcy = y1 + sy * (gap + footW / 2);
       const px = sy * (footLen / 2), py = -dir * sx * (footLen / 2);
       bar(foot, fcx - px, fcy - py, fcx + px, fcy + py, footW);
+      if (dir > 0) footTip = [fcx + px + footW * 0.5 * sy, fcy + py + footW * 0.5 * sx];
     }
     const lx = sx * legL0, ly = sy * legL0;
 
@@ -203,6 +205,8 @@ export function createFigure(svg, onPick, { pins = true } = {}) {
       heart: [cx + sw * 0.25 + headR * 0.32, chestY + (hipY - chestY) * 0.25],
       core: [cx - sw * 0.5, (chestY + hipY) / 2 - 4],
       ground: [cx, GROUND + 1],
+      footR: footTip,
+      headTop: [cx, headCy - headR],
       handL: [hLx - handR0, hy],
       handR: [hRx + handR0, hy],
       legs: [cx + legStartX + lx * 0.6 + limbW / 2, legTop + ly * 0.6],
