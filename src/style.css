@@ -87,9 +87,8 @@ a:hover { color: var(--red); }
 .ghost { fill: none; stroke: var(--ink); stroke-width: 1.5; opacity: 0.6; stroke-dasharray: 4 3; }
 
 .part { cursor: pointer; transition: opacity 0.25s, filter 0.25s; outline: none; }
-/* Line drawing, like the sketch: every part outlined, only the shoulder bar filled. */
+/* Line drawing, like the sketch: every part outlined. */
 .part { fill: var(--paper); stroke: var(--ink); stroke-width: 2; stroke-linejoin: miter; }
-.part.shoulders { fill: var(--ink); }
 .part:hover, .part:focus-visible { filter: drop-shadow(3px 3px 0 var(--pink)); }
 .part.is-dim { opacity: 0.25; }
 .part.is-selected { filter: drop-shadow(4px 4px 0 var(--pink)); }

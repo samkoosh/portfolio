@@ -91,8 +91,6 @@ export function createFigure(svg, onPick, { pins = true } = {}) {
   const armL = part('hands', 'rect', {});
   const armR = part('hands', 'rect', {});
   const torso = part('core', 'polygon', {});
-  const shoulders = part('core', 'rect', {});
-  shoulders.classList.add('shoulders');
   const heart = part('heart', 'circle', {});
   const handL = part('hands', 'circle', {});
   const handR = part('hands', 'circle', {});
@@ -106,7 +104,7 @@ export function createFigure(svg, onPick, { pins = true } = {}) {
     labels[r].addEventListener('click', () => onPick(r));
   }
 
-  [head, shoulders, torso, heart, armL, armR, handL, handR, legL, legR, footL, footR].forEach((n) => {
+  [head, torso, heart, armL, armR, handL, handR, legL, legR, footL, footR].forEach((n) => {
     const t = el('title', {}, n);
     t.textContent = { brain: 'brain: what I know', core: 'core: where I worked', heart: 'heart: people and parties', hands: 'hands: what I made', legs: 'legs: what my body did' }[n.dataset.region];
   });
@@ -137,10 +135,9 @@ export function createFigure(svg, onPick, { pins = true } = {}) {
     const gap = headR * 0.3;
     const limbW = limb * 1.3;
 
-    // Shoulders: a short heavy bar under the head, not touching it.
+    // Shoulder line: no part drawn here, it only sets where the torso and arms start.
     const barY = headCy + headR + gap;
     const barH = limb * 0.5;
-    set(shoulders, { x: cx - sw * 1.1, y: barY, width: sw * 2.2, height: barH });
 
     // Torso: one long triangle, point down at the hips. Heart in the upper chest.
     const chestY = barY + barH + gap * 0.6;
