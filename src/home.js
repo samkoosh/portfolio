@@ -11,13 +11,13 @@ document.querySelector('.home-nav').hidden = true;
 const NS = 'http://www.w3.org/2000/svg';
 const COLUMN = 450;   // where every line ends; labels start just past it
 
-// About leaves from the top of the head, rises, then runs right above the arm.
-// The others leave sideways from the heart, the right leg and the right foot.
+// Every line leaves its body part on a 45-degree diagonal, then runs straight
+// out to the column. `rise` is how far the diagonal climbs (negative drops).
 const LINKS = [
-  { href: '/about', label: 'About', from: 'headTop', rise: 48 },
-  { href: '/timeline', label: 'Timeline', from: 'heart' },
-  { href: '/career', label: 'Career', from: 'legs' },
-  { href: '/projects', label: 'Projects', from: 'footR' },
+  { href: '/about', label: 'About', from: 'headTop', rise: 32 },
+  { href: '/timeline', label: 'Timeline', from: 'heart', rise: -36 },
+  { href: '/career', label: 'Career', from: 'legs', rise: 30 },
+  { href: '/projects', label: 'Projects', from: 'footR', rise: 40 },
 ];
 
 const made = LINKS.map((l) => {
@@ -37,8 +37,8 @@ const made = LINKS.map((l) => {
 const anchors = figure.draw(30, 0);
 for (const m of made) {
   const [x, y] = anchors[m.from];
-  const ly = m.rise ? y - m.rise : y;
-  const pts = m.rise ? [[x, y], [x, ly], [COLUMN, ly]] : [[x, y], [COLUMN, ly]];
+  const ly = y - m.rise;
+  const pts = [[x, y], [x + Math.abs(m.rise), ly], [COLUMN, ly]];
   m.line.setAttribute('points', pts.map((p) => p.map((n) => n.toFixed(1)).join(',')).join(' '));
   m.dot.setAttribute('cx', COLUMN);
   m.dot.setAttribute('cy', ly);
