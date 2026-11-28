@@ -1,7 +1,10 @@
 import { createFigure } from './figure.js';
 
-// Landing: the adult figure with four indicator lines, all running out to a
-// column of labels on the right. Top to bottom: About, Timeline, Career, Projects.
+// The main page: one evolving page, no cuts. The figure stands in its
+// Vitruvian circle with a column of links on the right. About, Career and
+// Projects don't load new pages: the figure's parts glide into a new
+// arrangement for each (see layouts.js) and that section's text fades in
+// below. Timeline is still its own page.
 const svg = document.getElementById('figure');
 const figure = createFigure(svg, () => {}, { pins: false });
 svg.querySelector('.body').classList.add('is-static');
@@ -121,9 +124,6 @@ toggle?.addEventListener('click', async () => {
     const { createFigure3D } = await import('./figure3d.js');
     fig3d = createFigure3D(svg, anchors);
     if (laundry) fig3d.setPose(laundry.poses);
-    // The canvas sits over the drawing in 3D, so it needs the same click area.
-    fig3d.canvas.addEventListener('click', onAreaClick);
-    fig3d.canvas.addEventListener('pointermove', onAreaMove);
   }
   if (mode === '2d') {
     mode = '3d';
@@ -166,12 +166,20 @@ function applyPoses(poses) {
 const nameBtn = document.getElementById('spell');
 let nameTargets = null;
 
+let layouts = null;
 async function ensureLaundry() {
   if (laundry) return;
-  const [{ createLaundry }, rest, name] = await Promise.all([import('./laundry.js'), import('./rest.js'), import('./name.js')]);
+  const [{ createLaundry }, rest, name, lay] = await Promise.all([
+    import('./laundry.js'), import('./rest.js'), import('./name.js'), import('./layouts.js'),
+  ]);
   restMod = rest;
   laundry = createLaundry(parts, anchors.frame, applyPoses);
   nameTargets = name.nameTargets(parts, anchors.frame);
+  layouts = {
+    about: lay.LAYOUTS.about(parts, anchors.frame),
+    career: lay.LAYOUTS.career(parts, anchors.frame, ['2026', '2024', '2022', '2020']),
+    projects: lay.LAYOUTS.projects(parts, anchors.frame, [1, 2, 3, 4, 5, 6].map((n) => `Lorem ${n}`)),
+  };
   window.__laundry = laundry;
 }
 
@@ -210,7 +218,12 @@ const inArea = (e) => {
   const [cx, cy, r] = anchors.ring;
   return Math.hypot(pt.x - cx, pt.y - cy) <= r + 20;   // the circle and its outer ring
 };
-function onAreaClick(e) { if (!e.target.closest?.('a') && inArea(e)) cycle(); }
+function onAreaClick(e) {
+  if (e.target.closest?.('a') || !inArea(e)) return;
+  // In a section, a click on the circle brings the man back.
+  if (page !== 'home') go('home', homeHref);
+  else cycle();
+}
 function onAreaMove(e) { e.currentTarget.style.cursor = inArea(e) ? 'pointer' : ''; }
 svg.addEventListener('click', onAreaClick);
 svg.addEventListener('pointermove', onAreaMove);
@@ -223,6 +236,82 @@ async function cycle() {
   else { goHome(); return; }
   labels();
 }
+
+// ---------- Sections ----------
+const PAGES = ['about', 'career', 'projects'];
+const pageOf = (path) => {
+  const last = path.replace(/\/+$/, '').split('/').pop().replace(/\.html$/, '');
+  return PAGES.includes(last) ? last : 'home';
+};
+const homeLink = document.querySelector('.home-name a');
+const homeHref = homeLink.getAttribute('href');
+const panels = Object.fromEntries([...document.querySelectorAll('.panel')].map((p) => [p.dataset.page, p]));
+const pageLabels = document.createElementNS(NS, 'g');
+pageLabels.setAttribute('class', 'page-labels');
+svg.appendChild(pageLabels);
+let page = 'home';
+let settle = 0;
+
+function markNav() {
+  for (const m of made) {
+    const here = pageOf(m.href) === page && page !== 'home';
+    m.dot.parentNode.toggleAttribute('aria-current', here);
+    if (here) m.dot.parentNode.setAttribute('aria-current', 'page');
+  }
+  document.body.dataset.page = page;
+}
+
+async function go(next, href) {
+  if (next === page) return;
+  if (href) { try { history.pushState({ page: next }, '', href); } catch { /* sandboxed preview */ } }
+  const prev = page;
+  page = next;
+  markNav();
+  clearTimeout(settle);
+  // The old section's text and labels leave as its parts start to move...
+  if (panels[prev]) {
+    const old = panels[prev];
+    old.classList.remove('is-on');
+    setTimeout(() => { if (page !== prev) old.hidden = true; }, 400);
+  }
+  pageLabels.classList.remove('is-on');
+  await ensureLaundry();
+  if (next === 'home') { goHome(); return; }
+  const L = layouts[next];
+  laundry.arrange(L.poses);
+  labels();
+  nameBtn.textContent = 'spell Sam';
+  // ...and the new ones arrive as the parts settle.
+  settle = setTimeout(() => {
+    if (page !== next) return;
+    pageLabels.replaceChildren(...L.labels.map((l) => {
+      const t = document.createElementNS(NS, 'text');
+      t.setAttribute('x', l.x.toFixed(1));
+      t.setAttribute('y', l.y.toFixed(1));
+      if (l.anchor) t.setAttribute('text-anchor', l.anchor);
+      t.textContent = l.text;
+      return t;
+    }));
+    pageLabels.classList.add('is-on');
+    const panel = panels[next];
+    panel.hidden = false;
+    requestAnimationFrame(() => panel.classList.add('is-on'));
+  }, 700);
+}
+
+for (const m of made) {
+  const target = pageOf(m.href);
+  if (target === 'home') continue;   // Timeline still loads its own page
+  m.dot.parentNode.addEventListener('click', (e) => {
+    e.preventDefault();
+    go(target, m.dot.parentNode.getAttribute('href'));
+  });
+}
+homeLink.addEventListener('click', (e) => { e.preventDefault(); go('home', homeHref); });
+window.addEventListener('popstate', () => go(pageOf(location.pathname)));
+// Arriving straight at a section: the man assembles into it.
+go(pageOf(location.pathname));
+markNav();
 
 // Lets a test pin the 3D camera: window.__view3d(yaw, pitch).
 window.__view3d = (y, p) => { cancelAnimationFrame(anim); fig3d?.setView(y, p); };

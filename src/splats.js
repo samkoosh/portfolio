@@ -74,7 +74,8 @@ function paint() {
   document.querySelector('.splats')?.remove();
   const w = document.documentElement.clientWidth;
   const h = Math.max(document.documentElement.scrollHeight, window.innerHeight);
-  const rand = rng(location.pathname);
+  // The main page keeps one set of splats whichever section it shows.
+  const rand = rng(document.body.classList.contains('home') ? '/' : location.pathname);
   const svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('class', 'splats');
   svg.setAttribute('aria-hidden', 'true');

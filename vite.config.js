@@ -1,7 +1,8 @@
 import { defineConfig } from 'vite';
 import { resolve } from 'node:path';
 
-// Landing (index), three section pages, the life timeline, and the plain no-JS page.
+// The site (index: landing, about, career and projects as one evolving page),
+// the life timeline, and the plain no-JS page.
 export default defineConfig({
   build: {
     rollupOptions: {
@@ -9,9 +10,6 @@ export default defineConfig({
         main: resolve(import.meta.dirname, 'index.html'),
         plain: resolve(import.meta.dirname, 'plain.html'),
         timeline: resolve(import.meta.dirname, 'timeline.html'),
-        about: resolve(import.meta.dirname, 'about.html'),
-        career: resolve(import.meta.dirname, 'career.html'),
-        projects: resolve(import.meta.dirname, 'projects.html'),
       },
     },
   },

@@ -262,7 +262,7 @@ body.home { min-height: 100vh; min-height: 100dvh; }
 .home-stage { position: relative; }
 .figure3d { position: absolute; pointer-events: none; opacity: 0; transition: opacity 0.6s; }
 #figure .body .part { transition: opacity 0.6s; }
-body.is-3d .figure3d { opacity: 1; pointer-events: auto; }
+body.is-3d .figure3d { opacity: 1; }   /* clicks pass through to the drawing's click area and links */
 body.is-3d #figure .body .part { opacity: 0; }   /* the ghost pose stays 2D */
 .foot-links { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px 16px; align-items: baseline; }
 .foot-links > * { white-space: nowrap; }
@@ -277,3 +277,15 @@ body.is-3d #figure .body .part { opacity: 0; }   /* the ghost pose stays 2D */
 body.is-released #figure .ghost { opacity: 0; }
 
 .outer-ring path { fill: none; stroke: var(--ink); stroke-width: 1.6; }
+
+/* One evolving page: each section's text fades up under the stage as the
+   figure's parts settle into that section's arrangement. */
+.panel { opacity: 0; transform: translateY(18px); transition: opacity 0.45s, transform 0.45s; }
+.panel.is-on { opacity: 1; transform: none; }
+.page-labels { opacity: 0; transition: opacity 0.4s; font: 500 11px var(--mono); fill: var(--ink); pointer-events: none; }
+.page-labels.is-on { opacity: 1; }
+.lead circle { transition: fill 0.3s; }
+.lead[aria-current] circle { fill: var(--ink); }
+.home-name h1 a { color: inherit; text-decoration: none; }
+body.home:not([data-page="home"]) #spell,
+body.home:not([data-page="home"]) #release { display: none; }
