@@ -1,13 +1,15 @@
 # samkushell site
 
-Sam Kushell's personal site. Two pages:
+Sam Kushell's personal site.
 
-- `/` the fun version: a Bauhaus Vitruvian figure of Sam. Drag the year slider (or press play) and the figure ages from a baby to now. Click a body part to see that slice of the story: brain (what I know), hands (what I made), legs (what my body did), heart (people and parties), core (where I worked).
+- `/` the landing page: the Vitruvian figure, centred, with indicator lines out to About, Portfolio and Projects.
+- `/about`, `/portfolio`, `/projects`: hand-written section pages.
+- `/timeline`: a Bauhaus Vitruvian figure of Sam. Drag the year slider (or press play) and the figure ages from a baby to now. Click a body part to see that slice of the story: brain (what I know), hands (what I made), legs (what my body did), heart (people and parties), core (where I worked).
 - `/plain` the plain version: static HTML with no JavaScript, written for people in a hurry and for search and answer engines (it carries schema.org Person data).
 
 ## Editing
 
-Everything on the figure page comes from `src/data/timeline.yaml`. Add or change an entry there and the figure, slider ticks and cards update. Field notes are at the top of that file.
+Everything on the timeline comes from `src/data/timeline.yaml`. Add or change an entry there and the figure, slider ticks and cards update. Field notes are at the top of that file.
 
 - `status: guess` shows a pink `?` on the card until Sam confirms it.
 - `status: private` keeps an entry off the site.

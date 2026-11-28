@@ -42,7 +42,7 @@ function set(node, attrs) {
   for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, typeof v === 'number' ? v.toFixed(2) : v);
 }
 
-export function createFigure(svg, onPick) {
+export function createFigure(svg, onPick, { pins = true } = {}) {
   const defs = el('defs', {}, svg);
   // Retro sun: warm gradient cut by horizontal slits that get fatter toward the bottom.
   const grad = el('linearGradient', { id: 'sun', x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
@@ -89,7 +89,7 @@ export function createFigure(svg, onPick) {
   const head = part('brain', 'circle', {});
 
   const labels = {};
-  for (const r of ['brain', 'core', 'heart', 'hands', 'legs']) {
+  for (const r of pins ? ['brain', 'core', 'heart', 'hands', 'legs'] : []) {
     labels[r] = el('g', { class: 'pin', 'data-region': r }, svg);
     el('line', {}, labels[r]);
     el('text', {}, labels[r]).textContent = r;
@@ -156,11 +156,21 @@ export function createFigure(svg, onPick) {
       set(line, { x1: x, y1: y, x2: lx2, y2: y });
       set(text, { x: side < 0 ? lx2 - 4 : lx2 + 4, y: y + 4, 'text-anchor': side < 0 ? 'end' : 'start' });
     };
+    const anchors = {
+      brain: [cx + headR, headCy],
+      heart: [cx + sw * 0.35 + headR * 0.42, shoulderY + (hipY - shoulderY) * 0.3],
+      core: [cx - sw, (shoulderY + hipY) / 2 + 6],
+      handL: [cx - sw - ax - limb, shoulderY + ay],
+      handR: [cx + sw + ax + limb, shoulderY + ay],
+      legs: [cx + hw * 0.6 + lx * 0.6, hipY + ly * 0.6],
+    };
+    if (!pins) return anchors;
     pin('brain', cx + headR, headCy, 330, 1);
     pin('heart', cx + sw * 0.35 + headR * 0.42, shoulderY + (hipY - shoulderY) * 0.3, 330, 1);
     pin('core', cx - sw, (shoulderY + hipY) / 2 + 6, 70, -1);
     pin('hands', cx - sw - ax - limb, shoulderY + ay, 34, -1);
     pin('legs', cx + hw * 0.6 + lx * 0.6, hipY + ly * 0.6, 330, 1);
+    return anchors;
   }
 
   function highlight(activeRegions, selected) {
