@@ -174,20 +174,8 @@ export function createFigure3D(svg, model) {
   resize();
   window.addEventListener('resize', () => { resize(); render(); });
 
-  // Is there a part of the model under this point on the screen?
-  const ray = new THREE.Raycaster();
-  function hits(clientX, clientY) {
-    const r = canvas.getBoundingClientRect();
-    const ndc = new THREE.Vector2(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
-    ray.setFromCamera(ndc, camera);
-    const meshes = [];
-    group.traverse((o) => { if (o.isMesh) meshes.push(o); });
-    return ray.intersectObjects(meshes, false).length > 0;
-  }
-
   return {
     canvas,
-    hits,
     setView(y, p) { yaw = y; pitch = p; render(); },
     setPose,
     render,

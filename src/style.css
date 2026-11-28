@@ -219,7 +219,7 @@ body.home { min-height: 100vh; min-height: 100dvh; }
 }
 .home-stage { flex: 1; display: grid; place-items: center; padding: 8px 16px; }
 .home-stage #figure { width: min(100%, 900px, 125vh); height: auto; }
-.body.is-static .part { cursor: pointer; }
+.body.is-static .part { pointer-events: none; }
 
 .lead { cursor: pointer; outline: none; }
 .lead circle { fill: var(--paper); stroke: var(--ink); stroke-width: 2; transition: fill 0.2s; }
