@@ -3,7 +3,9 @@ import { createFigure } from './figure.js';
 // Landing: the adult figure with four indicator lines, all running out to a
 // column of labels on the right. Top to bottom: About, Timeline, Career, Projects.
 const svg = document.getElementById('figure');
-const figure = createFigure(svg, () => {}, { pins: false });
+// Clicking (or pressing Enter on) any part of the figure cycles it:
+// the man, then SAM, then the laundry, then the man again.
+const figure = createFigure(svg, () => cycle(), { pins: false });
 svg.querySelector('.body').classList.add('is-static');
 
 document.querySelector('.home-nav').hidden = true;
@@ -121,6 +123,11 @@ toggle?.addEventListener('click', async () => {
     const { createFigure3D } = await import('./figure3d.js');
     fig3d = createFigure3D(svg, anchors);
     if (laundry) fig3d.setPose(laundry.poses);
+    // In 3D the model is what you see, so clicks are tested against it.
+    fig3d.canvas.addEventListener('click', (e) => { if (fig3d.hits(e.clientX, e.clientY)) cycle(); });
+    fig3d.canvas.addEventListener('pointermove', (e) => {
+      fig3d.canvas.style.cursor = fig3d.hits(e.clientX, e.clientY) ? 'pointer' : '';
+    });
   }
   if (mode === '2d') {
     mode = '3d';
@@ -198,6 +205,15 @@ nameBtn?.addEventListener('click', async () => {
   if (laundry.state === 'arranged' || laundry.state === 'arranging') goHome();
   else { laundry.arrange(nameTargets); labels(); }
 });
+
+async function cycle() {
+  await ensureLaundry();
+  const s = laundry.state;
+  if (s === 'home' || s === 'returning') laundry.arrange(nameTargets);
+  else if (s === 'arranged' || s === 'arranging') laundry.release();
+  else { goHome(); return; }
+  labels();
+}
 
 // Lets a test pin the 3D camera: window.__view3d(yaw, pitch).
 window.__view3d = (y, p) => { cancelAnimationFrame(anim); fig3d?.setView(y, p); };

@@ -219,7 +219,7 @@ body.home { min-height: 100vh; min-height: 100dvh; }
 }
 .home-stage { flex: 1; display: grid; place-items: center; padding: 8px 16px; }
 .home-stage #figure { width: min(100%, 900px, 125vh); height: auto; }
-.body.is-static .part { cursor: default; pointer-events: none; }
+.body.is-static .part { cursor: pointer; }
 
 .lead { cursor: pointer; outline: none; }
 .lead circle { fill: var(--paper); stroke: var(--ink); stroke-width: 2; transition: fill 0.2s; }
@@ -262,7 +262,7 @@ body.home { min-height: 100vh; min-height: 100dvh; }
 .home-stage { position: relative; }
 .figure3d { position: absolute; pointer-events: none; opacity: 0; transition: opacity 0.6s; }
 #figure .body .part { transition: opacity 0.6s; }
-body.is-3d .figure3d { opacity: 1; }
+body.is-3d .figure3d { opacity: 1; pointer-events: auto; }
 body.is-3d #figure .body .part { opacity: 0; }   /* the ghost pose stays 2D */
 .foot-links { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px 16px; align-items: baseline; }
 .foot-links > * { white-space: nowrap; }
