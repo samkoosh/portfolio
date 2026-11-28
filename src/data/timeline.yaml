@@ -1,0 +1,240 @@
+# Sam's life timeline: the one data file behind the Vitruvian site and the plain page.
+# Draft 1, 2026-11-25. Built from inventory.md. Sam edits this directly or by telling Claude.
+#
+# Fields
+#   start / end   YYYY or YYYY-MM. end: now = ongoing. No end = a single moment.
+#   region        where it lives on the figure:
+#                   brain  = what I know (school, puzzles, thinking)
+#                   hands  = what I made (games, builds, experiments)
+#                   legs   = what my body did (races, climbing, training)
+#                   heart  = what I love doing with people (art parties, community)  [suggested]
+#                   core   = where I worked (jobs)                                   [suggested]
+#   status        confirmed | guess (needs Sam) | private (keep off the site until Sam says)
+#   blurb         short, ideally in Sam's own words. "TODO(Sam)" marks a blurb Sam should write.
+
+person:
+  name: Sam Kushell
+  born: TODO(Sam)            # year, needed so the figure is the right age at each point on the slider
+  based: Los Angeles
+  tagline: "I'm Sam and I build things that make people smile."
+  handles:
+    github: samkoosh
+    x: playitagainme
+    itch: samkushell
+    linkedin: samkushell
+
+entries:
+
+  # ---------- brain ----------
+  - id: usc
+    title: USC, B.S. Computer Science (Games)
+    start: 2016            # guess: four years before graduating
+    end: 2020
+    region: brain
+    status: confirmed
+    blurb: "Computer Science and Game Design."
+
+  - id: codeday-la
+    title: CodeDayLA, first hackathon
+    start: TODO(Sam)
+    region: hands
+    status: confirmed
+    blurb: "Built Travlr. Won Best Application."
+    links: [https://github.com/samkoosh/CodeDayLA]
+
+  - id: puzzles
+    title: Daily puzzles
+    start: TODO(Sam)
+    end: now
+    region: brain
+    status: confirmed
+    blurb: "Saturday puzzles by hand, WSJ Variety, Cain's Jawbone. Every day."
+
+  # ---------- core (jobs) ----------
+  - id: usc-cmbh
+    title: USC Creative Media & Behavioral Health Center
+    start: 2018
+    region: core
+    status: confirmed
+    blurb: "VR rehab tool for Parkinson's patients."
+
+  - id: fusefx
+    title: FuseFX
+    start: TODO(Sam)
+    region: core
+    status: confirmed
+    blurb: "VR cinematography tool in Unreal C++."
+
+  - id: 2020xr
+    title: 20/20 XR
+    start: TODO(Sam)
+    region: core
+    status: confirmed
+    blurb: "VR enemy AI in Unity."
+
+  - id: dice
+    title: DICE (EA), Gameplay Software Engineer
+    start: 2020-07
+    end: 2021-02
+    region: core
+    status: confirmed
+    blurb: "Battlefield 2042. Shipped Team Deathmatch and Battlefield Portal modifiers."
+
+  - id: fuzzybot
+    title: FuzzyBot
+    start: 2021-03
+    end: 2026-05
+    region: core
+    status: confirmed
+    blurb: "Gameplay Engineer, then Game Designer, Lead Gameplay Designer, and Co-Game Director."
+    roles:
+      - { title: Gameplay Engineer, start: 2021-03, end: 2022-09 }
+      - { title: Game Designer, start: 2022-09, end: 2024-12 }
+      - { title: Lead Gameplay Designer, start: 2024-12, end: 2025-09 }
+      - { title: Co-Game Director, We Gotta Go, start: 2025-09, end: 2026-05 }
+
+  - id: cloaked
+    title: Cloaked AI (contract)
+    start: 2026-08
+    end: now
+    region: core
+    status: confirmed
+    blurb: "AI product engineering. Gamified features for the free tier."
+
+  # ---------- hands: shipped games ----------
+  - id: lynked
+    title: "Lynked: Banner of the Spark"
+    start: 2021-03
+    end: 2025-09
+    region: hands
+    status: confirmed
+    blurb: "Co-op roguelite plus life-sim. PC, PlayStation, Xbox, then Switch 2 and Switch."
+    links: [https://lynked.gg]
+    note: "'First third-party Switch 2 title' needs a source before it goes on the site."
+
+  - id: we-gotta-go
+    title: We Gotta Go
+    start: 2025-09
+    end: 2025-11
+    region: hands
+    status: confirmed
+    blurb: "Team up to reach the only bathroom in a haunted mansion before your bowels betray you."
+
+  - id: itch-jams
+    title: itch.io game jams
+    start: 2022
+    end: now
+    region: hands
+    status: guess
+    blurb: "TODO(Sam): dice heist sokoban, mahjong-like math game, push-your-luck dice. Names and links?"
+
+  # ---------- hands: built with Claude (2026) ----------
+  - id: timesincedumb
+    title: TimeSinceDumb
+    start: 2026-03
+    region: hands
+    status: guess
+    blurb: TODO(Sam)
+
+  - id: crossblocks
+    title: CrossBlocks
+    start: 2026-05
+    end: 2026-06
+    region: hands
+    status: confirmed
+    blurb: "Reinventing crossword puzzles for people who hate them."
+
+  - id: lexicolor
+    title: Lexicolor
+    start: 2026-06
+    region: hands
+    status: guess
+    blurb: TODO(Sam)
+
+  - id: looseleaf
+    title: Looseleaf
+    start: 2026-07
+    region: hands
+    status: confirmed
+    blurb: "A solve assistant for the century-old literary puzzle Cain's Jawbone."
+
+  - id: bonnie
+    title: Bonnie
+    start: TODO(Sam)
+    region: hands
+    status: guess
+    blurb: "Turns your voice into psychedelia."
+
+  - id: chatjevpt
+    title: ChatJevPT
+    start: TODO(Sam)
+    region: hands
+    status: confirmed
+    blurb: "A deliberately dim chatbot that answers one letter at a time, like a Ouija board. Intelligence levels: Doornail, Rock, Stump, Post."
+    links: [https://github.com/samkoosh/ChatJevPT]
+
+  - id: paint-the-diamond
+    title: Paint the Diamond
+    start: 2026-08
+    end: 2026-09
+    region: hands
+    status: guess
+    blurb: TODO(Sam)
+
+  - id: siv
+    title: siv
+    start: 2026-10
+    region: hands
+    status: guess
+    blurb: TODO(Sam)
+
+  - id: kenta
+    title: Kenta
+    start: 2026-10
+    end: now
+    region: hands
+    status: confirmed
+    blurb: "TODO(Sam): a daily number-logic puzzle. 80+ PRs in a week, mostly shipped from a phone."
+    links: [https://playkenta.com]
+
+  - id: gogowatchme
+    title: gogowatchme
+    start: 2026-11
+    region: hands
+    status: guess
+    blurb: TODO(Sam)
+    links: [https://gogowatchme.vercel.app]
+
+  # ---------- legs ----------
+  - id: races
+    title: Races
+    start: TODO(Sam)
+    end: now
+    region: legs
+    status: guess
+    blurb: "TODO(Sam): which races? Strava can fill in the list."
+
+  - id: climbing
+    title: Climbing
+    start: TODO(Sam)
+    end: now
+    region: legs
+    status: confirmed
+    blurb: TODO(Sam)
+
+  - id: agoge
+    title: Agoge
+    start: 2026
+    end: now
+    region: legs
+    status: confirmed
+    blurb: "My own training system, wired into Claude."
+
+  # ---------- heart ----------
+  - id: art-parties
+    title: Art parties
+    start: TODO(Sam)
+    end: now
+    region: heart
+    status: confirmed
+    blurb: "TODO(Sam): e.g. Playing Card Art Night, July 2026."

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sam Kushell</title>
+  <meta name="description" content="Sam Kushell is a game designer and engineer in Los Angeles. Battlefield 2042, Lynked: Banner of the Spark, We Gotta Go, and a pile of puzzle games built with AI." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <header class="masthead">
+    <h1>Sam Kushell</h1>
+    <p class="tagline">I build things that make people smile.</p>
+    <nav>
+      <a href="/plain">the plain version</a>
+      <a href="https://github.com/samkoosh">github</a>
+      <a href="https://itch.io/profile/samkushell">itch</a>
+      <a href="https://www.linkedin.com/in/samkushell/">linkedin</a>
+    </nav>
+  </header>
+
+  <main class="stage">
+    <section class="poster" aria-label="Sam as a Vitruvian figure. Drag the year slider to age the figure; click a body part to see that part of the story.">
+      <svg id="figure" viewBox="0 0 400 420" role="img" aria-labelledby="figTitle">
+        <title id="figTitle">A geometric Vitruvian figure of Sam</title>
+      </svg>
+      <div class="legend" id="legend"></div>
+    </section>
+
+    <section class="panel" aria-live="polite">
+      <div class="readout">
+        <span class="year" id="year">2026</span>
+        <span class="age" id="age"></span>
+      </div>
+      <div class="scrub">
+        <button id="play" type="button" aria-label="Play through the years">▶</button>
+        <input id="slider" type="range" aria-label="Year" />
+      </div>
+      <div class="ticks" id="ticks"></div>
+      <div id="detail"></div>
+    </section>
+  </main>
+
+  <noscript>
+    <p class="noscript">The figure needs JavaScript. <a href="/plain">The plain version</a> has everything.</p>
+  </noscript>
+
+  <footer class="foot">
+    <span>Los Angeles</span>
+    <span>made by Sam, with Claude</span>
+  </footer>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
