@@ -425,3 +425,5 @@ body.home > .panel { width: min(1100px, 100% - 32px); max-width: none; margin: 0
 /* Career: the details keep to a reading width instead of running to the edge. */
 .job-content { max-width: 600px; }
 .job-content .job-images { max-width: none; }
+/* Home: the figure is 3D; drag it to turn it. */
+body.is-3d[data-page="home"] #figure { cursor: grab; touch-action: pan-y; }

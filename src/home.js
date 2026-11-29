@@ -57,7 +57,6 @@ if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
 // dead front, where the model matches the drawing exactly, until you drag to
 // turn it. Pressing again turns it back to the front and returns to the
 // drawing. The circle, square, ghost pose and labels stay 2D.
-const toggle = document.getElementById('toggle3d');
 const stage = document.querySelector('.home-stage');
 const PACE = 0.75;   // every transition runs 25% faster than first built (matches laundry.js)
 let fig3d = null;
@@ -78,11 +77,13 @@ function swing(fromYaw, toYaw, fromPitch, toPitch, ms, done) {
   anim = requestAnimationFrame(step);
 }
 
-// Drag anywhere on the stage to turn the model. A drag doesn't count as a click.
+// The figure is always 3D at home: drag on it to turn the model. A drag
+// doesn't count as a click. Other pages show the flat drawing, which is
+// exactly what the model looks like from the front.
 let view = { yaw: 0, pitch: 0 };
 let drag = null;
-stage.addEventListener('pointerdown', (e) => {
-  if (mode !== '3d' || e.button !== 0 || e.target.closest('a, .company')) return;
+svg.addEventListener('pointerdown', (e) => {
+  if (mode !== '3d' || page !== 'home' || e.button !== 0 || e.target.closest('a, .company')) return;
   e.preventDefault();   // no text selection while turning
   drag = { x: e.clientX, y: e.clientY, yaw: view.yaw, pitch: view.pitch, moved: false };
 });
@@ -108,25 +109,28 @@ window.addEventListener('pointerup', () => {
   drag = null;
 });
 
-toggle?.addEventListener('click', async () => {
-  if (!fig3d) {
+async function start3D() {
+  try {
     const { createFigure3D } = await import('./figure3d.js');
     fig3d = createFigure3D(svg, anchors);
     if (laundry) fig3d.setPose(laundry.poses);
-  }
-  if (mode === '2d') {
-    mode = '3d';
-    toggle.textContent = 'back to 2D';
-    view = { yaw: 0, pitch: 0 };
     fig3d.setView(0, 0);
-    document.body.classList.add('is-3d');
-  } else {
-    mode = '2d';
-    toggle.textContent = 'view in 3D';
-    swing(view.yaw, 0, view.pitch, 0, 600 * PACE, () => document.body.classList.remove('is-3d'));
-    view = { yaw: 0, pitch: 0 };
+    mode = '3d';
+    if (page === 'home') document.body.classList.add('is-3d');
+  } catch {
+    mode = '2d';   // no WebGL: the flat drawing it is
   }
-});
+}
+// Leaving home: turn the model back to face front, then hand over to the
+// flat drawing (they match exactly from the front, so the swap is invisible).
+function toFront() {
+  return new Promise((done) => {
+    if (!fig3d || (view.yaw === 0 && view.pitch === 0)) { done(); return; }
+    const ms = 600 * PACE * Math.min(1, Math.hypot(view.yaw, view.pitch) / 1.2 + 0.4);
+    swing(view.yaw, 0, view.pitch, 0, ms, done);
+    view = { yaw: 0, pitch: 0 };
+  });
+}
 
 // Laundry: "release" drops every part of the person into the circle, which
 // then turns like a washing machine drum and tosses them about. "put back"
@@ -434,6 +438,12 @@ async function go(next, href, k) {
   if (href) { try { history.pushState({ page: next }, '', href); } catch { /* sandboxed preview */ } }
   const prev = page;
   page = next;
+  if (prev === 'home' && mode === '3d') {
+    drag = null;
+    await toFront();
+    if (page !== next) return;   // another click came in while turning
+    document.body.classList.remove('is-3d');
+  }
   markNav();
   clearTimeout(settle);
   // The old section's text and labels leave as its parts start to move...
@@ -454,6 +464,8 @@ async function go(next, href, k) {
   if (next === 'home') {
     if (prev !== 'home') goHome();
     showPanel('home');
+    // Back to 3D once the drawing has its circle again.
+    setTimeout(() => { if (page === 'home' && mode === '3d') document.body.classList.add('is-3d'); }, 900 * PACE);
     return;
   }
   const L = layoutFor(next);
@@ -493,6 +505,7 @@ window.addEventListener('popstate', async () => {
 });
 // Arriving straight at a section: the man assembles into it.
 const first = pageOf(location.pathname);
+start3D();
 if (first === 'home') showPanel('home');
 else if (first === 'project') projectIndex(location.pathname).then((k) => go(first, null, k));
 else go(first);
