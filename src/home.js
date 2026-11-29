@@ -722,7 +722,7 @@ markNav();
   const beat = (t) => {
     const k = (t % 1100) / 1100;
     const bump = (c, w, h) => Math.max(0, 1 - Math.abs(k - c) / w) * h;
-    return 1 + bump(0.1, 0.1, 0.22) + bump(0.3, 0.1, 0.14);
+    return 1 + bump(0.1, 0.1, 0.22) + bump(0.35, 0.1, 0.14);
   };
   if (heart && r0 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const tick = (now) => { heart.setAttribute('r', (r0 * beat(now)).toFixed(2)); requestAnimationFrame(tick); };

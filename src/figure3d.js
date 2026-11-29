@@ -51,7 +51,7 @@ export function createFigure3D(svg, model) {
   const beat = (t) => {
     const k = (t % 1100) / 1100;
     const bump = (c, w, h) => Math.max(0, 1 - Math.abs(k - c) / w) * h;
-    return 1 + bump(0.1, 0.1, 0.22) + bump(0.3, 0.1, 0.14);
+    return 1 + bump(0.1, 0.1, 0.22) + bump(0.35, 0.1, 0.14);
   };
   const group = new THREE.Group();
   scene.add(group);
