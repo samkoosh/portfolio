@@ -49,9 +49,9 @@ export function createFigure3D(svg, model) {
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   // Lub-dub, about once a second: the same beat as the drawing's CSS.
   const beat = (t) => {
-    const k = (t % 1100) / 1100;
+    const k = t % 1251;   // ms: the double thump, then a rest (both lengthened 25% for Sam)
     const bump = (c, w, h) => Math.max(0, 1 - Math.abs(k - c) / w) * h;
-    return 1 + bump(0.1, 0.1, 0.22) + bump(0.35, 0.1, 0.14);
+    return 1 + bump(110, 110, 0.22) + bump(385, 110, 0.14);
   };
   const group = new THREE.Group();
   scene.add(group);

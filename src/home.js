@@ -39,6 +39,9 @@ const placeOuter = (a) => outer.setAttribute('transform', `rotate(${((a * 180) /
 
 const ORBIT_SPEED = 0.0008;   // radians per millisecond
 let orbitA = 0;
+const stillMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Where the ball is at a given moment (the laundry's physics asks this too).
+const orbitAt = (now) => (stillMotion ? -Math.PI / 4 : -Math.PI / 2 + ((now * ORBIT_SPEED) % (Math.PI * 2)));
 const placeMoon = (a) => {
   orbitA = a;
   if (fig3d && document.body.classList.contains('is-3d')) fig3d.setOrbit(a);
@@ -46,11 +49,11 @@ const placeMoon = (a) => {
   moon.setAttribute('cy', (oy + oR * Math.sin(a)).toFixed(2));
   placeOuter(-a);
 };
-if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  placeMoon(-Math.PI / 4);
+if (stillMotion) {
+  placeMoon(orbitAt(0));
 } else {
   const spin = (now) => {
-    placeMoon(-Math.PI / 2 + ((now * ORBIT_SPEED) % (Math.PI * 2)));
+    placeMoon(orbitAt(now));
     requestAnimationFrame(spin);
   };
   requestAnimationFrame(spin);
@@ -300,7 +303,7 @@ async function ensureLaundry() {
   layMod = lay;
   career = car;
   restMod = rest;
-  laundry = createLaundry(parts, anchors.frame, applyPoses);
+  laundry = createLaundry(parts, anchors.frame, applyPoses, orbitAt);
   nameTargets = name.nameTargets(parts, anchors.frame);
   layouts = {
   };
@@ -720,9 +723,9 @@ markNav();
   const heart = svg.querySelector('.part-heart');
   const r0 = heart && Number(heart.getAttribute('r'));
   const beat = (t) => {
-    const k = (t % 1100) / 1100;
+    const k = t % 1251;   // ms: the double thump, then a rest (both lengthened 25% for Sam)
     const bump = (c, w, h) => Math.max(0, 1 - Math.abs(k - c) / w) * h;
-    return 1 + bump(0.1, 0.1, 0.22) + bump(0.35, 0.1, 0.14);
+    return 1 + bump(110, 110, 0.22) + bump(385, 110, 0.14);
   };
   if (heart && r0 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const tick = (now) => { heart.setAttribute('r', (r0 * beat(now)).toFixed(2)); requestAnimationFrame(tick); };
