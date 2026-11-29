@@ -426,7 +426,7 @@ body.home > .panel { width: min(1100px, 100% - 32px); max-width: none; margin: 0
 .job-content { max-width: 600px; }
 .job-content .job-images { max-width: none; }
 /* Home: the figure is 3D; drag it to turn it. */
-body.is-3d[data-page="home"] #figure { cursor: grab; touch-action: pan-y; }
+body.is-3d[data-page="home"] #figure { cursor: grab; touch-action: pinch-zoom; }
 
 /* In 3D the circle, its outer arcs and the orbiting ball are drawn by the 3D model, so they turn with him. */
 body.is-3d #figure .backdrop circle.ring,

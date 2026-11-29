@@ -120,6 +120,20 @@ window.addEventListener('pointermove', (e) => {
   drag.vy = (drag.vy || 0) * 0.6 + (dy / dt) * 0.4;
 });
 
+// On touch, a finger that lands inside the circle turns him in any direction,
+// so the page mustn't scroll under it; outside the circle the page scrolls as
+// usual. (Blocking the first move, not the touch itself, keeps taps working.)
+let touchTurn = false;
+svg.addEventListener('touchstart', (e) => {
+  const t = e.touches[0];
+  if (e.touches.length !== 1 || mode !== '3d' || page !== 'home') { touchTurn = false; return; }
+  const p = fromCentre(t);
+  touchTurn = Math.hypot(p.x, p.y) < p.R * 1.1;
+}, { passive: true });
+svg.addEventListener('touchmove', (e) => { if (touchTurn && e.cancelable) e.preventDefault(); }, { passive: false });
+// If the browser takes the gesture anyway (a pinch, say), let go cleanly.
+window.addEventListener('pointercancel', () => { drag = null; });
+
 // Tricks: after a toss, each full turn counts. The first shows the trick's
 // name, then x2, x3... until the spin brakes to a stop.
 const trickEl = document.createElement('div');
