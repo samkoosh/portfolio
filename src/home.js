@@ -266,6 +266,13 @@ function careerGeo() {
   const ol = box.querySelector('.jobs');
   if (!ol) return null;
   const k = unit();
+  // Measure the text where it will settle, not mid-fade (it slides up as it fades in).
+  const pstyle = panels.career.style;
+  const before = pstyle.transform;
+  pstyle.transform = 'none';
+  try { return measureCareer(box, ol, k); } finally { pstyle.transform = before; }
+}
+function measureCareer(box, ol, k) {
   const sr = svg.getBoundingClientRect();
   const lift = sr.height - viewFor('career')[3] * k;   // how far the text will move up as the drawing shrinks
   const toX = (x) => (x - sr.left) / k;
@@ -275,17 +282,15 @@ function careerGeo() {
     const r = b.querySelector('.job-mark').getBoundingClientRect();
     points[Number(b.dataset.k)] = { x: toX(r.left + r.width / 2), y: toY(r.top + 13) };
   }
+  // The selected company's big title: the icon goes just after its text.
   let name = null;
-  const open = box.querySelector(`.job-pick[data-k="${chosen}"] .job-side`);
-  if (open) {
-    let left = Infinity;
-    for (const sp of open.children) {
-      const range = document.createRange();
-      range.selectNodeContents(sp);
-      left = Math.min(left, range.getBoundingClientRect().left);
-    }
-    const r = open.getBoundingClientRect();
-    name = { x: toX(left), y: toY(r.top + r.height / 2) };
+  const title = box.querySelector('.job-title');
+  if (title) {
+    const range = document.createRange();
+    range.selectNodeContents(title);
+    const rects = [...range.getClientRects()];
+    const last = rects.at(-1);
+    if (last) name = { x: toX(last.right), y: toY(last.top + last.height / 2) };
   }
   const or = ol.getBoundingClientRect();
   return { points, name, left: toX(or.left) + 4, bottom: toY(or.bottom) - 40 };

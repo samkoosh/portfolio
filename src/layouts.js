@@ -48,11 +48,11 @@ function about(parts, frame) {
 // Career: the man's circles are the points on the timeline (newest first: the
 // head, a hand, the other hand, and the heart, with the torso hanging under it
 // pointing into the past). Limb pieces join the points as the line, and the
-// leg pieces build a small icon beside the selected company's name. Whatever
+// leg pieces build a small icon just after the selected company's big title. Whatever
 // is left over lies in a row under the timeline.
 //
 // `geo` comes from the page, in drawing units: `points[k]` is company k's
-// point, `name` the left edge and middle of the selected company's text block.
+// point, `name` the right end and middle of the selected company's title.
 export const CAREER_STRIP = 6;   // the drawing's own height on Career; the parts hang below it
 export const CAREER_POINTS = 4;  // companies that get a circle (the rest keep a drawn dot)
 function career(parts, frame, companies, selected, geo) {
@@ -94,7 +94,7 @@ function career(parts, frame, companies, selected, geo) {
     const d = selected % designs.length;
     let n0 = 0;
     const take = (n) => { const out = legs.slice(n0, n0 + n); n0 += n; out.forEach((b) => used.add(b)); return out; };
-    designs[d](geo.name.x - 14 - halfW[d], geo.name.y, take);
+    designs[d](geo.name.x + 18 + halfW[d], geo.name.y, take);
   }
 
   // The line: one piece between each pair of points, the longest that fits.
