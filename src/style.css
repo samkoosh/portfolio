@@ -476,12 +476,22 @@ body[data-page="projects"] .sub-nav, body[data-page="project"] .sub-nav { displa
 
 /* The heart is the one red thing, and it beats: lub-dub, about once a second. */
 :root { --heart: #e0262d; }
-#figure .part-heart { fill: var(--heart); transform-box: fill-box; transform-origin: center; animation: heartbeat 1.1s ease-in-out infinite; }
-@keyframes heartbeat {
-  0%, 45%, 100% { scale: 1; }
-  10% { scale: 1.22; }
-  20% { scale: 1; }
-  30% { scale: 1.14; }
-}
-@media (prefers-reduced-motion: reduce) { #figure .part-heart { animation: none; } }
+#figure .part-heart { fill: var(--heart); }   /* the beat is in home.js (its radius), so its pose transform stays exact */
+
 #figure .part-heart.is-lit { fill: var(--ink); }   /* on Career a lit point reads as chosen, like the others */
+
+/* ---------- Phones ---------- */
+/* Footer icons get a finger-sized target. */
+.socials { gap: 4px; margin-left: -6px; }
+.socials a { padding: 6px; }
+@media (max-width: 560px), (max-height: 500px) {
+  /* One slim line: the intro already says the tagline, so the icons carry it. */
+  .home-foot { padding: 6px 16px 10px; justify-content: flex-end; }
+  .foot-left > span:first-child { display: none; }
+  .socials svg { width: 20px; height: 20px; }
+  body.home { padding-bottom: 64px; }
+}
+@media (max-width: 380px) {
+  .home-stage .home-nav { font-size: 16px; gap: 6px 16px; letter-spacing: 0.06em; }
+  .sub-nav { gap: 6px 18px; font-size: 13px; }
+}

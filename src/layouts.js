@@ -204,19 +204,22 @@ function projects(parts, frame, items, view = [10, 0, 640], keys = [0, 1, 2, 3, 
   const { put, done } = layout();
   const [vx, , vw] = view;
   // The tab's glyphs, in cells a third of the width wide, hung from the left.
-  const cell = Math.min(vw / 3, 260);
+  // On a narrow screen, two to a row, so the names have room.
+  const cols = vw / 3 < 150 ? 2 : 3;
+  const cell = Math.min(vw / cols, 260);
   const labels = [];
-  const y = 80;
+  const ROW = 200;
   keys.forEach((k, n) => {
-    const x = vx + cell * (n + 0.5);
+    const x = vx + cell * ((n % cols) + 0.5), y = 80 + Math.floor(n / cols) * ROW;
     const half = glyph(k, x, y, put, id, size, torsoBaseBelow);
     // Each cell is a link to that project's page.
     labels.push({ hit: true, key: k, x: x - cell / 2 + 6, y: y - 75, w: cell - 12, h: 168 });
-    if (items[k]) labels.push({ x, y: y + half + 18, text: items[k], anchor: 'middle', key: k, cls: 'project' });
+    if (items[k]) labels.push({ x, y: y + half + 18, text: items[k], anchor: 'middle', key: k, cls: 'project', maxW: cell - 12 });
   });
   // Every other part lies in rows under them.
   const mine = new Set(keys.flatMap((k) => GLYPH_PARTS(id)[k]));
-  const height = restRows(parts, id, size, put, GLYPH_PARTS(id).flat().filter((i) => !mine.has(i)), vx, vw, 210);
+  const glyphRows = Math.ceil(keys.length / cols);
+  const height = restRows(parts, id, size, put, GLYPH_PARTS(id).flat().filter((i) => !mine.has(i)), vx, vw, 210 + (glyphRows - 1) * ROW);
   return { poses: done(), labels, height };
 }
 

@@ -472,6 +472,7 @@ function drawLabels(L) {
     t.setAttribute('y', l.y.toFixed(1));
     if (l.anchor) t.setAttribute('text-anchor', l.anchor);
     if (l.cls) t.setAttribute('class', l.cls);
+    if (l.maxW) t.dataset.maxW = l.maxW.toFixed(0);
     t.textContent = l.text;
     if (l.cls === 'company') {
       t.setAttribute('tabindex', 0);
@@ -482,6 +483,29 @@ function drawLabels(L) {
     }
     return t;
   }));
+  // Names wider than their cell wrap onto more lines, word by word.
+  for (const t of pageLabels.querySelectorAll('text[data-max-w]')) {
+    const maxW = Number(t.dataset.maxW);
+    if (t.getComputedTextLength() <= maxW) continue;
+    const words = t.textContent.split(' ');
+    const x = t.getAttribute('x');
+    t.textContent = '';
+    let line = document.createElementNS(NS, 'tspan');
+    line.setAttribute('x', x);
+    t.appendChild(line);
+    for (const w of words) {
+      const before = line.textContent;
+      line.textContent = before ? `${before} ${w}` : w;
+      if (before && line.getComputedTextLength() > maxW) {
+        line.textContent = before;
+        line = document.createElementNS(NS, 'tspan');
+        line.setAttribute('x', x);
+        line.setAttribute('dy', '1.2em');
+        line.textContent = w;
+        t.appendChild(line);
+      }
+    }
+  }
 }
 
 // Career: the jobs are a vertical stack. Clicking one opens its details (and
@@ -689,6 +713,22 @@ if (first === 'home') showPanel('home');
 else if (first === 'project') projectIndex(location.pathname).then((k) => go(first, null, k));
 else go(first);
 markNav();
+
+// The heart beats: lub-dub, about once a second, by its radius (a CSS scale
+// would fight the pose transform it carries). The 3D heart keeps the same time.
+{
+  const heart = svg.querySelector('.part-heart');
+  const r0 = heart && Number(heart.getAttribute('r'));
+  const beat = (t) => {
+    const k = (t % 1100) / 1100;
+    const bump = (c, w, h) => Math.max(0, 1 - Math.abs(k - c) / w) * h;
+    return 1 + bump(0.1, 0.1, 0.22) + bump(0.3, 0.1, 0.14);
+  };
+  if (heart && r0 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const tick = (now) => { heart.setAttribute('r', (r0 * beat(now)).toFixed(2)); requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  }
+}
 
 // Lets a test pin the 3D camera: window.__view3d(yaw, pitch).
 window.__view3d = (y, p) => { cancelAnimationFrame(anim); fig3d?.setView(y, p); };
