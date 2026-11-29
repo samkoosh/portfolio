@@ -105,13 +105,12 @@ function career(parts, frame, companies, selected, geo) {
     designs[d](geo.name.x + 18 + halfW[d], geo.name.y, take);
   }
 
-  // The line: one piece between each pair of points, the longest that fits.
+  // The line: one piece between each pair of points, centred, shortest first.
   const spare = [id.upperL, id.upperR, id.foreL, id.foreR, id.footL, id.footR, ...legs].filter((i) => !used.has(i));
   for (let n = 0; n + 1 < placed.length; n++) {
     const a = placed[n], b = placed[n + 1];
     const room = b.y - a.y - a.r - b.r - gap * 2;
-    const fits = spare.filter((i) => lenOf(i) <= room).sort((u, v) => lenOf(v) - lenOf(u));
-    const pick = fits[0] ?? spare.slice().sort((u, v) => lenOf(u) - lenOf(v))[0];
+    const pick = spare.slice().sort((u, v) => lenOf(u) - lenOf(v))[0];   // the shortest pieces (Sam)
     if (pick === undefined) break;
     spare.splice(spare.indexOf(pick), 1);
     put(pick, a.x, a.y + a.r + gap + room / 2, Math.PI / 2);
