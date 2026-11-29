@@ -140,11 +140,11 @@ const trick = {
       void trickEl.offsetWidth;   // restart the pop
       trickEl.classList.add('is-on', 'is-pop');
     }
-    if (n > 1) {
-      // Each turn after: only the count changes, punching in a little bigger each time.
+    {
+      // The count, from x1: only it changes each turn, punching in a little bigger each time.
       const b = trickEl.querySelector('b');
       b.textContent = `\u00d7${n}`;
-      b.style.setProperty('--s', Math.min(1.9, 1 + (n - 2) * 0.15).toFixed(2));
+      b.style.setProperty('--s', Math.min(1.9, 1 + (n - 1) * 0.15).toFixed(2));
       b.classList.remove('is-punch');
       void b.offsetWidth;
       b.classList.add('is-punch');
