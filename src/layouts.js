@@ -47,8 +47,8 @@ function about(parts, frame) {
 
 // Career: the man's circles are the points on the timeline (newest first: the
 // head, a hand, the other hand, and the heart, out of the torso for once), with
-// the torso under the last one, point-up. Limb pieces join the points as the line, and the
-// leg pieces build a small icon just after the selected company's big title. Whatever
+// the torso under the last one, point-up. The long leg pieces join the points as the line,
+// and the arm pieces build a small icon just after the selected company's big title. Whatever
 // is left over lies in a row under the timeline.
 //
 // `geo` comes from the page, in drawing units: `points[k]` is company k's
@@ -73,8 +73,10 @@ function career(parts, frame, companies, selected, geo) {
     placed.push({ x, y, r: parts[c].r, part: c, k });
   });
 
-  // The selected company's icon, built from leg pieces.
+  // The selected company's icon, built from the arm pieces (short, all the
+  // same length), so the long leg pieces are free for the line (Sam).
   const legs = [id.thighL, id.shinL, id.thighR, id.shinR];
+  const arms = [id.upperL, id.foreL, id.upperR, id.foreR];
   const pitch = limbW + gap;
   const designs = [
     // four uprights
@@ -86,7 +88,7 @@ function career(parts, frame, companies, selected, geo) {
     // an equals sign
     (cx, cy, take) => take(2).forEach((b, n) => put(b, cx, cy + (n - 0.5) * pitch)),
   ];
-  const halfW = [1.5 * pitch + limbW / 2, size.legSeg / 2, 0.5 * pitch + limbW / 2, size.legSeg / 2];
+  const halfW = [1.5 * pitch + limbW / 2, size.armSeg / 2, 0.5 * pitch + limbW / 2, size.armSeg / 2];
   const used = new Set(placed.map((p) => p.part));
   // The torso stands point-up under the last point. (The heart has left it to be a point of its own.)
   const lastPt = placed.at(-1);
@@ -101,16 +103,16 @@ function career(parts, frame, companies, selected, geo) {
   if (geo.name && selected >= 0) {
     const d = selected % designs.length;
     let n0 = 0;
-    const take = (n) => { const out = legs.slice(n0, n0 + n); n0 += n; out.forEach((b) => used.add(b)); return out; };
+    const take = (n) => { const out = arms.slice(n0, n0 + n); n0 += n; out.forEach((b) => used.add(b)); return out; };
     designs[d](geo.name.x + 18 + halfW[d], geo.name.y, take);
   }
 
-  // The line: one piece between each pair of points, centred, shortest first.
-  const spare = [id.upperL, id.upperR, id.foreL, id.foreR, id.footL, id.footR, ...legs].filter((i) => !used.has(i));
+  // The line: one piece between each pair of points, centred, longest first.
+  const spare = [...legs, ...arms, id.footL, id.footR].filter((i) => !used.has(i));
   for (let n = 0; n + 1 < placed.length; n++) {
     const a = placed[n], b = placed[n + 1];
     const room = b.y - a.y - a.r - b.r - gap * 2;
-    const pick = spare.slice().sort((u, v) => lenOf(u) - lenOf(v))[0];   // the shortest pieces (Sam)
+    const pick = spare.slice().sort((u, v) => lenOf(v) - lenOf(u))[0];   // the long pieces (Sam)
     if (pick === undefined) break;
     spare.splice(spare.indexOf(pick), 1);
     put(pick, a.x, a.y + a.r + gap + room / 2, Math.PI / 2);

@@ -177,8 +177,25 @@ export function createLaundry(parts, frame, onPose) {
     glide(targets, ms, 'arranged');
   }
 
+  // A toss of the 3D model while the parts are in the drum: every part takes
+  // the toss's momentum, a push the way it was thrown (vx, vy, drawing units
+  // per 1/60 s) plus a swirl about the middle (w, radians per 1/60 s).
+  function fling(vx, vy, w) {
+    if (state !== 'released' || !engine) return;
+    const cap = 14;
+    bodies.forEach((b) => {
+      if (!b) return;
+      const rx = b.position.x - frame.cx, ry = b.position.y - frame.navelY;
+      let ux = b.velocity.x + vx - w * ry, uy = b.velocity.y + vy + w * rx;
+      const m = Math.hypot(ux, uy);
+      if (m > cap) { ux *= cap / m; uy *= cap / m; }
+      Body.setVelocity(b, { x: ux, y: uy });
+      Body.setAngularVelocity(b, b.angularVelocity + w * 0.5 + (Math.random() - 0.5) * 0.1);
+    });
+  }
+
   return {
-    release, putBack, arrange,
+    release, putBack, arrange, fling,
     get state() { return state; },
     get poses() { return poses; },
     // For tests: the deepest overlap right now, between two parts and between a part and the drum.

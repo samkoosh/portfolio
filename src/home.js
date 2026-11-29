@@ -112,6 +112,8 @@ window.addEventListener('pointermove', (e) => {
   drag.wa = drag.wa * 0.6 + (a / dt) * 0.4;
   drag.wb = drag.wb * 0.6 + (b / dt) * 0.4;
   drag.wc = drag.wc * 0.6 + (c / dt) * 0.4;
+  drag.vx = (drag.vx || 0) * 0.6 + (dx / dt) * 0.4;   // pointer speed, px per ms
+  drag.vy = (drag.vy || 0) * 0.6 + (dy / dt) * 0.4;
 });
 
 // Tricks: after a toss, each full turn counts. The first shows the trick's
@@ -164,7 +166,16 @@ function coast(wa, wb, wc) {
 }
 window.addEventListener('pointerup', () => {
   // A toss (still moving when let go) coasts; a pause before letting go doesn't.
-  if (drag?.moved && performance.now() - drag.t < 80) coast(drag.wa, drag.wb, drag.wc);
+  if (drag?.moved && performance.now() - drag.t < 80) {
+    coast(drag.wa, drag.wb, drag.wc);
+    // In the drum, the parts take the toss's momentum too.
+    if (laundry?.state === 'released') {
+      const px = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;   // px per drawing unit
+      const per = 1000 / 60;   // matter.js speeds are per 1/60 s
+      // Cartwheel swirl: the in-page spin. Screen y is down, so it carries straight over.
+      laundry.fling(drag.vx * per / px * 0.35, drag.vy * per / px * 0.35, drag.wc * per * 0.6);   // clockwise toss, clockwise swirl
+    }
+  }
   if (drag?.moved) {
     // Swallow the click that ends a drag.
     const eat = (ev) => { ev.stopPropagation(); ev.preventDefault(); };
