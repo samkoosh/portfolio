@@ -118,17 +118,18 @@ function career(parts, frame, companies, selected, geo) {
     put(pick, a.x, a.y + a.r + gap + room / 2, Math.PI / 2);
   }
 
-  // Leftovers lie in a row under the timeline.
-  let x = geo.left;
+  // Leftovers stack beside the torso, left of it, within the timeline's column.
   const last = placed.at(-1);
-  const rowY = Math.max(geo.bottom, last ? last.y + last.r + size.torsoH + gap * 6 : 0);
-  // ...kept within the timeline's own column, wrapping if need be.
-  const right = Math.max(geo.left + 60, (last ? last.x : geo.left + 200) + 30);
-  let y = rowY;
-  for (const i of spare) {
-    if (x > geo.left && x + lenOf(i) > right) { x = geo.left; y += limbW + gap * 3; }
-    put(i, x + lenOf(i) / 2, y);
-    x += lenOf(i) + gap * 3;
+  const tri = parts[id.torso].pts;
+  const torsoHalf = (Math.max(...tri.map((p) => p[0])) - Math.min(...tri.map((p) => p[0]))) / 2;
+  const right = last ? last.x - torsoHalf - gap * 4 : geo.left + 200;
+  // ...starting under the last company's text.
+  let y = Math.max(last ? last.y + last.r + gap * 4 + limbW / 2 : 0, (geo.textBottom || 0) + gap * 3 + limbW / 2);
+  let x = right;
+  for (const i of spare) {   // laid right to left, wrapping down a row when out of room
+    if (x < right && x - lenOf(i) < geo.left) { x = right; y += limbW + gap * 3; }
+    put(i, x - lenOf(i) / 2, y);
+    x -= lenOf(i) + gap * 3;
   }
   return { poses: done(), labels: [], lit: placed.filter((p) => p.k === selected).map((p) => p.part) };
 }

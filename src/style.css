@@ -444,8 +444,17 @@ body.is-3d #figure .orbit { opacity: 0; }
   box-shadow: 4px 4px 0 var(--ink);
   opacity: 0; transition: opacity 0.25s;
 }
-.trick b { font-weight: 800; margin-left: 4px; }
+.trick b { font-weight: 800; display: inline-block; vertical-align: middle; line-height: 1; transform-origin: left center; font-size: calc(1em * var(--s, 1)); transition: font-size 0.2s; }
+.trick b:not(:empty) { margin-left: 6px; }
+.trick i { display: block; font: italic 700 11px var(--mono); letter-spacing: 0.04em; text-transform: none; text-align: center; margin-top: 3px; animation: trick-pop 0.32s cubic-bezier(.2, 1.6, .4, 1) both; animation-name: record-in; }
+@keyframes record-in { from { opacity: 0; transform: translateY(-4px) scale(0.7); } to { opacity: 1; transform: none; } }
+.trick b.is-punch { animation: trick-punch 0.3s cubic-bezier(.2, 1.8, .4, 1); }
+@keyframes trick-punch { from { transform: scale(1.6); } to { transform: scale(1); } }
 .trick.is-on { opacity: 1; }
 .trick.is-pop { animation: trick-pop 0.32s cubic-bezier(.2, 1.6, .4, 1); }
 @keyframes trick-pop { from { transform: translate(-50%, -100%) scale(0.6); } to { transform: translate(-50%, -100%) scale(1); } }
-@media (prefers-reduced-motion: reduce) { .trick.is-pop { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .trick.is-pop, .trick b.is-punch { animation: none; } }
+
+/* Each company's point is a set step below the last, so the timeline's long bars fit between the circles. */
+.jobs .job { box-sizing: border-box; min-height: var(--job-step, 0px); }
+.jobs .job:last-child { min-height: 0; }

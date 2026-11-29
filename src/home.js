@@ -127,18 +127,59 @@ const trick = {
   stop() { clearTimeout(this.hideT); trickEl.classList.remove('is-on'); },
   show(name, n) {
     clearTimeout(this.hideT);
-    const r = svg.getBoundingClientRect(), host = svg.parentElement.getBoundingClientRect();
-    const k = r.width / svg.viewBox.baseVal.width;
-    const [cx, cy, R] = anchors.ring;
-    trickEl.style.left = `${r.left - host.left + cx * k}px`;
-    trickEl.style.top = `${r.top - host.top + (cy - R) * k - 8}px`;
-    trickEl.innerHTML = n > 1 ? `${name} <b>\u00d7${n}</b>` : name;
-    trickEl.classList.remove('is-pop');
-    void trickEl.offsetWidth;   // restart the pop
-    trickEl.classList.add('is-on', 'is-pop');
+    if (n === 1 || !trickEl.classList.contains('is-on')) {
+      // The first turn: the popup itself pops in, with the trick's name.
+      const r = svg.getBoundingClientRect(), host = svg.parentElement.getBoundingClientRect();
+      const k = r.width / svg.viewBox.baseVal.width;
+      const [cx, cy, R] = anchors.ring;
+      trickEl.style.left = `${r.left - host.left + cx * k}px`;
+      trickEl.style.top = `${r.top - host.top + (cy - R) * k - 8}px`;
+      trickEl.innerHTML = `<span></span><b></b>`;
+      trickEl.firstChild.textContent = name;
+      trickEl.classList.remove('is-pop');
+      void trickEl.offsetWidth;   // restart the pop
+      trickEl.classList.add('is-on', 'is-pop');
+    }
+    if (n > 1) {
+      // Each turn after: only the count changes, punching in a little bigger each time.
+      const b = trickEl.querySelector('b');
+      b.textContent = `\u00d7${n}`;
+      b.style.setProperty('--s', Math.min(1.9, 1 + (n - 2) * 0.15).toFixed(2));
+      b.classList.remove('is-punch');
+      void b.offsetWidth;
+      b.classList.add('is-punch');
+    }
   },
-  later() { clearTimeout(this.hideT); this.hideT = setTimeout(() => trickEl.classList.remove('is-on'), 1400); },
+  // Once settled: a new best for this kind of spin gets called out.
+  record(name, n) {
+    const best = readRecords();
+    if (n <= (best[name] || 0)) return;
+    best[name] = n;
+    writeRecords(best);
+    const tag = document.createElement('i');
+    tag.textContent = 'New record!';
+    trickEl.appendChild(tag);
+    this.recordShown = true;
+  },
+  later() {
+    clearTimeout(this.hideT);
+    const ms = this.recordShown ? 2600 : 1400;
+    this.recordShown = false;
+    this.hideT = setTimeout(() => trickEl.classList.remove('is-on'), ms);
+  },
 };
+// Best count per kind of spin, kept in a cookie for a year.
+function readRecords() {
+  try {
+    const m = document.cookie.match(/(?:^|; )spinRecords=([^;]*)/);
+    return m ? JSON.parse(decodeURIComponent(m[1])) : {};
+  } catch { return {}; }
+}
+function writeRecords(r) {
+  try {
+    document.cookie = `spinRecords=${encodeURIComponent(JSON.stringify(r))}; max-age=31536000; path=/; SameSite=Lax`;
+  } catch { /* cookies blocked: no records, no harm */ }
+}
 function trickName(wa, wb, wc) {
   const A = Math.abs(wa), B = Math.abs(wb), C = Math.abs(wc);
   if (C >= A && C >= B) return 'Cartwheel';
@@ -160,7 +201,7 @@ function coast(wa, wb, wc) {
     const laps = Math.floor(turned / (Math.PI * 2));
     if (laps > shown) { shown = laps; trick.show(name, laps); }
     if (Math.hypot(wa, wb, wc) > 0.0004) anim = requestAnimationFrame(step);
-    else if (shown) trick.later();
+    else if (shown) { trick.record(name, shown); trick.later(shown); }
   };
   anim = requestAnimationFrame(step);
 }
@@ -388,7 +429,9 @@ function measureCareer(box, ol, k) {
     if (last) name = { x: toX(last.right), y: toY(last.top + last.height / 2) };
   }
   const or = ol.getBoundingClientRect();
-  return { points, name, left: toX(or.left) + 4, bottom: toY(or.bottom) - 40 };
+  const picks = [...box.querySelectorAll('.job-pick')];
+  const textBottom = picks.length ? toY(Math.max(...picks.map((b) => b.getBoundingClientRect().bottom))) : 0;
+  return { points, name, left: toX(or.left) + 4, bottom: toY(or.bottom) - 40, textBottom };
 }
 
 const layoutFor = (p) => (p === 'career'
@@ -462,6 +505,16 @@ function renderJobs() {
   const box = document.getElementById('career-detail');
   if (chosen < 0) chosen = career.companies.length - 1;
   box.innerHTML = career.listHTML(chosen);
+  // The points sit far enough apart for the long bars between them, with a gap
+  // each end (parts never scale, so the text spaces out instead).
+  const k = unit();
+  const lenOf = (s) => Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]);
+  const bar = Math.max(...parts.filter((s) => s.kind === 'bar').map(lenOf));
+  const radii = parts.filter((s) => s.kind === 'circle').map((s) => s.r).sort((a, b) => b - a);
+  const head = parts.find((s) => s.region === 'brain');
+  const gap = head.r * 0.3;
+  const step = (bar + radii[0] + radii[1] + gap * 3) * k;
+  box.querySelector('.jobs')?.style.setProperty('--job-step', `${Math.ceil(step)}px`);
   for (const b of box.querySelectorAll('.job-pick')) b.addEventListener('click', () => choose(Number(b.dataset.k)));
   // Links to project pages move in place.
   for (const a of box.querySelectorAll('.project-link')) {
