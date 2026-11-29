@@ -299,6 +299,28 @@ body[data-page="career"] #figure .ghost { opacity: 0; pointer-events: none; }
 .home-nav a { text-decoration: none; }
 .home-nav a[aria-current] { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; }
 body[data-page="career"] .home-stage .home-nav { display: flex; }
+
+/* Career parks the man's shapes small in the top corner, for now. */
+.home-stage #figure { transition: width 0.9s cubic-bezier(.65,0,.35,1); }
+body[data-page="career"] .home-stage { place-items: start; }
+body[data-page="career"] .home-stage .home-nav { justify-self: center; }
+body[data-page="career"] .home-stage #figure { width: 220px; }
+body[data-page="career"] .page-labels { display: none; }
+
+/* The jobs: a vertical line with a circle at each one. */
+.jobs { list-style: none; margin: 8px 0 0; padding: 0; }
+.job { position: relative; padding: 0 0 26px 34px; }
+.job::before { content: ""; position: absolute; left: 8px; top: 6px; bottom: -6px; width: 2px; background: var(--ink); }
+.job:last-child::before { bottom: auto; height: 12px; }
+.job::after { content: ""; position: absolute; left: 0; top: 4px; width: 14px; height: 14px; border: 2px solid var(--ink); border-radius: 50%; background: var(--paper); box-sizing: border-box; transform: translateX(1px); }
+.job.is-open::after { background: var(--ink); }
+.job-head { display: grid; gap: 2px; text-align: left; font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.job-name { font: 700 20px var(--sans); text-transform: uppercase; letter-spacing: 0.04em; }
+.job-head:hover .job-name, .job-head:focus-visible .job-name { text-decoration: underline; }
+.job-when { font: 13px var(--mono); color: var(--ink-2); }
+.job-role { font-size: 16px; }
+.job-details { padding-top: 6px; }
+.job-details p { margin: 6px 0; }
 .page-labels .company { font: 700 11px var(--sans); text-transform: uppercase; letter-spacing: 0.02em; cursor: pointer; pointer-events: auto; outline: none; }
 .page-labels .company:hover, .page-labels .company:focus-visible { text-decoration: underline; }
 .page-labels .company.is-chosen { text-decoration: underline; text-decoration-thickness: 2px; }

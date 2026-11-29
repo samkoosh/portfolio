@@ -108,10 +108,6 @@ export function createFigure(svg, onPick, { pins = true } = {}) {
     labels[r].addEventListener('click', () => onPick(r));
   }
 
-  [head, torso, heart, ...armL, ...armR, handL, handR, ...legL, ...legR, footL, footR].forEach((n) => {
-    const t = el('title', {}, n);
-    t.textContent = { brain: 'brain: what I know', core: 'core: where I worked', heart: 'heart: people and parties', hands: 'hands: what I made', legs: 'legs: what my body did' }[n.dataset.region];
-  });
 
   function draw(age, t = 0) {
     const { scale, heads } = growth(age);

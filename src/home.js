@@ -147,14 +147,12 @@ toggle?.addEventListener('click', async () => {
   if (mode === '2d') {
     mode = '3d';
     toggle.textContent = 'back to 2D';
-    toggle.title = 'Drag the figure to turn it';
     view = { yaw: 0, pitch: 0 };
     fig3d.setView(0, 0);
     document.body.classList.add('is-3d');
   } else {
     mode = '2d';
     toggle.textContent = 'view in 3D';
-    toggle.title = '';
     swing(view.yaw, 0, view.pitch, 0, 600, () => document.body.classList.remove('is-3d'));
     view = { yaw: 0, pitch: 0 };
   }
@@ -320,13 +318,21 @@ function drawLabels(L) {
   }));
 }
 
-// Career: clicking a company hops its part up and opens its details below.
+// Career: the jobs are a vertical stack. Clicking one opens its details (and
+// closes the one that was open), and its part hops up in the corner.
 function choose(k) {
-  chosen = k;
+  chosen = chosen === k ? -1 : k;
   const L = layoutFor('career');
   laundry.arrange(L.poses, 500);
   drawLabels(L);
-  document.getElementById('career-detail').innerHTML = career.detailsHTML(career.companies[k]);
+  renderJobs();
+}
+function renderJobs() {
+  const box = document.getElementById('career-detail');
+  box.innerHTML = career.listHTML(chosen);
+  for (const b of box.querySelectorAll('.job-head')) {
+    b.addEventListener('click', () => choose(Number(b.closest('.job').dataset.k)));
+  }
 }
 
 // Career trades the Vitruvian frame for a short strip: the drawing's viewBox
@@ -365,8 +371,7 @@ async function go(next, href) {
   await ensureLaundry();
   if (next === 'career') {
     viewHeight(layMod.CAREER_STRIP);
-    if (chosen < 0) chosen = career.companies.length - 1;   // open on the newest
-    document.getElementById('career-detail').innerHTML = career.detailsHTML(career.companies[chosen]);
+    renderJobs();
   }
   if (next === 'home') { goHome(); return; }
   const L = layoutFor(next);
