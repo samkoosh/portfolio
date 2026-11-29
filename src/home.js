@@ -268,7 +268,6 @@ function toFront() {
 // then turns like a washing machine drum and tosses them about. "put back"
 // eases them all home. The same poses drive the drawing and the 3D model.
 const parts = anchors.shapes.filter((s) => !s.ghost);
-const releaseBtn = document.getElementById('release');
 let laundry = null;
 let restMod = null;
 
@@ -286,8 +285,7 @@ function applyPoses(poses) {
   fig3d?.setPose(poses);
 }
 
-// "spell Sam" glides the same parts into the letters S, A and M.
-const nameBtn = document.getElementById('spell');
+// Clicking the circle can glide the same parts into the letters S, A and M.
 let nameTargets = null;
 
 let layouts = null;
@@ -309,11 +307,9 @@ async function ensureLaundry() {
   window.__laundry = laundry;
 }
 
-// Each button reads "put back" while its own effect is showing.
+// Marks the page while the parts are away from the man.
 function labels() {
   const s = laundry.state;
-  releaseBtn.textContent = s === 'released' ? 'put back' : 'release';
-  nameBtn.textContent = s === 'arranged' || s === 'arranging' ? 'put back' : 'spell Sam';
   document.body.classList.toggle('is-released', s !== 'home' && s !== 'returning');
 }
 
@@ -323,20 +319,6 @@ function goHome() {
   // Leader lines come back once everyone is home.
   setTimeout(() => { if (laundry.state === 'home') document.body.classList.remove('is-released'); }, 1150 * 0.75);
 }
-
-releaseBtn?.addEventListener('click', async () => {
-  await ensureLaundry();
-  toFront();   // every change eases the model back to front-on, a soft reset
-  if (laundry.state === 'released') goHome();
-  else { laundry.release(); fig3d?.kick(); labels(); }
-});
-
-nameBtn?.addEventListener('click', async () => {
-  await ensureLaundry();
-  toFront();
-  if (laundry.state === 'arranged' || laundry.state === 'arranging') goHome();
-  else { laundry.arrange(nameTargets); labels(); }
-});
 
 // Clicking anywhere in the circle cycles the figure: the man, then SAM,
 // then the laundry, then the man again. The parts themselves aren't buttons.
@@ -623,7 +605,6 @@ async function go(next, href, k) {
   laundry.arrange(L.poses);
   if (next === 'career') light(L);
   labels();
-  nameBtn.textContent = 'spell Sam';
   // ...and the new ones arrive as the parts settle.
   settle = setTimeout(() => {
     if (page !== next) return;
