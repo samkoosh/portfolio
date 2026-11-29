@@ -279,6 +279,13 @@ export function createFigure3D(svg, model) {
       viewQ.normalize();
       render();
     },
+    // A turn rate given about the camera's own axes (a: up, b: right, c: line
+    // of sight), as seen in the man's own frame: x side to side, y head to
+    // toe, z front to back. The camera does the moving, so his frame is the world's.
+    toBody(a, b, c) {
+      const w = new THREE.Vector3(b, a, c).applyQuaternion(viewQ);
+      return { x: w.x, y: w.y, z: w.z };
+    },
     // How far from front-on, in radians.
     offFront() { return viewQ.angleTo(FRONT); },
     // A soft reset: returns f(e) that eases from the current view (e = 0) to front-on (e = 1), the short way.

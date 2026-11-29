@@ -180,11 +180,15 @@ function writeRecords(r) {
     document.cookie = `spinRecords=${encodeURIComponent(JSON.stringify(r))}; max-age=31536000; path=/; SameSite=Lax`;
   } catch { /* cookies blocked: no records, no harm */ }
 }
+// The trick is named for how the spin turns the man himself, about his own
+// axes however he's tilted: round his head-to-toe line is a pirouette, round
+// his side-to-side line a flip, round his front-to-back line a cartwheel.
 function trickName(wa, wb, wc) {
-  const A = Math.abs(wa), B = Math.abs(wb), C = Math.abs(wc);
-  if (C >= A && C >= B) return 'Cartwheel';
-  if (A >= B) return 'Pirouette';
-  return wb < 0 ? 'Front flip' : 'Back flip';
+  const w = fig3d.toBody(wa, wb, wc);
+  const X = Math.abs(w.x), Y = Math.abs(w.y), Z = Math.abs(w.z);
+  if (Z >= X && Z >= Y) return 'Cartwheel';
+  if (Y >= X) return 'Pirouette';
+  return w.x < 0 ? 'Front flip' : 'Back flip';
 }
 
 // After a toss the model keeps turning and brakes to a stop.

@@ -102,25 +102,27 @@ function career(parts, frame, companies, selected, geo) {
       const ox = qx - half - gap * 0.7, oy = cy - S / 4;
       put(nub, ox - (F / 2) * Math.cos(Math.PI / 4), oy - (F / 2) * Math.sin(Math.PI / 4), Math.PI / 4);
     },
-    // Cloaked's tent: a long bar rising to the peak on the left, and a short
-    // bar coming down on the right, under the peak (Sam).
-    (cx, cy, take, takeLong) => {
-      const [long] = takeLong(1), [short] = take(1);
-      const L = lenOf(long), S = lenOf(short);
-      const a = TENT;
-      const h = L * Math.sin(a);                      // the tent's height
-      const x0 = cx - (L + S) * Math.cos(a) / 2 - gap / 2;   // left foot
-      const base = cy + h / 2;
-      put(long, x0 + (L / 2) * Math.cos(a), base - (L / 2) * Math.sin(a), -a);
-      // The right side, from the peak down: the short bar is its lower part, a gap clear of the long one.
-      const px = x0 + L * Math.cos(a) + gap, py = base - L * Math.sin(a);
-      const d = L - S;   // how far down the right side the short bar starts
-      const sx = px + (d + S / 2) * Math.cos(a), sy = py + (d + S / 2) * Math.sin(a);
-      put(short, sx, sy, a);
+    // Cloaked's tent: a long bar rising to the peak on the left, and the
+    // smallest bar coming down on the right, tucked against the long one's top
+    // end like a square corner, a small gap between them (Sam).
+    (cx, cy, take, takeLong, takeShort) => {
+      const [long] = takeLong(1), [short] = takeShort(1);
+      const L = lenOf(long), S = lenOf(short), w = limbW, g = gap * 0.6;
+      const c = Math.cos(TENT), sn = Math.sin(TENT);
+      const u = [c, -sn], v = [c, sn];   // up the long bar, down the short one
+      // Build around the peak P = (0, 0) (the long bar's top end), then centre it.
+      const longC = [-u[0] * L / 2, -u[1] * L / 2];
+      const q = w / 2 + g;   // the short bar starts just past the long bar's end, beside its top
+      const shortC = [u[0] * w / 2 + v[0] * (q + S / 2), u[1] * w / 2 + v[1] * (q + S / 2)];
+      const xs = [-u[0] * L - w, shortC[0] + v[0] * S / 2 + w];
+      const ys = [-w, -u[1] * L + w];
+      const ox = cx - (xs[0] + xs[1]) / 2, oy = cy - (ys[0] + ys[1]) / 2;
+      put(long, ox + longC[0], oy + longC[1], -TENT);
+      put(short, ox + shortC[0], oy + shortC[1], TENT);
     },
   ];
   const TENT = Math.PI / 4;   // the tent's slope
-  const halfW = [1.5 * pitch + limbW / 2, size.armSeg / 2, (size.footLen * Math.cos(Math.PI / 4) + gap * 2 + size.armSeg + limbW) / 2, (2 * size.legSeg * Math.cos(Math.PI / 4) + gap) / 2];
+  const halfW = [1.5 * pitch + limbW / 2, size.armSeg / 2, (size.footLen * Math.cos(Math.PI / 4) + gap * 2 + size.armSeg + limbW) / 2, ((size.legSeg + size.footLen) * Math.cos(Math.PI / 4) + limbW * 2.5) / 2];
   const used = new Set(placed.map((p) => p.part));
   // The torso stands point-up under the last point. (The heart has left it to be a point of its own.)
   const lastPt = placed.at(-1);
