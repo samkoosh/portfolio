@@ -1,16 +1,49 @@
 # Projects: the six shapes on the Projects page, in grid order
-# (top row left to right, then bottom row). Each name shows under its shape.
+# (top row left to right, then bottom row). Each name shows under its shape,
+# and clicking the shape opens the project's own page at /projects/<slug>.
 #
 # Fields
-#   name   shown under the shape (keep it short)
-#   when   optional, not shown yet
-#   about  optional, not shown yet
-#   link   optional URL, not shown yet
+#   name   shown under the shape and as the page title (keep it short)
+#   slug   optional, the page's address; made from the name if left out
+#   when   optional, shown under the title ("2024", "2021–2026")
+#   about  a few paragraphs of plain text (blank lines start new paragraphs)
+#   link   optional URL, shown at the end
 
 projects:
   - name: We Gotta Go
+    about: |
+      Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+
+      Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+
   - name: "Lynked: Banner of the Spark"
+    link: https://lynked.gg
+    about: |
+      Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+
+      Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+
   - name: Kenta
+    about: |
+      Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+
+      Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+
   - name: looseleaf
+    about: |
+      Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+
+      Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+
   - name: gogowatchme
+    about: |
+      Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+
+      Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+
   - name: assorted
+    about: |
+      Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+
+      Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+

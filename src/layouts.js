@@ -115,44 +115,91 @@ function career(parts, frame, companies, selected, view = [10, 0, 640]) {
 // Projects: a grid of six glyphs across the whole width, each built from a few
 // parts, with a name under each. The circle and square step aside.
 export const PROJECTS_H = 330;   // the drawing's height on Projects
+
+// Glyph k's parts, placed with its centre at (x, y). Returns the glyph's
+// half-height, so a label can sit under it.
+function glyph(k, x, y, put, id, size, torsoBaseBelow) {
+  const { gap, limbW, legSeg, handR, torsoH } = size;
+  const pair = limbW / 2 + gap / 2;
+  const h = legSeg / 2 + gap / 2 + limbW / 2;
+  switch (k) {
+    case 0: put(id.head, x, y); break;                                        // the head
+    case 1: put(id.torso, x, y + torsoH / 2 - torsoBaseBelow, Math.PI); break; // the torso, heart and all
+    case 2: put(id.handL, x - handR - gap / 2, y); put(id.handR, x + handR + gap / 2, y); break;  // both hands
+    case 3: put(id.foreL, x, y - pair); put(id.foreR, x, y + pair); break;     // forearms, an equals sign
+    case 4: put(id.upperL, x - pair, y, Math.PI / 2); put(id.upperR, x + pair, y, Math.PI / 2); break;  // upper arms, a pause sign
+    default:                                                                   // a square of leg pieces, feet inside
+      put(id.thighL, x, y - h); put(id.shinL, x, y + h);
+      put(id.thighR, x - h, y, Math.PI / 2); put(id.shinR, x + h, y, Math.PI / 2);
+      put(id.footL, x, y - pair); put(id.footR, x, y + pair);
+  }
+  return k < 3 ? torsoH / 2 : h + limbW / 2;
+}
+const GLYPH_PARTS = (id) => [[id.head], [id.torso], [id.handL, id.handR], [id.foreL, id.foreR], [id.upperL, id.upperR],
+  [id.thighL, id.shinL, id.thighR, id.shinR, id.footL, id.footR]];
+
 function projects(parts, frame, items, view = [10, 0, 640]) {
   const { id, size, layout, torsoBaseBelow } = kit(parts);
-  const { gap, limbW, legSeg, handR, torsoH } = size;
   const { put, done } = layout();
   const [vx, , vw] = view;
   const cols = [vx + vw / 6, vx + vw / 2, vx + (vw * 5) / 6];
   const rows = [80, 235];
   const labels = [];
-  const label = (k, x, y) => { if (items[k]) labels.push({ x, y, text: items[k], anchor: 'middle' }); };
-
-  // 1: the head.
-  put(id.head, cols[0], rows[0]);
-  // 2: the torso, point up, heart and all.
-  put(id.torso, cols[1], rows[0] + torsoH / 2 - torsoBaseBelow, Math.PI);
-  // 3: both hands, side by side.
-  put(id.handL, cols[2] - handR - gap / 2, rows[0]);
-  put(id.handR, cols[2] + handR + gap / 2, rows[0]);
-  const row0Label = rows[0] + torsoH / 2 + 18;
-  [0, 1, 2].forEach((k) => label(k, cols[k], row0Label));
-
-  // 4: forearms, an equals sign.
-  const pair = limbW / 2 + gap / 2;
-  put(id.foreL, cols[0], rows[1] - pair);
-  put(id.foreR, cols[0], rows[1] + pair);
-  // 5: upper arms, a pause sign.
-  put(id.upperL, cols[1] - pair, rows[1], Math.PI / 2);
-  put(id.upperR, cols[1] + pair, rows[1], Math.PI / 2);
-  // 6: a square of leg pieces with the feet inside.
-  const h = legSeg / 2 + gap / 2 + limbW / 2;
-  put(id.thighL, cols[2], rows[1] - h);
-  put(id.shinL, cols[2], rows[1] + h);
-  put(id.thighR, cols[2] - h, rows[1], Math.PI / 2);
-  put(id.shinR, cols[2] + h, rows[1], Math.PI / 2);
-  put(id.footL, cols[2], rows[1] - pair);
-  put(id.footR, cols[2], rows[1] + pair);
-  const row1Label = rows[1] + h + limbW / 2 + 18;
-  [3, 4, 5].forEach((k) => label(k, cols[k - 3], row1Label));
+  for (let k = 0; k < 6; k++) {
+    const x = cols[k % 3], y = rows[Math.floor(k / 3)];
+    const half = glyph(k, x, y, put, id, size, torsoBaseBelow);
+    // Each cell is a link to that project's page.
+    labels.push({ hit: true, key: k, x: x - vw / 6 + 6, y: y - 75, w: vw / 3 - 12, h: 168 });
+    if (items[k]) labels.push({ x, y: y + half + 18, text: items[k], anchor: 'middle', key: k, cls: 'project' });
+  }
   return { poses: done(), labels };
 }
 
-export const LAYOUTS = { about, career, projects };
+// One project's page: its glyph stands alone at the top, and every other part
+// lies end to end in a row under it, a rule above the page's text.
+function project(parts, frame, k, view = [10, 0, 640]) {
+  const { id, size, layout, torsoBaseBelow } = kit(parts);
+  const { put, done } = layout();
+  const { gap, limbW } = size;
+  const [vx, , vw] = view;
+  const cx = vx + vw / 2;
+  glyph(k, cx, 80, put, id, size, torsoBaseBelow);
+  const mine = new Set(GLYPH_PARTS(id)[k]);
+  const rest = GLYPH_PARTS(id).flat().filter((i) => !mine.has(i));
+  // Lengthwise size of a piece in the row: a bar's length, a circle's width,
+  // the torso lying on its side.
+  const along = (i) => {
+    const s = parts[i];
+    if (s.kind === 'circle') return s.r * 2;
+    if (i === id.torso) return size.torsoH;
+    return Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]);
+  };
+  // Rows wrap on a narrow screen, since the parts never scale.
+  const sp = gap * 3;
+  const rows = [[]];
+  let w = 0;
+  for (const i of rest) {
+    const need = along(i) + (rows.at(-1).length ? sp : 0);
+    if (w + need > vw - 24 && rows.at(-1).length) { rows.push([]); w = 0; }
+    w += along(i) + (rows.at(-1).length ? sp : 0);
+    rows.at(-1).push(i);
+  }
+  const ROW_Y = 180, STEP = 52;
+  rows.forEach((row, r) => {
+    const y = ROW_Y + r * STEP;
+    const total = row.reduce((t, i) => t + along(i), 0) + sp * (row.length - 1);
+    let x = cx - total / 2;
+    for (const i of row) {
+      const s = parts[i];
+      const a = along(i);
+      if (i === id.torso) put(i, x + a / 3, y, -Math.PI / 2);
+      else if (s.kind === 'circle') put(i, x + a / 2, y + limbW / 2 - s.r);
+      else put(i, x + a / 2, y);
+      x += a + sp;
+    }
+  });
+  const height = ROW_Y + (rows.length - 1) * STEP + 30;
+  return { poses: done(), labels: [], height };
+}
+
+export const LAYOUTS = { about, career, projects, project };

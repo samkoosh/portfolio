@@ -368,3 +368,17 @@ body.home { padding-bottom: 76px; box-sizing: border-box; }
 /* The drawing's width is set by home.js (the parts never scale). */
 .home-stage #figure { max-width: none; justify-self: center; }
 body[data-page="home"] .home-stage #figure { justify-self: end; }
+
+/* Projects: each cell is a link to its project's page. */
+.page-labels .hit { fill: transparent; pointer-events: all; cursor: pointer; outline: none; }
+.page-labels .project { font: 700 11px var(--sans); text-transform: uppercase; letter-spacing: 0.04em; }
+.page-labels .hit:focus-visible { stroke: var(--ink); stroke-dasharray: 4 4; }
+body[data-page="project"] #figure .backdrop,
+body[data-page="project"] #figure .ghost { opacity: 0; pointer-events: none; }
+body[data-page="project"] .home-stage { flex: 0 0 auto; }
+/* One project's page. */
+.project-page { padding-top: 8px; }
+.project-name { font-size: clamp(32px, 6vw, 56px); font-weight: 800; text-transform: uppercase; line-height: 1; margin: 0 0 6px; }
+.project-when { font: 14px var(--mono); color: var(--ink-2); margin-top: 0; }
+.project-back { margin-top: 28px; font: 13px var(--mono); }
+.project-back a::before { content: "\2190  "; }
