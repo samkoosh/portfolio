@@ -93,6 +93,22 @@ export function createFigure3D(svg, model) {
     const pivot = new THREE.Group();
     pivot.position.set(c0[0], -c0[1], 0);
     pivot.userData.rest = pivot.position.clone();
+    // The axis a part rolls about on release: a bar's own length, the
+    // torso's height, a ball's horizontal. `period` is the turn after which
+    // the part looks the same again, so it can settle flat there.
+    if (s.kind === 'bar') {
+      const ang = -Math.atan2(s.b[1] - s.a[1], s.b[0] - s.a[0]);
+      pivot.userData.axis = new THREE.Vector3(Math.cos(ang), Math.sin(ang), 0);
+      pivot.userData.period = Math.PI / 2;
+    } else if (s.kind === 'tri') {
+      pivot.userData.axis = new THREE.Vector3(0, 1, 0);
+      pivot.userData.period = Math.PI;
+    } else {
+      pivot.userData.axis = new THREE.Vector3(1, 0, 0);
+      pivot.userData.period = Math.PI * 2;
+    }
+    pivot.userData.roll = 0;
+    pivot.userData.spin = 0;
     group.add(pivot);
     pivots.push(pivot);
     if (s.kind === 'tri') torsoPivot = pivot;
@@ -128,14 +144,54 @@ export function createFigure3D(svg, model) {
   // The physics is flat, and every solid is a straight extrusion of its 2D
   // shape centred on the same plane, so parts that don't overlap in 2D can't
   // pass through each other in 3D. Any tilt out of the plane would break that.
+  //
+  // The one exception is the roll on release: each part spins about its own
+  // length (a square bar, so its outline barely changes), then a gentle spring
+  // brings it back to lying flat, where the guarantee above holds again.
+  const qz = new THREE.Quaternion(), qr = new THREE.Quaternion(), zAxis = new THREE.Vector3(0, 0, 1);
+  function orient(pv) {
+    qz.setFromAxisAngle(zAxis, pv.userData.da || 0);
+    qr.setFromAxisAngle(pv.userData.axis, pv.userData.roll);
+    pv.quaternion.copy(qz).multiply(qr);
+  }
   function setPose(poses) {
     poses.forEach((p, i) => {
       const pv = pivots[i];
       if (!pv) return;
       pv.position.set(pv.userData.rest.x + p.dx, pv.userData.rest.y - p.dy, 0);
-      pv.rotation.set(0, 0, -p.da);
+      pv.userData.da = -p.da;
+      orient(pv);
     });
     render();
+  }
+
+  let rollRaf = 0, rollT = 0;
+  function rollStep(now) {
+    const dt = Math.min(0.05, (now - rollT) / 1000);
+    rollT = now;
+    let moving = false;
+    for (const pv of pivots) {
+      if (!pv) continue;
+      const u = pv.userData;
+      const flat = Math.round(u.roll / u.period) * u.period;
+      // Spin dies down, and once slow a spring settles it on the nearest flat side.
+      u.spin *= Math.exp(-dt * 1.1);
+      if (Math.abs(u.spin) < 6) u.spin += -(u.roll - flat) * 40 * dt - u.spin * 3 * dt;
+      u.roll += u.spin * dt;
+      if (Math.abs(u.spin) > 0.01 || Math.abs(u.roll - flat) > 0.002) moving = true;
+      else { u.roll = 0; u.spin = 0; }
+      orient(pv);
+    }
+    render();
+    rollRaf = moving ? requestAnimationFrame(rollStep) : 0;
+  }
+  // Release: every part gets a random roll, a burst of spin to go with the burst outward.
+  function kick() {
+    for (const pv of pivots) {
+      if (!pv) continue;
+      pv.userData.spin += (Math.random() < 0.5 ? -1 : 1) * (9 + Math.random() * 9);
+    }
+    if (!rollRaf) { rollT = performance.now(); rollRaf = requestAnimationFrame(rollStep); }
   }
 
   function resize() {
@@ -186,6 +242,7 @@ export function createFigure3D(svg, model) {
     canvas,
     setView(y, p) { yaw = y; pitch = p; render(); },
     setPose,
+    kick,
     render,
     resize() { resize(); render(); },
   };

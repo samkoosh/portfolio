@@ -190,7 +190,7 @@ function goHome() {
 releaseBtn?.addEventListener('click', async () => {
   await ensureLaundry();
   if (laundry.state === 'released') goHome();
-  else { laundry.release(); labels(); }
+  else { laundry.release(); fig3d?.kick(); labels(); }
 });
 
 nameBtn?.addEventListener('click', async () => {
@@ -222,7 +222,7 @@ async function cycle() {
   await ensureLaundry();
   const s = laundry.state;
   if (s === 'home' || s === 'returning') laundry.arrange(nameTargets);
-  else if (s === 'arranged' || s === 'arranging') laundry.release();
+  else if (s === 'arranged' || s === 'arranging') { laundry.release(); fig3d?.kick(); }
   else { goHome(); return; }
   labels();
 }
