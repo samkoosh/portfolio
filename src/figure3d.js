@@ -4,8 +4,8 @@ import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeome
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
 import { restOf } from './rest.js';
 
-// An unshaded 3D version of the figure (the person only, not the circle,
-// square or ghost pose). Every solid is an extrusion of its 2D shape along z,
+// An unshaded 3D version of the figure and its circle (the circle, its outer
+// arcs and the small orbiting ball; the square and ghost pose stay 2D). Every solid is an extrusion of its 2D shape along z,
 // or a sphere for a circle, so an orthographic camera looking straight at the
 // front sees exactly the 2D drawing.
 //
@@ -43,6 +43,41 @@ export function createFigure3D(svg, model) {
   const ink = new LineMaterial({ color: 0x000000, linewidth: 2 });
   const group = new THREE.Group();
   scene.add(group);
+
+  // The Vitruvian circle, in the drawing's plane, so it turns with him.
+  // Same strokes as the SVG: the circle at 1.2, the outer arcs at 1.6.
+  const ringInk = new LineMaterial({ color: 0x000000, linewidth: 1.2 });
+  const arcInk = new LineMaterial({ color: 0x000000, linewidth: 1.6 });
+  const arcPts = (r, a0, a1, n) => {
+    const pts = [];
+    for (let i = 0; i < n; i++) {
+      const t0 = a0 + ((a1 - a0) * i) / n, t1 = a0 + ((a1 - a0) * (i + 1)) / n;
+      pts.push(Math.cos(t0) * r, Math.sin(t0) * r, 0, Math.cos(t1) * r, Math.sin(t1) * r, 0);
+    }
+    return pts;
+  };
+  const circle = new THREE.Group();
+  circle.position.set(frame.cx, -frame.navelY, 0);
+  group.add(circle);
+  circle.add(new LineSegments2(new LineSegmentsGeometry().setPositions(arcPts(frame.R, 0, Math.PI * 2, 128)), ringInk));
+  // Five arcs with a gap between each, turning against the ball (see home.js).
+  const outer = new THREE.Group();
+  const ARCS = 5, GAP = 0.16, oR2 = frame.R + 14;
+  const outerPts = [];
+  for (let i = 0; i < ARCS; i++) {
+    const a0 = (i / ARCS) * Math.PI * 2 + GAP / 2, a1 = ((i + 1) / ARCS) * Math.PI * 2 - GAP / 2;
+    outerPts.push(...arcPts(oR2, a0, a1, 24));
+  }
+  outer.add(new LineSegments2(new LineSegmentsGeometry().setPositions(outerPts), arcInk));
+  circle.add(outer);
+  const moon = new THREE.Mesh(new THREE.SphereGeometry(6, 24, 16), new THREE.MeshBasicMaterial({ color: 0x000000 }));
+  circle.add(moon);
+  // a: the ball's angle in SVG terms (y-down), so flip it for three.
+  function setOrbit(a) {
+    moon.position.set(Math.cos(a) * frame.R, -Math.sin(a) * frame.R, 0);
+    outer.rotation.z = a;   // SVG turns the arcs by -a; y-flip makes that +a here
+    render();
+  }
 
   // Each part lives in its own pivot group, placed at the part's resting
   // centre, so a pose { dx, dy, da } from the laundry drum can move and turn it.
@@ -192,6 +227,10 @@ export function createFigure3D(svg, model) {
     renderer.setSize(r.width, r.height, true);
     ink.resolution.set(r.width, r.height);
     ink.linewidth = STROKE * (r.width / vb.width);
+    ringInk.resolution.set(r.width, r.height);
+    arcInk.resolution.set(r.width, r.height);
+    ringInk.linewidth = 1.2 * (r.width / vb.width);
+    arcInk.linewidth = 1.6 * (r.width / vb.width);
     // The drawing's viewBox can change (Career shrinks it to a strip), so the
     // camera's frame follows it, turning about the middle of what's on show.
     target.set(vb.x + vb.width / 2, -(vb.y + vb.height / 2), 0);
@@ -232,6 +271,7 @@ export function createFigure3D(svg, model) {
     canvas,
     setView(y, p) { yaw = y; pitch = p; render(); },
     setPose,
+    setOrbit,
     kick,
     render,
     resize() { resize(); render(); },

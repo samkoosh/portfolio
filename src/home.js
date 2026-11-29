@@ -38,7 +38,10 @@ svg.querySelector('.backdrop').appendChild(outer);
 const placeOuter = (a) => outer.setAttribute('transform', `rotate(${((a * 180) / Math.PI).toFixed(2)} ${ox} ${oy})`);
 
 const ORBIT_SPEED = 0.0008;   // radians per millisecond
+let orbitA = 0;
 const placeMoon = (a) => {
+  orbitA = a;
+  if (fig3d && document.body.classList.contains('is-3d')) fig3d.setOrbit(a);
   moon.setAttribute('cx', (ox + oR * Math.cos(a)).toFixed(2));
   moon.setAttribute('cy', (oy + oR * Math.sin(a)).toFixed(2));
   placeOuter(-a);
@@ -114,6 +117,7 @@ async function start3D() {
     const { createFigure3D } = await import('./figure3d.js');
     fig3d = createFigure3D(svg, anchors);
     if (laundry) fig3d.setPose(laundry.poses);
+    fig3d.setOrbit(orbitA);
     fig3d.setView(0, 0);
     mode = '3d';
     if (page === 'home') document.body.classList.add('is-3d');
@@ -121,7 +125,7 @@ async function start3D() {
     mode = '2d';   // no WebGL: the flat drawing it is
   }
 }
-// Leaving home: turn the model back to face front, then hand over to the
+// Any transition (and leaving home): turn the model back to face front, then hand over to the
 // flat drawing (they match exactly from the front, so the swap is invisible).
 function toFront() {
   return new Promise((done) => {
@@ -194,12 +198,14 @@ function goHome() {
 
 releaseBtn?.addEventListener('click', async () => {
   await ensureLaundry();
+  toFront();   // every change eases the model back to front-on, a soft reset
   if (laundry.state === 'released') goHome();
   else { laundry.release(); fig3d?.kick(); labels(); }
 });
 
 nameBtn?.addEventListener('click', async () => {
   await ensureLaundry();
+  toFront();
   if (laundry.state === 'arranged' || laundry.state === 'arranging') goHome();
   else { laundry.arrange(nameTargets); labels(); }
 });
@@ -225,6 +231,7 @@ svg.addEventListener('pointermove', onAreaMove);
 
 async function cycle() {
   await ensureLaundry();
+  toFront();
   const s = laundry.state;
   if (s === 'home' || s === 'returning') laundry.arrange(nameTargets);
   else if (s === 'arranged' || s === 'arranging') { laundry.release(); fig3d?.kick(); }

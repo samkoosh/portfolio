@@ -11,6 +11,9 @@ export const projects = (parse(projectsRaw).projects || []).map((p) => ({ ...p, 
 export const projectNames = projects.map((p) => p.name);
 export const projectSlugs = projects.map((p) => p.slug);
 
+// A link's text: "Steam page" for a Steam store link, else the address without https://.
+const linkText = (u) => (/store\.steampowered\.com/.test(u) ? 'Steam page' : u.replace(/^https?:\/\//, '').replace(/\/$/, ''));
+
 // One project's own page: its name, dates, a few paragraphs and a link.
 export function projectHTML(p) {
   const paras = String(p.about || '').split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean);
@@ -18,7 +21,7 @@ export function projectHTML(p) {
     <h1 class="project-name">${esc(p.name)}</h1>
     ${p.when ? `<p class="project-when">${esc(p.when)}</p>` : ''}
     ${paras.map((t) => `<p${todo(t) ? ' class="todo"' : ''}>${esc(t)}</p>`).join('')}
-    ${p.link ? `<p><a href="${esc(p.link)}">${esc(p.link.replace(/^https?:\/\//, ''))}</a></p>` : ''}
+    ${p.link ? `<p><a href="${esc(p.link)}">${esc(linkText(p.link))}</a></p>` : ''}
     <p class="project-back"><a href="/projects">All projects</a></p>`;
 }
 
@@ -32,7 +35,7 @@ export function detailsHTML(c) {
     <h2>${esc(c.name)}${c.when && !todo(c.when) ? ` <span class="when">${esc(c.when)}</span>` : ''}</h2>
     ${c.role && !todo(c.role) ? `<p class="lede">${esc(c.role)}</p>` : ''}
     ${paras.map((p) => `<p${todo(p) ? ' class="todo"' : ''}>${esc(p)}</p>`).join('')}
-    ${c.link ? `<p><a href="${esc(c.link)}">${esc(c.link.replace(/^https?:\/\//, ''))}</a></p>` : ''}`;
+    ${c.link ? `<p><a href="${esc(c.link)}">${esc(linkText(c.link))}</a></p>` : ''}`;
 }
 
 // Career: the timeline on the left (newest first, a point per company, each
@@ -67,7 +70,7 @@ function contentHTML(c) {
     ${c.role && !todo(c.role) && c.role !== c.title ? `<p>${esc(c.role)}</p>` : ''}
     ${paras.map((p) => `<p${todo(p) ? ' class="todo"' : ''}>${rich(p)}</p>`).join('')}
     ${moreHTML(c)}
-    ${c.link ? `<p><a href="${esc(c.link)}">${esc(c.link.replace(/^https?:\/\//, ''))}</a></p>` : ''}
+    ${c.link ? `<p><a href="${esc(c.link)}">${esc(linkText(c.link))}</a></p>` : ''}
     <div class="job-images">${[1, 2, 3].map((n) => `<div class="img-ph" role="img" aria-label="Image placeholder ${n}"><span>image</span></div>`).join('')}</div>`;
 }
 

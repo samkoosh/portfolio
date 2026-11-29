@@ -11,13 +11,14 @@
 
 projects:
   - name: We Gotta Go
+    link: https://store.steampowered.com/app/3967470/We_Gotta_Go/
     about: |
       Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
 
       Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
 
   - name: "Lynked: Banner of the Spark"
-    link: https://lynked.gg
+    link: https://store.steampowered.com/app/3159570/Lynked_Banner_of_the_Spark/
     about: |
       Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
 
