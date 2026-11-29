@@ -458,3 +458,11 @@ body.is-3d #figure .orbit { opacity: 0; }
 /* Each company's point is a set step below the last, so the timeline's long bars fit between the circles. */
 .jobs .job { box-sizing: border-box; min-height: var(--job-step, 0px); }
 .jobs .job:last-child { min-height: 0; }
+
+/* Sam's links, as small icons in the footer (no tooltips: each has an aria-label). */
+.foot-left { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
+.socials { display: inline-flex; gap: 12px; align-items: center; }
+.socials a { display: inline-flex; color: var(--ink); }
+.socials svg { width: 16px; height: 16px; fill: currentColor; transition: transform 0.15s; }
+.socials a:hover svg, .socials a:focus-visible svg { transform: translateY(-2px) scale(1.12); }
+.socials a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
