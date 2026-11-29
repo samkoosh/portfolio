@@ -59,6 +59,7 @@ if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
 // drawing. The circle, square, ghost pose and labels stay 2D.
 const toggle = document.getElementById('toggle3d');
 const stage = document.querySelector('.home-stage');
+const PACE = 0.75;   // every transition runs 25% faster than first built (matches laundry.js)
 let fig3d = null;
 let mode = '2d';
 let anim = 0;
@@ -122,7 +123,7 @@ toggle?.addEventListener('click', async () => {
   } else {
     mode = '2d';
     toggle.textContent = 'view in 3D';
-    swing(view.yaw, 0, view.pitch, 0, 600, () => document.body.classList.remove('is-3d'));
+    swing(view.yaw, 0, view.pitch, 0, 600 * PACE, () => document.body.classList.remove('is-3d'));
     view = { yaw: 0, pitch: 0 };
   }
 });
@@ -184,7 +185,7 @@ function goHome() {
   laundry.putBack();
   labels();
   // Leader lines come back once everyone is home.
-  setTimeout(() => { if (laundry.state === 'home') document.body.classList.remove('is-released'); }, 1150);
+  setTimeout(() => { if (laundry.state === 'home') document.body.classList.remove('is-released'); }, 1150 * 0.75);
 }
 
 releaseBtn?.addEventListener('click', async () => {
@@ -397,7 +398,7 @@ function viewFor(p) {
 }
 let vbAnim = 0;
 function fitWidth() { svg.style.width = `${(svg.viewBox.baseVal.width * unit()).toFixed(1)}px`; }
-function viewBox(to, ms = 900) {
+function viewBox(to, ms = 900 * PACE) {
   const vb = svg.viewBox.baseVal;
   const from = [vb.x, vb.y, vb.width, vb.height], t0 = performance.now();
   cancelAnimationFrame(vbAnim);
@@ -439,7 +440,7 @@ async function go(next, href, k) {
   if (panels[prev]) {
     const old = panels[prev];
     old.classList.remove('is-on');
-    setTimeout(() => { if (page !== prev) old.hidden = true; }, 400);
+    setTimeout(() => { if (page !== prev) old.hidden = true; }, 400 * PACE);
   }
   pageLabels.classList.remove('is-on');
   await ensureLaundry();
@@ -466,7 +467,7 @@ async function go(next, href, k) {
     drawLabels(L);
     pageLabels.classList.add('is-on');
     showPanel(next);
-  }, 700);
+  }, 700 * PACE);
 }
 function showPanel(p) {
   const panel = panels[p];

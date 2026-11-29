@@ -75,21 +75,9 @@ export function createFigure3D(svg, model) {
 
   const pivots = [];      // one per non-ghost shape, in order (null: rides on another)
   const silhouettes = []; // spheres get a camera-facing outline circle
-  let torsoPivot = null;
   for (const s of shapes) {
     if (s.ghost) continue;
     const c0 = restOf(s).c;
-    if (s.onTorso && torsoPivot) {
-      // The heart rides on the torso, so it shares the torso's pivot.
-      const t0 = torsoPivot.userData.rest;
-      const geo = new THREE.IcosahedronGeometry(s.r, 1);
-      const mesh = new THREE.Mesh(geo, solid);
-      mesh.position.set(c0[0] - t0.x, -c0[1] - t0.y, torsoDepth / 2 + s.r * 0.7);
-      torsoPivot.add(mesh);
-      addRing(mesh, s.r);
-      pivots.push(null);
-      continue;
-    }
     const pivot = new THREE.Group();
     pivot.position.set(c0[0], -c0[1], 0);
     pivot.userData.rest = pivot.position.clone();
@@ -111,7 +99,6 @@ export function createFigure3D(svg, model) {
     pivot.userData.spin = 0;
     group.add(pivot);
     pivots.push(pivot);
-    if (s.kind === 'tri') torsoPivot = pivot;
     // Children are built in world space, then shifted so the pivot is their origin.
     const local = new THREE.Matrix4().makeTranslation(-c0[0], c0[1], 0);
     if (s.kind === 'tri') {
@@ -135,6 +122,9 @@ export function createFigure3D(svg, model) {
     } else if (s.kind === 'circle') {
       const geo = new THREE.IcosahedronGeometry(s.r, 1);
       const mesh = new THREE.Mesh(geo, solid);
+      // The heart sits on the torso's front face; it has its own pivot, so it
+      // can leave the torso (on Career it's a point on the timeline).
+      if (s.onTorso) mesh.position.z = torsoDepth / 2 + s.r * 0.7;
       pivot.add(mesh);
       addRing(mesh, s.r);
     }

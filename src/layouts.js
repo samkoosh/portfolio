@@ -46,8 +46,8 @@ function about(parts, frame) {
 }
 
 // Career: the man's circles are the points on the timeline (newest first: the
-// head, a hand, the other hand, and the heart, with the torso hanging under it
-// pointing into the past). Limb pieces join the points as the line, and the
+// head, a hand, the other hand, and the heart, out of the torso for once), with
+// the torso hanging under the last one, pointing into the past. Limb pieces join the points as the line, and the
 // leg pieces build a small icon just after the selected company's big title. Whatever
 // is left over lies in a row under the timeline.
 //
@@ -56,7 +56,7 @@ function about(parts, frame) {
 export const CAREER_STRIP = 6;   // the drawing's own height on Career; the parts hang below it
 export const CAREER_POINTS = 4;  // companies that get a circle (the rest keep a drawn dot)
 function career(parts, frame, companies, selected, geo) {
-  const { id, size, layout, heartOffset } = kit(parts);
+  const { id, size, layout, torsoBaseBelow } = kit(parts);
   const { gap, limbW } = size;
   const { put, done } = layout();
   const lenOf = (i) => { const s = parts[i]; return Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]); };
@@ -68,9 +68,8 @@ function career(parts, frame, companies, selected, geo) {
   const placed = [];   // { y, r } of each point that has a part, top to bottom
   order.slice(0, CAREER_POINTS).forEach((k, n) => {
     const { x, y } = geo.points[k];
+    put(circles[n], x, y);
     const c = circles[n];
-    if (c === id.heart) put(id.torso, x - heartOffset[0], y - heartOffset[1]);
-    else put(c, x, y);
     placed.push({ x, y, r: parts[c].r, part: c, k });
   });
 
@@ -89,7 +88,16 @@ function career(parts, frame, companies, selected, geo) {
   ];
   const halfW = [1.5 * pitch + limbW / 2, size.legSeg / 2, 0.5 * pitch + limbW / 2, size.legSeg / 2];
   const used = new Set(placed.map((p) => p.part));
-  if (placed.some((p) => p.part === id.heart)) used.add(id.torso);
+  // The torso hangs point-down under the last point, the line's arrowhead
+  // into the past. (The heart has left it to be a point of its own.)
+  const lastPt = placed.at(-1);
+  if (lastPt) {
+    put(id.torso, lastPt.x, lastPt.y + lastPt.r + gap * 2 + torsoBaseBelow);   // at rest it points down
+    // Placing the torso carries the heart along; put the heart back on its point.
+    const h = placed.find((p) => p.part === id.heart);
+    if (h) put(id.heart, h.x, h.y);
+    used.add(id.torso);
+  }
   if (geo.name && selected >= 0) {
     const d = selected % designs.length;
     let n0 = 0;
@@ -112,7 +120,7 @@ function career(parts, frame, companies, selected, geo) {
   // Leftovers lie in a row under the timeline.
   let x = geo.left;
   const last = placed.at(-1);
-  const rowY = Math.max(geo.bottom, last ? last.y + size.torsoH + gap * 4 : 0);
+  const rowY = Math.max(geo.bottom, last ? last.y + last.r + size.torsoH + gap * 6 : 0);
   for (const i of spare) {
     put(i, x + lenOf(i) / 2, rowY);
     x += lenOf(i) + gap * 3;

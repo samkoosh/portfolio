@@ -15,6 +15,9 @@ const DRUM_SPEED = 0.0016;
 
 const { Engine, Bodies, Body, Composite } = Matter;
 
+// Every glide runs at this fraction of its listed time (Sam: 25% faster).
+export const PACE = 0.75;
+
 export function createLaundry(parts, frame, onPose) {
   const rests = parts.map(restOf);
   const still = () => parts.map(() => ({ dx: 0, dy: 0, da: 0 }));
@@ -140,6 +143,7 @@ export function createLaundry(parts, frame, onPose) {
   // Ease every part from where it is now to a set of target poses, turning
   // each the short way round.
   function glide(targets, ms, endState) {
+    ms *= PACE;
     cancelAnimationFrame(raf);
     const from = poses.map((p, i) => {
       const turn = Math.atan2(Math.sin(targets[i].da - p.da), Math.cos(targets[i].da - p.da));
