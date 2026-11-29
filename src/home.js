@@ -1,3 +1,4 @@
+import { beat, excite } from './heart.js';
 import { createFigure } from './figure.js';
 
 // The main page: one evolving page, no cuts. The nav sits on top and the
@@ -208,7 +209,7 @@ function coast(wa, wb, wc) {
     const laps = Math.floor(turned / (Math.PI * 2));
     if (laps > shown) { shown = laps; trick.show(name, laps); }
     if (Math.hypot(wa, wb, wc) > 0.0004) anim = requestAnimationFrame(step);
-    else if (shown) { trick.record(name, shown); trick.later(shown); }
+    else if (shown) { trick.record(name, shown); trick.later(shown); excite(shown); }
   };
   anim = requestAnimationFrame(step);
 }
@@ -718,15 +719,11 @@ else go(first);
 markNav();
 
 // The heart beats: lub-dub, about once a second, by its radius (a CSS scale
-// would fight the pose transform it carries). The 3D heart keeps the same time.
+// would fight the pose transform it carries). The 3D heart keeps the same time
+// (src/heart.js), and races for a few seconds after a spin.
 {
   const heart = svg.querySelector('.part-heart');
   const r0 = heart && Number(heart.getAttribute('r'));
-  const beat = (t) => {
-    const k = t % 1251;   // ms: the double thump, then a rest (both lengthened 25% for Sam)
-    const bump = (c, w, h) => Math.max(0, 1 - Math.abs(k - c) / w) * h;
-    return 1 + bump(110, 110, 0.22) + bump(385, 110, 0.14);
-  };
   if (heart && r0 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const tick = (now) => { heart.setAttribute('r', (r0 * beat(now)).toFixed(2)); requestAnimationFrame(tick); };
     requestAnimationFrame(tick);

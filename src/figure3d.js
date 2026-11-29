@@ -3,6 +3,7 @@ import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
 import { restOf } from './rest.js';
+import { beat } from './heart.js';   // lub-dub, in time with the drawing
 
 // An unshaded 3D version of the figure and its circle (the circle, its outer
 // arcs and the small orbiting ball; the square and ghost pose stay 2D). Every solid is an extrusion of its 2D shape along z,
@@ -47,12 +48,6 @@ export function createFigure3D(svg, model) {
   });
   let heartMesh = null;
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // Lub-dub, about once a second: the same beat as the drawing's CSS.
-  const beat = (t) => {
-    const k = t % 1251;   // ms: the double thump, then a rest (both lengthened 25% for Sam)
-    const bump = (c, w, h) => Math.max(0, 1 - Math.abs(k - c) / w) * h;
-    return 1 + bump(110, 110, 0.22) + bump(385, 110, 0.14);
-  };
   const group = new THREE.Group();
   scene.add(group);
 
