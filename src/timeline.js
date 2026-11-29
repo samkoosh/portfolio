@@ -148,20 +148,12 @@ function render(year = Number(slider.value)) {
   detail.innerHTML = html;
 }
 
-// Gentle idle sway so the figure feels alive (skipped for reduced motion).
-const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-let t = 0;
-function frame() {
-  figure.draw(Number(slider.value) - born, t);
-  if (!still) {
-    t += 0.012;
-    requestAnimationFrame(frame);
-  }
-}
+// The figure holds still; it only redraws when the year changes.
+const draw = () => figure.draw(Number(slider.value) - born, 0);
 
 slider.addEventListener('input', () => {
   render();
-  if (still) figure.draw(Number(slider.value) - born, t);
+  draw();
 });
 
 // Play: run from birth to today in about eight seconds.
@@ -177,7 +169,7 @@ playBtn.addEventListener('click', () => {
     const k = Math.min(1, (now - startT) / dur);
     slider.value = startVal + (lastYear - startVal) * k;
     render();
-    if (still) figure.draw(Number(slider.value) - born, t);
+    draw();
     if (k < 1 && playing) playing = requestAnimationFrame(tick);
     else stop();
   };
@@ -190,4 +182,4 @@ function stop() {
 }
 
 render();
-frame();
+draw();

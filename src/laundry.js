@@ -1,0 +1,189 @@
+import Matter from 'matter-js';
+
+// "Release": the figure's parts fall into the Vitruvian circle and get tumbled
+// like clothes in a washing machine drum. "Put back" eases every part home.
+//
+// The simulation is 2D (matter.js) in the drawing's own units. It outputs one
+// pose per part, { dx, dy, da }: how far the part's centre has moved from its
+// resting centre and how far it has turned. The 2D drawing and the 3D model
+// both apply the same poses, so the drum works in either mode.
+
+import { restOf } from './rest.js';
+
+// How fast the drum turns, in radians per millisecond (a lap in about 3.9 s).
+const DRUM_SPEED = 0.0016;
+
+const { Engine, Bodies, Body, Composite } = Matter;
+
+export function createLaundry(parts, frame, onPose) {
+  const rests = parts.map(restOf);
+  const still = () => parts.map(() => ({ dx: 0, dy: 0, da: 0 }));
+  let poses = still();
+  let engine = null, bodies = [], drum = null;
+  // The heart rides on the torso (it overlaps it, so it can't be its own body).
+  const torsoIx = parts.findIndex((s) => s.kind === 'tri');
+  let raf = 0, state = 'home';
+
+  function build() {
+    // More solver passes than the default, so a pile of parts stays solid
+    // instead of sinking into itself.
+    engine = Engine.create({
+      gravity: { x: 0, y: 1, scale: 0.0012 },
+      positionIterations: 14, velocityIterations: 10,
+    });
+    const opts = { friction: 0.5, frictionAir: 0.006, restitution: 0.2, density: 0.002, slop: 0.01 };
+    bodies = parts.map((s, i) => {
+      const { c, angle } = rests[i];
+      if (s.onTorso) return null;
+      if (s.kind === 'circle') return Bodies.circle(c[0], c[1], s.r, opts);
+      if (s.kind === 'bar') {
+        const len = Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]);
+        return Bodies.rectangle(c[0], c[1], len, s.w, { ...opts, angle });
+      }
+      const verts = s.pts.map(([x, y]) => ({ x, y }));
+      const b = Bodies.fromVertices(c[0], c[1], [verts], opts);
+      Body.setPosition(b, { x: c[0], y: c[1] });
+      return b;
+    });
+
+    // The drum: the circle's inside wall, built from short segments, with three
+    // small paddles that lift the parts and drop them, like a washer's baffles.
+    const { cx, navelY: cy, R } = frame;
+    const segs = [];
+    const N = 60, T = 24;
+    for (let i = 0; i < N; i++) {
+      const a = (i / N) * Math.PI * 2;
+      const len = (2 * Math.PI * (R + T / 2)) / N + 2;
+      segs.push(Bodies.rectangle(cx + Math.cos(a) * (R + T / 2), cy + Math.sin(a) * (R + T / 2), len, T, { angle: a + Math.PI / 2 }));
+    }
+    // Paddles sit where no part is at rest (top, lower left, lower right).
+    for (let i = 0; i < 3; i++) {
+      const a = -Math.PI / 2 + (i / 3) * Math.PI * 2;
+      const d = R - 9;
+      segs.push(Bodies.rectangle(cx + Math.cos(a) * d, cy + Math.sin(a) * d, 18, 30, { angle: a }));
+    }
+    // A moving body, not a static one: the solver then knows how fast the wall
+    // is going and pushes parts out cleanly, instead of the wall teleporting
+    // into them each step. It is far too heavy to be shoved, and is pinned to
+    // the centre every step.
+    drum = Body.create({ parts: segs, friction: 0.9, frictionAir: 0 });
+    Body.setMass(drum, 1e7);
+    Body.setInertia(drum, Infinity);
+    Composite.add(engine.world, [drum, ...bodies.filter(Boolean)]);
+  }
+
+  function readPoses() {
+    const t = bodies[torsoIx];
+    poses = bodies.map((b, i) => {
+      if (!b) {
+        // Carried by the torso: its offset from the torso's centre, turned with it.
+        const ox = rests[i].c[0] - rests[torsoIx].c[0], oy = rests[i].c[1] - rests[torsoIx].c[1];
+        const co = Math.cos(t.angle), si = Math.sin(t.angle);
+        return {
+          dx: t.position.x + ox * co - oy * si - rests[i].c[0],
+          dy: t.position.y + ox * si + oy * co - rests[i].c[1],
+          da: t.angle,
+        };
+      }
+      return {
+        dx: b.position.x - rests[i].c[0],
+        dy: b.position.y - rests[i].c[1],
+        da: b.angle - (parts[i].kind === 'bar' ? rests[i].angle : 0),
+      };
+    });
+  }
+
+  function release() {
+    if (state === 'released') return;
+    cancelAnimationFrame(raf);
+    // Start from wherever the parts are now (they may be mid-way home).
+    build();
+    bodies.forEach((b, i) => {
+      if (!b) return;
+      const p = poses[i];
+      Body.setPosition(b, { x: rests[i].c[0] + p.dx, y: rests[i].c[1] + p.dy });
+      Body.setAngle(b, (parts[i].kind === 'bar' ? rests[i].angle : 0) + p.da);
+      // A light burst out from the middle of the body, then gravity takes over.
+      const ox = b.position.x - frame.cx, oy = b.position.y - frame.navelY;
+      const d = Math.hypot(ox, oy) || 1;
+      const kick = 2.2 + Math.random() * 1.6;
+      Body.setVelocity(b, { x: (ox / d) * kick, y: (oy / d) * kick - 1.2 });
+      Body.setAngularVelocity(b, (Math.random() - 0.5) * 0.12);
+    });
+    state = 'released';
+    const t0 = performance.now();
+    let last = t0;
+    // Fixed small steps, whatever the frame rate, so fast parts can't pass
+    // through each other or the drum wall between frames.
+    const STEP = 1000 / 240;
+    let acc = 0;
+    const step = (now) => {
+      acc += Math.min(50, now - last);
+      last = now;
+      while (acc >= STEP) {
+        acc -= STEP;
+        // The drum starts turning at once and reaches full speed in under a second.
+        const ramp = Math.min(1, (now - t0) / 800);
+        const rate = ramp * DRUM_SPEED;   // radians per millisecond
+        Body.setPosition(drum, { x: frame.cx, y: frame.navelY });
+        Body.setVelocity(drum, { x: 0, y: 0 });
+        Body.setAngularVelocity(drum, rate * (1000 / 60));   // matter.js counts per 1/60 s
+        Engine.update(engine, STEP);
+      }
+      readPoses();
+      onPose(poses);
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+  }
+
+  // Ease every part from where it is now to a set of target poses, turning
+  // each the short way round.
+  function glide(targets, ms, endState) {
+    cancelAnimationFrame(raf);
+    const from = poses.map((p, i) => {
+      const turn = Math.atan2(Math.sin(targets[i].da - p.da), Math.cos(targets[i].da - p.da));
+      return { ...p, da: targets[i].da - turn };
+    });
+    const t0 = performance.now();
+    const ease = (k) => 1 - Math.pow(1 - k, 3);
+    const step = (now) => {
+      const k = Math.min(1, (now - t0) / ms);
+      const e = ease(k);
+      poses = from.map((p, i) => {
+        const q = targets[i];
+        return { dx: p.dx + (q.dx - p.dx) * e, dy: p.dy + (q.dy - p.dy) * e, da: p.da + (q.da - p.da) * e };
+      });
+      onPose(poses);
+      if (k < 1) raf = requestAnimationFrame(step);
+      else { state = endState; poses = targets.map((q) => ({ ...q })); onPose(poses); }
+    };
+    raf = requestAnimationFrame(step);
+  }
+
+  function putBack() {
+    if (state === 'home') return;
+    state = 'returning';
+    glide(still(), 1100, 'home');
+  }
+
+  // Glide into any arrangement, such as the parts spelling a name.
+  function arrange(targets, ms = 1400) {
+    state = 'arranging';
+    glide(targets, ms, 'arranged');
+  }
+
+  return {
+    release, putBack, arrange,
+    get state() { return state; },
+    get poses() { return poses; },
+    // For tests: the deepest overlap right now, between two parts and between a part and the drum.
+    get overlap() {
+      if (!engine) return { parts: 0, wall: 0 };
+      const live = engine.pairs.list.filter((p) => p.isActive);
+      const isDrum = (p) => p.bodyA.parent === drum || p.bodyB.parent === drum;
+      const deepest = (list) => Math.max(0, ...list.map((p) => p.collision.depth));
+      return { parts: deepest(live.filter((p) => !isDrum(p))), wall: deepest(live.filter(isDrum)) };
+    },
+  };
+}

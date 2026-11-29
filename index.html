@@ -10,49 +10,59 @@
   <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/src/style.css" />
 </head>
-<body>
-  <header class="masthead">
-    <h1>Sam Kushell</h1>
-    <p class="tagline">I build things that make people smile.</p>
-    <nav>
-      <a href="/plain">the plain version</a>
-      <a href="https://github.com/samkoosh">github</a>
-      <a href="https://itch.io/profile/samkushell">itch</a>
-      <a href="https://www.linkedin.com/in/samkushell/">linkedin</a>
-    </nav>
+<body class="home">
+  <header class="home-name">
+    <h1><a href="/">Sam Kushell</a></h1>
   </header>
 
-  <main class="stage">
-    <section class="poster" aria-label="Sam as a Vitruvian figure. Drag the year slider to age the figure; click a body part to see that part of the story.">
-      <svg id="figure" viewBox="0 0 400 420" role="img" aria-labelledby="figTitle">
-        <title id="figTitle">A geometric Vitruvian figure of Sam</title>
-      </svg>
-      <div class="legend" id="legend"></div>
-    </section>
+  <main class="home-stage">
+    <svg id="figure" viewBox="0 0 400 420" role="img" aria-label="Sam as a geometric Vitruvian figure"></svg>
+    <nav class="home-nav" aria-label="Sections">
+      <a href="/">About</a>
+      <a href="/career">Career</a>
+      <a href="/projects">Projects</a>
+    </nav>
+    <section class="home-about panel" data-page="home" hidden>
+    <h2 class="visually-hidden">About</h2>
+        <p class="lede">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+      <p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.</p>
+      <p>Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
 
-    <section class="panel" aria-live="polite">
-      <div class="readout">
-        <span class="year" id="year">2026</span>
-        <span class="age" id="age"></span>
-      </div>
-      <div class="scrub">
-        <button id="play" type="button" aria-label="Play through the years">▶</button>
-        <input id="slider" type="range" aria-label="Year" />
-      </div>
-      <div class="ticks" id="ticks"></div>
-      <div id="detail"></div>
+      <h2>Lorem ipsum</h2>
+      <ul>
+        <li>Dolor sit amet, consectetur adipiscing elit.</li>
+        <li>Sed do eiusmod tempor incididunt ut labore.</li>
+        <li>Ut enim ad minim veniam, quis nostrud.</li>
+      </ul>
+
+      <h2>The long version</h2>
+      <p>Lorem ipsum dolor sit amet. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+
+      <h2>Dolor sit</h2>
+      <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
     </section>
   </main>
 
-  <noscript>
-    <p class="noscript">The figure needs JavaScript. <a href="/plain">The plain version</a> has everything.</p>
-  </noscript>
+  <section class="plain panel" data-page="career" hidden>
+    <h1 class="visually-hidden">Career</h1>
+    <div id="career-detail" aria-live="polite"></div>
+  </section>
 
-  <footer class="foot">
-    <span>Los Angeles</span>
-    <span>made by Sam, with Claude</span>
+  <section class="plain panel" data-page="projects" hidden>
+    <h1 class="visually-hidden">Projects</h1>
+  </section>
+
+  <footer class="home-foot">
+    <span>I build things that make people smile.</span>
+    <span class="foot-links">
+      <button id="spell" type="button" class="text-button">spell Sam</button>
+      <button id="release" type="button" class="text-button">release</button>
+      <button id="toggle3d" type="button" class="text-button">view in 3D</button>
+      <a href="/plain">plain version</a>
+    </span>
   </footer>
 
-  <script type="module" src="/src/main.js"></script>
+  <script type="module" src="/src/home.js"></script>
+  <script type="module" src="/src/splats.js"></script>
 </body>
 </html>

@@ -1,7 +1,9 @@
 import { defineConfig } from 'vite';
 import { resolve } from 'node:path';
 
-// Two pages: the interactive figure (index) and the plain, no-JS page (plain).
+// The site (index: landing, about, career and projects as one evolving page),
+// and the plain no-JS page. The life timeline (timeline.html, src/timeline.js)
+// is cut for now: kept in the repo, but not built or linked.
 export default defineConfig({
   build: {
     rollupOptions: {

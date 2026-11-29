@@ -1,0 +1,47 @@
+# Career: the companies on the Career timeline, oldest first.
+# Edit freely. The site shows each entry's name and dates as a vertical list,
+# newest first. role, details and link are kept for later but not shown yet.
+#
+# Fields
+#   name      shown on the timeline (keep it short)
+#   when      shown under the name, any text ("2021–2026", "2018")
+#   role      one line, shown at the top of the details
+#   details   a few sentences (Markdown-free plain text; blank lines start new paragraphs)
+#   link      optional URL, shown as a link in the details
+#
+# The newest company gets the head as its marker, then the hands and feet.
+# Up to nine companies have a body part each; more than that get a plain dot.
+
+companies:
+  - name: Early career
+    when: 2018–2020
+    role: TODO(Sam)
+    details: |
+      USC Creative Media & Behavioral Health Center: a VR rehab tool for Parkinson's patients.
+      20/20 XR: VR enemy AI, in Unity.
+      FuseFX: a VR cinematography tool, in Unreal C++.
+
+  - name: DICE (EA)
+    when: 2020–2021
+    role: Gameplay software engineer, Battlefield 2042
+    details: |
+      Shipped Team Deathmatch and Battlefield Portal modifiers.
+
+      TODO(Sam): more about this.
+
+  - name: FuzzyBot
+    when: 2021–2026
+    role: Gameplay Engineer, then Game Designer, Lead Gameplay Designer, and Co-Game Director of We Gotta Go
+    details: |
+      Four and a half years on Lynked: Banner of the Spark, then co-directing the co-op horror comedy We Gotta Go. Networked gameplay and core co-op systems in Unreal, C++ and Blueprints, with daily playtests.
+
+      TODO(Sam): more about this.
+    link: https://lynked.gg
+
+  - name: Cloaked AI
+    when: 2026–now
+    role: AI product engineering (contract)
+    details: |
+      Designing gamified features for the free tier of the consumer app.
+
+      TODO(Sam): more about this.
