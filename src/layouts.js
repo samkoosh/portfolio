@@ -60,7 +60,7 @@ function career(parts, frame, companies, selected) {
   const pool = [id.head, id.handR, id.handL, id.footR, id.footL, id.upperR, id.upperL, id.foreR, id.foreL];
   const markers = pool.slice(0, Math.min(n, pool.length));
   const used = new Set(markers);
-  const line = [id.thighL, id.shinL, id.thighR, id.shinR, id.upperL, id.upperR, id.foreL, id.foreR].filter((i) => !used.has(i));
+  const line = [id.thighL, id.shinL, id.thighR, id.shinR, id.upperL, id.upperR, id.foreL, id.foreR, id.footL, id.footR, id.handL, id.handR].filter((i) => !used.has(i));
   const lenOf = (i) => { const s = parts[i]; return Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]); };
 
   const AXIS_Y = 84;
@@ -99,14 +99,16 @@ function career(parts, frame, companies, selected) {
   return { poses: done(), labels };
 }
 
-// Projects: a grid of six glyphs, each built from a few parts, with a name
-// under each.
+// Projects: a grid of six glyphs across the whole width, each built from a few
+// parts, with a name under each. The circle and square step aside.
+export const PROJECTS_VIEW = [10, 0, 640, 330];   // the drawing's viewBox on Projects
 function projects(parts, frame, items) {
   const { id, size, layout, torsoBaseBelow } = kit(parts);
   const { gap, limbW, legSeg, handR, torsoH } = size;
   const { put, done } = layout();
-  const cols = [frame.cx - 110, frame.cx, frame.cx + 110];
-  const rows = [frame.navelY - 62, frame.navelY + 63];
+  const [vx, , vw] = PROJECTS_VIEW;
+  const cols = [vx + vw / 6, vx + vw / 2, vx + (vw * 5) / 6];
+  const rows = [80, 235];
   const labels = [];
   const label = (k, x, y) => { if (items[k]) labels.push({ x, y, text: items[k], anchor: 'middle' }); };
 

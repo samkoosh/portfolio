@@ -1,8 +1,8 @@
 import { createFigure } from './figure.js';
 
-// The main page: one evolving page, no cuts. The figure stands in its
-// Vitruvian circle with a column of links on the right. About, Career and
-// Projects don't load new pages: the figure's parts glide into a new
+// The main page: one evolving page, no cuts. The nav sits on top and the
+// figure stands in its Vitruvian circle with the About text beside it (home is
+// About). Career and Projects don't load new pages: the figure's parts glide into a new
 // arrangement for each (see layouts.js) and that section's text fades in
 // below. (The life timeline is cut for now.)
 const svg = document.getElementById('figure');
@@ -10,40 +10,9 @@ const figure = createFigure(svg, () => {}, { pins: false });
 svg.querySelector('.body').classList.add('is-static');
 
 const compactNav = document.querySelector('.home-nav');
-compactNav.hidden = false;   // shown by CSS only on sections that drop the link column
 
 const NS = 'http://www.w3.org/2000/svg';
-const COLUMN = 450;   // the column of links, to the right of the figure
-
-const LINKS = [
-  { href: '/about', label: 'About' },
-  { href: '/career', label: 'Career' },
-  { href: '/projects', label: 'Projects' },
-];
-
-const made = LINKS.map((l) => {
-  const a = document.createElementNS(NS, 'a');
-  a.setAttribute('href', l.href);
-  a.setAttribute('class', 'lead');
-  const dot = document.createElementNS(NS, 'circle');
-  const text = document.createElementNS(NS, 'text');
-  text.textContent = l.label;
-  dot.setAttribute('r', 5);
-  a.append(dot, text);
-  svg.appendChild(a);
-  return { ...l, dot, text };
-});
-
-// Evenly spaced, centred on the navel like the circle.
 const anchors = figure.draw(30, 0);
-const STEP = 64;
-made.forEach((m, i) => {
-  const y = anchors.frame.navelY + (i - (made.length - 1) / 2) * STEP;
-  m.dot.setAttribute('cx', COLUMN);
-  m.dot.setAttribute('cy', y);
-  m.text.setAttribute('x', COLUMN + 14);
-  m.text.setAttribute('y', y + 8);
-});
 
 // A small circle orbiting the outer Vitruvian circle, a lap about every 8 seconds,
 // with the outer ring turning the other way at the same rate.
@@ -199,7 +168,6 @@ async function ensureLaundry() {
   laundry = createLaundry(parts, anchors.frame, applyPoses);
   nameTargets = name.nameTargets(parts, anchors.frame);
   layouts = {
-    about: lay.LAYOUTS.about(parts, anchors.frame),
     projects: lay.LAYOUTS.projects(parts, anchors.frame, [1, 2, 3, 4, 5, 6].map((n) => `Lorem ${n}`)),
   };
   window.__laundry = laundry;
@@ -236,7 +204,7 @@ nameBtn?.addEventListener('click', async () => {
 // then the laundry, then the man again. The parts themselves aren't buttons.
 for (const s of parts) { s.el.removeAttribute('tabindex'); s.el.removeAttribute('role'); }
 const inArea = (e) => {
-  if (page === 'career') return false;   // no circle on Career
+  if (page !== 'home') return false;   // the circle is only there at home
   const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
   const [cx, cy, r] = anchors.ring;
   return Math.hypot(pt.x - cx, pt.y - cy) <= r + 20;   // the circle and its outer ring
@@ -261,7 +229,7 @@ async function cycle() {
 }
 
 // ---------- Sections ----------
-const PAGES = ['about', 'career', 'projects'];
+const PAGES = ['career', 'projects'];   // About is the home page itself
 const pageOf = (path) => {
   const last = path.replace(/\/+$/, '').split('/').pop().replace(/\.html$/, '');
   return PAGES.includes(last) ? last : 'home';
@@ -276,11 +244,6 @@ let page = 'home';
 let settle = 0;
 
 function markNav() {
-  for (const m of made) {
-    const here = pageOf(m.href) === page && page !== 'home';
-    m.dot.parentNode.toggleAttribute('aria-current', here);
-    if (here) m.dot.parentNode.setAttribute('aria-current', 'page');
-  }
   for (const a of compactNav.querySelectorAll('a')) {
     if (pageOf(a.getAttribute('href')) === page) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
@@ -329,24 +292,22 @@ function choose(k) {
 }
 function renderJobs() {
   const box = document.getElementById('career-detail');
-  box.innerHTML = career.listHTML(chosen);
-  for (const b of box.querySelectorAll('.job-head')) {
-    b.addEventListener('click', () => choose(Number(b.closest('.job').dataset.k)));
-  }
+  box.innerHTML = career.listHTML();
 }
 
-// Career trades the Vitruvian frame for a short strip: the drawing's viewBox
-// shrinks (or grows back) smoothly, so nothing jumps.
-const FULL_H = 420;
+// The drawing's viewBox frames the circle at home and on Projects, and widens
+// into a short strip on Career. It moves smoothly, so nothing jumps.
+const VIEW = { circle: [0, 0, 400, 420] };
+const viewFor = (p) => (p === 'career' ? [10, 0, 640, layMod.CAREER_STRIP] : p === 'projects' ? layMod.PROJECTS_VIEW : VIEW.circle);
 let vbAnim = 0;
-function viewHeight(to) {
+function viewBox(to) {
   const vb = svg.viewBox.baseVal;
-  const from = vb.height, t0 = performance.now();
+  const from = [vb.x, vb.y, vb.width, vb.height], t0 = performance.now();
   cancelAnimationFrame(vbAnim);
   const step = (now) => {
     const k = Math.min(1, (now - t0) / 900);
-    const h = from + (to - from) * ease(k);
-    svg.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.width} ${h.toFixed(2)}`);
+    const v = from.map((f, i) => (f + (to[i] - f) * ease(k)).toFixed(2));
+    svg.setAttribute('viewBox', v.join(' '));
     fig3d?.resize();
     if (k < 1) vbAnim = requestAnimationFrame(step);
   };
@@ -367,13 +328,14 @@ async function go(next, href) {
     setTimeout(() => { if (page !== prev) old.hidden = true; }, 400);
   }
   pageLabels.classList.remove('is-on');
-  if (prev === 'career') viewHeight(FULL_H);
   await ensureLaundry();
-  if (next === 'career') {
-    viewHeight(layMod.CAREER_STRIP);
-    renderJobs();
+  viewBox(viewFor(next));
+  if (next === 'career') renderJobs();
+  if (next === 'home') {
+    if (prev !== 'home') goHome();
+    showPanel('home');
+    return;
   }
-  if (next === 'home') { goHome(); return; }
   const L = layoutFor(next);
   laundry.arrange(L.poses);
   labels();
@@ -383,22 +345,27 @@ async function go(next, href) {
     if (page !== next) return;
     drawLabels(L);
     pageLabels.classList.add('is-on');
-    const panel = panels[next];
-    panel.hidden = false;
-    requestAnimationFrame(() => panel.classList.add('is-on'));
+    showPanel(next);
   }, 700);
+}
+function showPanel(p) {
+  const panel = panels[p];
+  if (!panel) return;
+  panel.hidden = false;
+  requestAnimationFrame(() => panel.classList.add('is-on'));
 }
 
 // Section links, in the column and in the compact nav, move in place.
-for (const a of [...made.map((m) => m.dot.parentNode), ...compactNav.querySelectorAll('a')]) {
+for (const a of compactNav.querySelectorAll('a')) {
   const target = pageOf(a.getAttribute('href'));
-  if (target === 'home') continue;
-  a.addEventListener('click', (e) => { e.preventDefault(); go(target, a.getAttribute('href')); });
+  a.addEventListener('click', (e) => { e.preventDefault(); go(target, target === 'home' ? homeHref : a.getAttribute('href')); });
 }
 homeLink.addEventListener('click', (e) => { e.preventDefault(); go('home', homeHref); });
 window.addEventListener('popstate', () => go(pageOf(location.pathname)));
 // Arriving straight at a section: the man assembles into it.
-go(pageOf(location.pathname));
+const first = pageOf(location.pathname);
+if (first === 'home') showPanel('home');
+else go(first);
 markNav();
 
 // Lets a test pin the 3D camera: window.__view3d(yaw, pitch).

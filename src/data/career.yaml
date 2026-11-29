@@ -1,6 +1,6 @@
 # Career: the companies on the Career timeline, oldest first.
-# Edit freely. Each entry becomes a stop on the timeline; click its name on the
-# site to open the details below it.
+# Edit freely. The site shows each entry's name and dates as a vertical list,
+# newest first. role, details and link are kept for later but not shown yet.
 #
 # Fields
 #   name      shown on the timeline (keep it short)
@@ -13,29 +13,13 @@
 # Up to nine companies have a body part each; more than that get a plain dot.
 
 companies:
-  - name: USC CMBH
-    when: "2018"
-    role: TODO(Sam) role at the USC Creative Media & Behavioral Health Center
-    details: |
-      A VR rehab tool for Parkinson's patients.
-
-      TODO(Sam): more about this.
-
-  - name: 20/20 XR
-    when: TODO(Sam)
+  - name: Early career
+    when: 2018–2020
     role: TODO(Sam)
     details: |
-      VR enemy AI, in Unity.
-
-      TODO(Sam): more about this.
-
-  - name: FuseFX
-    when: TODO(Sam)
-    role: TODO(Sam)
-    details: |
-      A VR cinematography tool, in Unreal C++.
-
-      TODO(Sam): more about this.
+      USC Creative Media & Behavioral Health Center: a VR rehab tool for Parkinson's patients.
+      20/20 XR: VR enemy AI, in Unity.
+      FuseFX: a VR cinematography tool, in Unreal C++.
 
   - name: DICE (EA)
     when: 2020–2021
