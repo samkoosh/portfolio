@@ -2,9 +2,9 @@
 
 Sam Kushell's personal site.
 
-- `/` the landing page: the Vitruvian figure, centred, with links to About, Timeline, Career and Projects on the right. Click the circle to cycle the figure: the man, SAM spelled with its parts, then the laundry.
+- `/` the landing page: the Vitruvian figure, centred, with links to About, Career and Projects on the right. Click the circle to cycle the figure: the man, SAM spelled with its parts, then the laundry.
 - `/about`, `/career`, `/projects`: not separate pages. They are the landing page in another state: the figure's parts glide into a new arrangement for each (`src/layouts.js`) and the section's text (in `index.html`) fades in below. Vercel rewrites these paths to `index.html`.
-- `/timeline`: a Bauhaus Vitruvian figure of Sam. Drag the year slider (or press play) and the figure ages from a baby to now. Click a body part to see that slice of the story: brain (what I know), hands (what I made), legs (what my body did), heart (people and parties), core (where I worked).
+- `/timeline` (cut for now: kept in the repo but not built or linked): a Bauhaus Vitruvian figure of Sam. Drag the year slider (or press play) and the figure ages from a baby to now. Click a body part to see that slice of the story: brain (what I know), hands (what I made), legs (what my body did), heart (people and parties), core (where I worked).
 - `/plain` the plain version: static HTML with no JavaScript, written for people in a hurry and for search and answer engines (it carries schema.org Person data).
 
 ## Editing

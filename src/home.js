@@ -4,7 +4,7 @@ import { createFigure } from './figure.js';
 // Vitruvian circle with a column of links on the right. About, Career and
 // Projects don't load new pages: the figure's parts glide into a new
 // arrangement for each (see layouts.js) and that section's text fades in
-// below. Timeline is still its own page.
+// below. (The life timeline is cut for now.)
 const svg = document.getElementById('figure');
 const figure = createFigure(svg, () => {}, { pins: false });
 svg.querySelector('.body').classList.add('is-static');
@@ -17,7 +17,6 @@ const COLUMN = 450;   // the column of links, to the right of the figure
 
 const LINKS = [
   { href: '/about', label: 'About' },
-  { href: '/timeline', label: 'Timeline' },
   { href: '/career', label: 'Career' },
   { href: '/projects', label: 'Projects' },
 ];
@@ -386,7 +385,6 @@ async function go(next, href) {
 }
 
 // Section links, in the column and in the compact nav, move in place.
-// Timeline still loads its own page.
 for (const a of [...made.map((m) => m.dot.parentNode), ...compactNav.querySelectorAll('a')]) {
   const target = pageOf(a.getAttribute('href'));
   if (target === 'home') continue;
