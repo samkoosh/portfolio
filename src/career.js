@@ -41,7 +41,7 @@ export function detailsHTML(c) {
 export function listHTML(open) {
   const items = companies.map((c, k) => ({ c, k })).reverse();
   return `<div class="career-grid">
-    <ol class="jobs">${items.map(({ c, k }) => `<li class="job${k === open ? ' is-open' : ''}">
+    <ol class="jobs">${items.map(({ c, k }, n) => `<li class="job${k === open ? ' is-open' : ''}${n >= 4 ? ' no-part' : ''}">
       <button type="button" class="job-pick" data-k="${k}" aria-pressed="${k === open}">
         <span class="job-side">
           <span class="job-name">${esc(c.name)}</span>

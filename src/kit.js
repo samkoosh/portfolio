@@ -57,5 +57,8 @@ export function kit(parts) {
   // How far the torso's centre sits above its base when turned point-up.
   const torsoBaseBelow = rests[id.torso].c[1] - T.pts[0][1];
 
-  return { id, size, layout, torsoBaseBelow };
+  // Where the heart sits from the torso's centre, at rest (torso point-down).
+  const heartOffset = [rests[id.heart].c[0] - rests[id.torso].c[0], rests[id.heart].c[1] - rests[id.torso].c[1]];
+
+  return { id, size, layout, torsoBaseBelow, heartOffset };
 }

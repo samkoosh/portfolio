@@ -258,8 +258,41 @@ function markNav() {
   document.body.dataset.page = page;
 }
 
+// Career's timeline is laid out on the page's own text: measure where each
+// job's point and the selected name sit, in drawing units, as they will be
+// once the drawing has shrunk to its Career height.
+function careerGeo() {
+  const box = document.getElementById('career-detail');
+  const ol = box.querySelector('.jobs');
+  if (!ol) return null;
+  const k = unit();
+  const sr = svg.getBoundingClientRect();
+  const lift = sr.height - viewFor('career')[3] * k;   // how far the text will move up as the drawing shrinks
+  const toX = (x) => (x - sr.left) / k;
+  const toY = (y) => (y - lift - sr.top) / k;
+  const points = [];
+  for (const b of box.querySelectorAll('.job-pick')) {
+    const r = b.querySelector('.job-mark').getBoundingClientRect();
+    points[Number(b.dataset.k)] = { x: toX(r.left + r.width / 2), y: toY(r.top + 13) };
+  }
+  let name = null;
+  const open = box.querySelector(`.job-pick[data-k="${chosen}"] .job-side`);
+  if (open) {
+    let left = Infinity;
+    for (const sp of open.children) {
+      const range = document.createRange();
+      range.selectNodeContents(sp);
+      left = Math.min(left, range.getBoundingClientRect().left);
+    }
+    const r = open.getBoundingClientRect();
+    name = { x: toX(left), y: toY(r.top + r.height / 2) };
+  }
+  const or = ol.getBoundingClientRect();
+  return { points, name, left: toX(or.left) + 4, bottom: toY(or.bottom) - 40 };
+}
+
 const layoutFor = (p) => (p === 'career'
-  ? layMod.LAYOUTS.career(parts, anchors.frame, career.companies, chosen, viewFor('career'))
+  ? layMod.LAYOUTS.career(parts, anchors.frame, career.companies, chosen, careerGeo())
   : p === 'projects' ? layMod.LAYOUTS.projects(parts, anchors.frame, career.projectNames, viewFor('projects'))
   : p === 'project' ? layMod.LAYOUTS.project(parts, anchors.frame, proj, viewFor('project'))
   : layouts[p]);
@@ -316,10 +349,14 @@ function drawLabels(L) {
 // closes the one that was open), and its part hops up in the corner.
 function choose(k) {
   chosen = k;
+  renderJobs();
   const L = layoutFor('career');
   laundry.arrange(L.poses, 500);
-  drawLabels(L);
-  renderJobs();
+  light(L);
+}
+// The selected company's circle fills in.
+function light(L) {
+  parts.forEach((s, i) => s.el.classList.toggle('is-lit', !!L?.lit?.includes(i)));
 }
 function renderJobs() {
   const box = document.getElementById('career-detail');
@@ -394,7 +431,11 @@ async function go(next, href, k) {
   pageLabels.classList.remove('is-on');
   await ensureLaundry();
   viewBox(viewFor(next));
-  if (next === 'career') renderJobs();
+  if (next === 'career') {
+    renderJobs();
+    panels.career.hidden = false;   // laid out (still transparent) so its points can be measured
+  }
+  if (prev === 'career') light(null);
   if (next === 'project') renderProject();
   if (next === 'home') {
     if (prev !== 'home') goHome();
@@ -403,6 +444,7 @@ async function go(next, href, k) {
   }
   const L = layoutFor(next);
   laundry.arrange(L.poses);
+  if (next === 'career') light(L);
   labels();
   nameBtn.textContent = 'spell Sam';
   // ...and the new ones arrive as the parts settle.

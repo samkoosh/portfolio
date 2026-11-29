@@ -45,71 +45,79 @@ function about(parts, frame) {
   return { poses: done(), labels: [] };
 }
 
-// Career: a timeline across the top of a short strip. The limb pieces lie
-// end to end as the line, the torso is the arrowhead pointing on to the future,
-// and each company stands on the line as a part: the newest gets the head,
-// then the hands, the feet and any arm pieces the line can spare. The selected
-// company's part hops up. Labels carry `key` (the company's index) so the
-// page can make them clickable.
-export const CAREER_STRIP = 150;   // the drawing's height on Career, in its own units
-function career(parts, frame, companies, selected, view = [10, 0, 640]) {
-  const { id, size, layout } = kit(parts);
-  const { gap, limbW, torsoH } = size;
+// Career: the man's circles are the points on the timeline (newest first: the
+// head, a hand, the other hand, and the heart, with the torso hanging under it
+// pointing into the past). Limb pieces join the points as the line, and the
+// leg pieces build a small icon beside the selected company's name. Whatever
+// is left over lies in a row under the timeline.
+//
+// `geo` comes from the page, in drawing units: `points[k]` is company k's
+// point, `name` the left edge and middle of the selected company's text block.
+export const CAREER_STRIP = 6;   // the drawing's own height on Career; the parts hang below it
+export const CAREER_POINTS = 4;  // companies that get a circle (the rest keep a drawn dot)
+function career(parts, frame, companies, selected, geo) {
+  const { id, size, layout, heartOffset } = kit(parts);
+  const { gap, limbW } = size;
   const { put, done } = layout();
-  const n = companies.length;
-  const pool = [id.head, id.handR, id.handL, id.footR, id.footL, id.upperR, id.upperL, id.foreR, id.foreL];
-  const markers = pool.slice(0, Math.min(n, pool.length));
-  const used = new Set(markers);
-  const line = [id.thighL, id.shinL, id.thighR, id.shinR, id.upperL, id.upperR, id.foreL, id.foreR, id.footL, id.footR, id.handL, id.handR].filter((i) => !used.has(i));
   const lenOf = (i) => { const s = parts[i]; return Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]); };
+  if (!geo || !geo.points.length) return { poses: done(), labels: [] };
 
-  // The parts never scale, so on a narrow screen the line is shorter and any
-  // pieces that don't fit stack in rows under it.
-  const AXIS_Y = 84;
-  const [vx, , vw] = view;
-  const axisLen = Math.min(560, vw - 24 - gap - torsoH);
-  const total = axisLen + gap + torsoH;
-  const x0 = vx + 12;   // from the left edge, like everything else
-  const rows = [[]];
-  let used0 = 0;
-  for (const i of line) {
-    const need = lenOf(i) + (rows.at(-1).length ? gap * 2 : 0);
-    if (used0 + need > axisLen && rows.at(-1).length) { rows.push([]); used0 = 0; }
-    used0 += lenOf(i) + (rows.at(-1).length ? gap * 2 : 0);
-    rows.at(-1).push(i);
+  // Points, newest first.
+  const order = companies.map((_, k) => k).reverse().filter((k) => geo.points[k]);
+  const circles = [id.head, id.handR, id.handL, id.heart];
+  const placed = [];   // { y, r } of each point that has a part, top to bottom
+  order.slice(0, CAREER_POINTS).forEach((k, n) => {
+    const { x, y } = geo.points[k];
+    const c = circles[n];
+    if (c === id.heart) put(id.torso, x - heartOffset[0], y - heartOffset[1]);
+    else put(c, x, y);
+    placed.push({ x, y, r: parts[c].r, part: c, k });
+  });
+
+  // The selected company's icon, built from leg pieces.
+  const legs = [id.thighL, id.shinL, id.thighR, id.shinR];
+  const pitch = limbW + gap;
+  const designs = [
+    // four uprights
+    (cx, cy, take) => take(4).forEach((b, n) => put(b, cx + (n - 1.5) * pitch, cy, Math.PI / 2)),
+    // three rungs
+    (cx, cy, take) => take(3).forEach((b, n) => put(b, cx, cy + (n - 1) * pitch)),
+    // a pause sign
+    (cx, cy, take) => take(2).forEach((b, n) => put(b, cx + (n - 0.5) * pitch, cy, Math.PI / 2)),
+    // an equals sign
+    (cx, cy, take) => take(2).forEach((b, n) => put(b, cx, cy + (n - 0.5) * pitch)),
+  ];
+  const halfW = [1.5 * pitch + limbW / 2, size.legSeg / 2, 0.5 * pitch + limbW / 2, size.legSeg / 2];
+  const used = new Set(placed.map((p) => p.part));
+  if (placed.some((p) => p.part === id.heart)) used.add(id.torso);
+  if (geo.name && selected >= 0) {
+    const d = selected % designs.length;
+    let n0 = 0;
+    const take = (n) => { const out = legs.slice(n0, n0 + n); n0 += n; out.forEach((b) => used.add(b)); return out; };
+    designs[d](geo.name.x - 14 - halfW[d], geo.name.y, take);
   }
-  rows.forEach((row, r) => {
-    // The first row is the line, spread evenly along it; the rest sit snug below.
-    const sum = row.reduce((t, i) => t + lenOf(i), 0);
-    const spacing = r === 0 && row.length > 1 ? (axisLen - sum) / (row.length - 1) : gap * 2;
-    let x = x0;
-    for (const i of row) {
-      put(i, x + lenOf(i) / 2, AXIS_Y + r * (limbW + gap * 3));
-      x += lenOf(i) + spacing;
-    }
-  });
-  // Arrowhead: the torso turned point-right, its base a gap past the line.
-  put(id.torso, x0 + axisLen + gap + torsoH / 3, AXIS_Y, -Math.PI / 2);
 
-  const labels = [];
-  companies.forEach((c, k) => {
-    const cx = x0 + ((k + 0.5) / n) * axisLen;
-    const m = markers[n - 1 - k];   // newest first
-    const lift = k === selected ? 16 : 0;
-    const top = AXIS_Y - limbW / 2 - gap - lift;
-    if (m !== undefined) {
-      const s = parts[m];
-      if (s.kind === 'circle') put(m, cx, top - s.r);
-      else put(m, cx, top - lenOf(m) / 2, Math.PI / 2);
-    } else {
-      labels.push({ x: cx, y: top - 4, dot: true, key: k });
-    }
-    labels.push({ x: cx, y: AXIS_Y + limbW / 2 + 22, text: c.name, anchor: 'middle', key: k, cls: 'company' });
-    if (c.when && !String(c.when).startsWith('TODO')) {
-      labels.push({ x: cx, y: AXIS_Y + limbW / 2 + 37, text: String(c.when), anchor: 'middle', cls: 'when' });
-    }
-  });
-  return { poses: done(), labels };
+  // The line: one piece between each pair of points, the longest that fits.
+  const spare = [id.upperL, id.upperR, id.foreL, id.foreR, id.footL, id.footR, ...legs].filter((i) => !used.has(i));
+  for (let n = 0; n + 1 < placed.length; n++) {
+    const a = placed[n], b = placed[n + 1];
+    const room = b.y - a.y - a.r - b.r - gap * 2;
+    const fits = spare.filter((i) => lenOf(i) <= room).sort((u, v) => lenOf(v) - lenOf(u));
+    const pick = fits[0] ?? spare.slice().sort((u, v) => lenOf(u) - lenOf(v))[0];
+    if (pick === undefined) break;
+    spare.splice(spare.indexOf(pick), 1);
+    put(pick, a.x, a.y + a.r + gap + room / 2, Math.PI / 2);
+  }
+
+  // Leftovers lie in a row under the timeline.
+  let x = geo.left;
+  const last = placed.at(-1);
+  const rowY = Math.max(geo.bottom, last ? last.y + size.torsoH + gap * 4 : 0);
+  for (const i of spare) {
+    put(i, x + lenOf(i) / 2, rowY);
+    x += lenOf(i) + gap * 3;
+  }
+  return { poses: done(), labels: [], lit: placed.filter((p) => p.k === selected).map((p) => p.part) };
 }
 
 // Projects: a grid of six glyphs across the whole width, each built from a few
