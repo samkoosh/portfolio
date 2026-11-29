@@ -69,7 +69,7 @@ function career(parts, frame, companies, selected, view = [10, 0, 640]) {
   const [vx, , vw] = view;
   const axisLen = Math.min(560, vw - 24 - gap - torsoH);
   const total = axisLen + gap + torsoH;
-  const x0 = vx + vw / 2 - total / 2;   // centred in the drawing
+  const x0 = vx + 12;   // from the left edge, like everything else
   const rows = [[]];
   let used0 = 0;
   for (const i of line) {
@@ -82,7 +82,7 @@ function career(parts, frame, companies, selected, view = [10, 0, 640]) {
     // The first row is the line, spread evenly along it; the rest sit snug below.
     const sum = row.reduce((t, i) => t + lenOf(i), 0);
     const spacing = r === 0 && row.length > 1 ? (axisLen - sum) / (row.length - 1) : gap * 2;
-    let x = r === 0 ? x0 : x0 + (axisLen - sum - spacing * (row.length - 1)) / 2;
+    let x = x0;
     for (const i of row) {
       put(i, x + lenOf(i) / 2, AXIS_Y + r * (limbW + gap * 3));
       x += lenOf(i) + spacing;
@@ -162,7 +162,7 @@ function project(parts, frame, k, view = [10, 0, 640]) {
   const { put, done } = layout();
   const { gap, limbW } = size;
   const [vx, , vw] = view;
-  const cx = vx + vw / 2;
+  const cx = vx + 70;   // the glyph sits at the left edge
   glyph(k, cx, 80, put, id, size, torsoBaseBelow);
   const mine = new Set(GLYPH_PARTS(id)[k]);
   const rest = GLYPH_PARTS(id).flat().filter((i) => !mine.has(i));
@@ -188,7 +188,7 @@ function project(parts, frame, k, view = [10, 0, 640]) {
   rows.forEach((row, r) => {
     const y = ROW_Y + r * STEP;
     const total = row.reduce((t, i) => t + along(i), 0) + sp * (row.length - 1);
-    let x = cx - total / 2;
+    let x = vx + 12;
     for (const i of row) {
       const s = parts[i];
       const a = along(i);

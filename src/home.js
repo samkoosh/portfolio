@@ -337,10 +337,10 @@ const room = () => Math.min(document.documentElement.clientWidth - 32, 1100);
 const unit = () => Math.min(1.3, room() / 400);   // pixels per drawing unit
 function viewFor(p) {
   const w = room() / unit();
-  if (p === 'career') return [200 - Math.min(720, w) / 2, 0, Math.min(720, w), layMod.CAREER_STRIP];
-  if (p === 'projects') return [200 - w / 2, 0, w, layMod.PROJECTS_H];
+  if (p === 'career') return [0, 0, Math.min(720, w), layMod.CAREER_STRIP];
+  if (p === 'projects') return [0, 0, w, layMod.PROJECTS_H];
   if (p === 'project') {
-    const v = [200 - w / 2, 0, w];
+    const v = [0, 0, w];
     return [...v, layMod.LAYOUTS.project(parts, anchors.frame, proj, v).height];
   }
   return VIEW.circle;

@@ -401,3 +401,14 @@ body[data-page="project"] .home-stage { flex: 0 0 auto; }
 .project-back { margin-top: 28px; font: 13px var(--mono); }
 .project-back a::before { content: "\2190  "; }
 .job-title-line { font-size: 15px; }
+
+/* Static placement: the stage and every panel share one fixed column, and
+   everything hangs from its left edge, so nothing re-centres between pages. */
+.home-stage { width: min(1100px, 100% - 32px); box-sizing: border-box; margin: 0 auto; padding: 8px 0; justify-content: stretch; justify-items: start; }
+body[data-page] .home-stage { grid-template-columns: minmax(0, 1fr); }
+body[data-page="home"] .home-stage { grid-template-columns: 520px minmax(0, 440px); }
+.home-stage .home-nav { justify-self: center; }
+.home-stage #figure, body[data-page="home"] .home-stage #figure { justify-self: start; }
+body.home > .panel { width: min(1100px, 100% - 32px); max-width: none; margin: 0 auto; padding: 24px 0 48px; box-sizing: border-box; }
+@media (max-width: 760px) { body[data-page="home"] .home-stage { grid-template-columns: minmax(0, 1fr); } }
+.job-images { max-width: 720px; }
