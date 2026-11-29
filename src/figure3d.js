@@ -146,6 +146,14 @@ export function createFigure3D(svg, model) {
     renderer.setSize(r.width, r.height, true);
     ink.resolution.set(r.width, r.height);
     ink.linewidth = STROKE * (r.width / vb.width);
+    // The drawing's viewBox can change (Career shrinks it to a strip), so the
+    // camera's frame follows it, turning about the middle of what's on show.
+    target.set(vb.x + vb.width / 2, -(vb.y + vb.height / 2), 0);
+    camera.left = vb.x - target.x;
+    camera.right = vb.x + vb.width - target.x;
+    camera.top = -vb.y - target.y;
+    camera.bottom = -(vb.y + vb.height) - target.y;
+    camera.updateProjectionMatrix();
   }
 
   let yaw = 0, pitch = 0;
@@ -179,5 +187,6 @@ export function createFigure3D(svg, model) {
     setView(y, p) { yaw = y; pitch = p; render(); },
     setPose,
     render,
+    resize() { resize(); render(); },
   };
 }

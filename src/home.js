@@ -9,7 +9,8 @@ const svg = document.getElementById('figure');
 const figure = createFigure(svg, () => {}, { pins: false });
 svg.querySelector('.body').classList.add('is-static');
 
-document.querySelector('.home-nav').hidden = true;
+const compactNav = document.querySelector('.home-nav');
+compactNav.hidden = false;   // shown by CSS only on sections that drop the link column
 
 const NS = 'http://www.w3.org/2000/svg';
 const COLUMN = 450;   // the column of links, to the right of the figure
@@ -84,11 +85,12 @@ if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
   requestAnimationFrame(spin);
 }
 
-// 3D test: a button turns the person into a flat-shaded 3D model. The camera
-// starts dead front (where the model matches the drawing exactly), swings round
-// to a three-quarter view, then sways. Pressing again swings back and returns
-// to the drawing. The circle, square, ghost pose and labels stay 2D.
+// 3D: a button turns the person into an unshaded 3D model. The camera stays
+// dead front, where the model matches the drawing exactly, until you drag to
+// turn it. Pressing again turns it back to the front and returns to the
+// drawing. The circle, square, ghost pose and labels stay 2D.
 const toggle = document.getElementById('toggle3d');
+const stage = document.querySelector('.home-stage');
 let fig3d = null;
 let mode = '2d';
 let anim = 0;
@@ -107,17 +109,35 @@ function swing(fromYaw, toYaw, fromPitch, toPitch, ms, done) {
   anim = requestAnimationFrame(step);
 }
 
+// Drag anywhere on the stage to turn the model. A drag doesn't count as a click.
 let view = { yaw: 0, pitch: 0 };
-function sway() {
-  const t0 = performance.now();
-  const step = (now) => {
-    const s = (now - t0) / 1000;
-    view = { yaw: 0.65 + 0.35 * Math.sin(s * 0.5), pitch: 0.18 + 0.05 * Math.sin(s * 0.31) };
-    fig3d.setView(view.yaw, view.pitch);
-    anim = requestAnimationFrame(step);
+let drag = null;
+stage.addEventListener('pointerdown', (e) => {
+  if (mode !== '3d' || e.button !== 0 || e.target.closest('a, .company')) return;
+  e.preventDefault();   // no text selection while turning
+  drag = { x: e.clientX, y: e.clientY, yaw: view.yaw, pitch: view.pitch, moved: false };
+});
+window.addEventListener('pointermove', (e) => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (Math.hypot(dx, dy) > 4) drag.moved = true;
+  if (!drag.moved) return;
+  cancelAnimationFrame(anim);
+  view = {
+    yaw: drag.yaw + dx * 0.008,
+    pitch: Math.max(-1.2, Math.min(1.2, drag.pitch + dy * 0.008)),
   };
-  anim = requestAnimationFrame(step);
-}
+  fig3d.setView(view.yaw, view.pitch);
+});
+window.addEventListener('pointerup', () => {
+  if (drag?.moved) {
+    // Swallow the click that ends a drag.
+    const eat = (ev) => { ev.stopPropagation(); ev.preventDefault(); };
+    window.addEventListener('click', eat, { capture: true, once: true });
+    setTimeout(() => window.removeEventListener('click', eat, { capture: true }), 0);
+  }
+  drag = null;
+});
 
 toggle?.addEventListener('click', async () => {
   if (!fig3d) {
@@ -128,14 +148,15 @@ toggle?.addEventListener('click', async () => {
   if (mode === '2d') {
     mode = '3d';
     toggle.textContent = 'back to 2D';
+    toggle.title = 'Drag the figure to turn it';
+    view = { yaw: 0, pitch: 0 };
     fig3d.setView(0, 0);
     document.body.classList.add('is-3d');
-    view = { yaw: 0.65, pitch: 0.18 };
-    swing(0, 0.65, 0, 0.18, 1400, () => { if (mode === '3d') sway(); });
   } else {
     mode = '2d';
     toggle.textContent = 'view in 3D';
-    swing(view.yaw, 0, view.pitch, 0, 900, () => document.body.classList.remove('is-3d'));
+    toggle.title = '';
+    swing(view.yaw, 0, view.pitch, 0, 600, () => document.body.classList.remove('is-3d'));
     view = { yaw: 0, pitch: 0 };
   }
 });
@@ -167,17 +188,21 @@ const nameBtn = document.getElementById('spell');
 let nameTargets = null;
 
 let layouts = null;
+let layMod = null;
+let career = null;
+let chosen = -1;   // the company open on Career
 async function ensureLaundry() {
   if (laundry) return;
-  const [{ createLaundry }, rest, name, lay] = await Promise.all([
-    import('./laundry.js'), import('./rest.js'), import('./name.js'), import('./layouts.js'),
+  const [{ createLaundry }, rest, name, lay, car] = await Promise.all([
+    import('./laundry.js'), import('./rest.js'), import('./name.js'), import('./layouts.js'), import('./career.js'),
   ]);
+  layMod = lay;
+  career = car;
   restMod = rest;
   laundry = createLaundry(parts, anchors.frame, applyPoses);
   nameTargets = name.nameTargets(parts, anchors.frame);
   layouts = {
     about: lay.LAYOUTS.about(parts, anchors.frame),
-    career: lay.LAYOUTS.career(parts, anchors.frame, ['2026', '2024', '2022', '2020']),
     projects: lay.LAYOUTS.projects(parts, anchors.frame, [1, 2, 3, 4, 5, 6].map((n) => `Lorem ${n}`)),
   };
   window.__laundry = laundry;
@@ -214,6 +239,7 @@ nameBtn?.addEventListener('click', async () => {
 // then the laundry, then the man again. The parts themselves aren't buttons.
 for (const s of parts) { s.el.removeAttribute('tabindex'); s.el.removeAttribute('role'); }
 const inArea = (e) => {
+  if (page === 'career') return false;   // no circle on Career
   const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
   const [cx, cy, r] = anchors.ring;
   return Math.hypot(pt.x - cx, pt.y - cy) <= r + 20;   // the circle and its outer ring
@@ -258,7 +284,68 @@ function markNav() {
     m.dot.parentNode.toggleAttribute('aria-current', here);
     if (here) m.dot.parentNode.setAttribute('aria-current', 'page');
   }
+  for (const a of compactNav.querySelectorAll('a')) {
+    if (pageOf(a.getAttribute('href')) === page) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  }
   document.body.dataset.page = page;
+}
+
+const layoutFor = (p) => (p === 'career'
+  ? layMod.LAYOUTS.career(parts, anchors.frame, career.companies, chosen)
+  : layouts[p]);
+
+function drawLabels(L) {
+  pageLabels.replaceChildren(...L.labels.map((l) => {
+    if (l.dot) {
+      const c = document.createElementNS(NS, 'circle');
+      c.setAttribute('cx', l.x.toFixed(1));
+      c.setAttribute('cy', l.y.toFixed(1));
+      c.setAttribute('r', 4);
+      return c;
+    }
+    const t = document.createElementNS(NS, 'text');
+    t.setAttribute('x', l.x.toFixed(1));
+    t.setAttribute('y', l.y.toFixed(1));
+    if (l.anchor) t.setAttribute('text-anchor', l.anchor);
+    if (l.cls) t.setAttribute('class', l.cls);
+    t.textContent = l.text;
+    if (l.cls === 'company') {
+      t.setAttribute('tabindex', 0);
+      t.setAttribute('role', 'button');
+      if (l.key === chosen) t.classList.add('is-chosen');
+      t.addEventListener('click', () => choose(l.key));
+      t.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(l.key); } });
+    }
+    return t;
+  }));
+}
+
+// Career: clicking a company hops its part up and opens its details below.
+function choose(k) {
+  chosen = k;
+  const L = layoutFor('career');
+  laundry.arrange(L.poses, 500);
+  drawLabels(L);
+  document.getElementById('career-detail').innerHTML = career.detailsHTML(career.companies[k]);
+}
+
+// Career trades the Vitruvian frame for a short strip: the drawing's viewBox
+// shrinks (or grows back) smoothly, so nothing jumps.
+const FULL_H = 420;
+let vbAnim = 0;
+function viewHeight(to) {
+  const vb = svg.viewBox.baseVal;
+  const from = vb.height, t0 = performance.now();
+  cancelAnimationFrame(vbAnim);
+  const step = (now) => {
+    const k = Math.min(1, (now - t0) / 900);
+    const h = from + (to - from) * ease(k);
+    svg.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.width} ${h.toFixed(2)}`);
+    fig3d?.resize();
+    if (k < 1) vbAnim = requestAnimationFrame(step);
+  };
+  vbAnim = requestAnimationFrame(step);
 }
 
 async function go(next, href) {
@@ -275,23 +362,22 @@ async function go(next, href) {
     setTimeout(() => { if (page !== prev) old.hidden = true; }, 400);
   }
   pageLabels.classList.remove('is-on');
+  if (prev === 'career') viewHeight(FULL_H);
   await ensureLaundry();
+  if (next === 'career') {
+    viewHeight(layMod.CAREER_STRIP);
+    if (chosen < 0) chosen = career.companies.length - 1;   // open on the newest
+    document.getElementById('career-detail').innerHTML = career.detailsHTML(career.companies[chosen]);
+  }
   if (next === 'home') { goHome(); return; }
-  const L = layouts[next];
+  const L = layoutFor(next);
   laundry.arrange(L.poses);
   labels();
   nameBtn.textContent = 'spell Sam';
   // ...and the new ones arrive as the parts settle.
   settle = setTimeout(() => {
     if (page !== next) return;
-    pageLabels.replaceChildren(...L.labels.map((l) => {
-      const t = document.createElementNS(NS, 'text');
-      t.setAttribute('x', l.x.toFixed(1));
-      t.setAttribute('y', l.y.toFixed(1));
-      if (l.anchor) t.setAttribute('text-anchor', l.anchor);
-      t.textContent = l.text;
-      return t;
-    }));
+    drawLabels(L);
     pageLabels.classList.add('is-on');
     const panel = panels[next];
     panel.hidden = false;
@@ -299,13 +385,12 @@ async function go(next, href) {
   }, 700);
 }
 
-for (const m of made) {
-  const target = pageOf(m.href);
-  if (target === 'home') continue;   // Timeline still loads its own page
-  m.dot.parentNode.addEventListener('click', (e) => {
-    e.preventDefault();
-    go(target, m.dot.parentNode.getAttribute('href'));
-  });
+// Section links, in the column and in the compact nav, move in place.
+// Timeline still loads its own page.
+for (const a of [...made.map((m) => m.dot.parentNode), ...compactNav.querySelectorAll('a')]) {
+  const target = pageOf(a.getAttribute('href'));
+  if (target === 'home') continue;
+  a.addEventListener('click', (e) => { e.preventDefault(); go(target, a.getAttribute('href')); });
 }
 homeLink.addEventListener('click', (e) => { e.preventDefault(); go('home', homeHref); });
 window.addEventListener('popstate', () => go(pageOf(location.pathname)));

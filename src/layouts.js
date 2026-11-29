@@ -45,40 +45,57 @@ function about(parts, frame) {
   return { poses: done(), labels: [] };
 }
 
-// Career: a ladder. The legs are the rails, the arm pieces are the rungs (one
-// per job, newest at the top), the feet are its footings, and the head and
-// torso stand at the top with the hands on the rails.
-function career(parts, frame, items) {
+// Career: a timeline across the top of a short strip. The limb pieces lie
+// end to end as the line, the torso is the arrowhead pointing on to the future,
+// and each company stands on the line as a part: the newest gets the head,
+// then the hands, the feet and any arm pieces the line can spare. The selected
+// company's part hops up. Labels carry `key` (the company's index) so the
+// page can make them clickable.
+export const CAREER_STRIP = 150;   // the drawing's height on Career, in its own units
+function career(parts, frame, companies, selected) {
   const { id, size, layout } = kit(parts);
-  const { gap, limbW, legSeg, armSeg, handR, headR, torsoH } = size;
+  const { gap, limbW, torsoH } = size;
   const { put, done } = layout();
-  const cx = frame.cx;
-  const railX = armSeg / 2 + gap + limbW / 2;
-  const railH = legSeg * 2 + gap;
-  const footY = GROUND - 1 - limbW / 2;
-  const bottom = footY - limbW / 2 - gap;
-  const top = bottom - railH;
+  const n = companies.length;
+  const pool = [id.head, id.handR, id.handL, id.footR, id.footL, id.upperR, id.upperL, id.foreR, id.foreL];
+  const markers = pool.slice(0, Math.min(n, pool.length));
+  const used = new Set(markers);
+  const line = [id.thighL, id.shinL, id.thighR, id.shinR, id.upperL, id.upperR, id.foreL, id.foreR].filter((i) => !used.has(i));
+  const lenOf = (i) => { const s = parts[i]; return Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]); };
 
-  for (const [thigh, shin, foot, side] of [[id.thighL, id.shinL, id.footL, -1], [id.thighR, id.shinR, id.footR, 1]]) {
-    const x = cx + side * railX;
-    put(thigh, x, top + legSeg / 2, Math.PI / 2);
-    put(shin, x, bottom - legSeg / 2, Math.PI / 2);
-    put(foot, x + side * (size.footLen / 2 - limbW / 2), footY);
+  const AXIS_Y = 84;
+  const axisLen = 470;
+  const total = axisLen + gap + torsoH;
+  const x0 = 10 + 320 - total / 2;   // centred in the drawing
+  // The line's pieces, spread evenly along it.
+  const sum = line.reduce((t, i) => t + lenOf(i), 0);
+  const spacing = line.length > 1 ? (axisLen - sum) / (line.length - 1) : 0;
+  let x = x0;
+  for (const i of line) {
+    put(i, x + lenOf(i) / 2, AXIS_Y);
+    x += lenOf(i) + spacing;
   }
-  const rungs = [id.foreL, id.foreR, id.upperL, id.upperR];
+  // Arrowhead: the torso turned point-right, its base a gap past the line.
+  put(id.torso, x0 + axisLen + gap + torsoH / 3, AXIS_Y, -Math.PI / 2);
+
   const labels = [];
-  rungs.forEach((r, k) => {
-    const y = top + ((k + 0.5) * railH) / rungs.length;
-    put(r, cx, y);
-    if (items[k]) labels.push({ x: cx + railX + limbW / 2 + gap * 2, y: y + 4, text: items[k] });
+  companies.forEach((c, k) => {
+    const cx = x0 + ((k + 0.5) / n) * axisLen;
+    const m = markers[n - 1 - k];   // newest first
+    const lift = k === selected ? 16 : 0;
+    const top = AXIS_Y - limbW / 2 - gap - lift;
+    if (m !== undefined) {
+      const s = parts[m];
+      if (s.kind === 'circle') put(m, cx, top - s.r);
+      else put(m, cx, top - lenOf(m) / 2, Math.PI / 2);
+    } else {
+      labels.push({ x: cx, y: top - 4, dot: true, key: k });
+    }
+    labels.push({ x: cx, y: AXIS_Y + limbW / 2 + 22, text: c.name, anchor: 'middle', key: k, cls: 'company' });
+    if (c.when && !String(c.when).startsWith('TODO')) {
+      labels.push({ x: cx, y: AXIS_Y + limbW / 2 + 37, text: String(c.when), anchor: 'middle', cls: 'when' });
+    }
   });
-  // The climber, standing on the top of the ladder.
-  const apex = top - gap;
-  const torsoC = apex - (torsoH * 2) / 3;
-  put(id.torso, cx, torsoC);
-  put(id.head, cx, torsoC - torsoH / 3 - gap - headR);
-  put(id.handL, cx - railX, top - gap - handR);
-  put(id.handR, cx + railX, top - gap - handR);
   return { poses: done(), labels };
 }
 

@@ -168,9 +168,9 @@ export function createLaundry(parts, frame, onPose) {
   }
 
   // Glide into any arrangement, such as the parts spelling a name.
-  function arrange(targets) {
+  function arrange(targets, ms = 1400) {
     state = 'arranging';
-    glide(targets, 1400, 'arranged');
+    glide(targets, ms, 'arranged');
   }
 
   return {
