@@ -23,8 +23,11 @@ export function createLaundry(parts, frame, onPose) {
   const still = () => parts.map(() => ({ dx: 0, dy: 0, da: 0 }));
   let poses = still();
   let engine = null, bodies = [], drum = null;
-  // The heart rides on the torso (it overlaps it, so it can't be its own body).
+  // The heart starts inside the torso, so the two ignore each other until the
+  // fall has pulled them apart; after that the heart is a part like any other.
   const torsoIx = parts.findIndex((s) => s.kind === 'tri');
+  const heartIx = parts.findIndex((s) => s.onTorso);
+  const LOOSE = -1;   // a shared negative group: never collide with each other
   let raf = 0, state = 'home';
 
   function build() {
@@ -37,7 +40,6 @@ export function createLaundry(parts, frame, onPose) {
     const opts = { friction: 0.5, frictionAir: 0.006, restitution: 0.2, density: 0.002, slop: 0.01 };
     bodies = parts.map((s, i) => {
       const { c, angle } = rests[i];
-      if (s.onTorso) return null;
       if (s.kind === 'circle') return Bodies.circle(c[0], c[1], s.r, opts);
       if (s.kind === 'bar') {
         const len = Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]);
@@ -69,6 +71,10 @@ export function createLaundry(parts, frame, onPose) {
     // is going and pushes parts out cleanly, instead of the wall teleporting
     // into them each step. It is far too heavy to be shoved, and is pinned to
     // the centre every step.
+    if (heartIx >= 0) {
+      bodies[heartIx].collisionFilter.group = LOOSE;
+      bodies[torsoIx].collisionFilter.group = LOOSE;
+    }
     drum = Body.create({ parts: segs, friction: 0.9, frictionAir: 0 });
     Body.setMass(drum, 1e7);
     Body.setInertia(drum, Infinity);
@@ -132,6 +138,14 @@ export function createLaundry(parts, frame, onPose) {
         Body.setVelocity(drum, { x: 0, y: 0 });
         Body.setAngularVelocity(drum, rate * (1000 / 60));   // matter.js counts per 1/60 s
         Engine.update(engine, STEP);
+        // Once the heart is clear of the torso, the two collide like the rest.
+        if (heartIx >= 0 && bodies[heartIx].collisionFilter.group === LOOSE) {
+          const h = bodies[heartIx], t = bodies[torsoIx];
+          if (!Matter.Collision.collides(h, t)?.collided) {
+            h.collisionFilter.group = 0;
+            t.collisionFilter.group = 0;
+          }
+        }
       }
       readPoses();
       onPose(poses);

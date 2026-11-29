@@ -41,6 +41,18 @@ export function createFigure3D(svg, model) {
     polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
   });
   const ink = new LineMaterial({ color: 0x000000, linewidth: 2 });
+  // The heart is red, and beats (see render).
+  const heartFill = new THREE.MeshBasicMaterial({
+    color: 0xe0262d, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
+  });
+  let heartMesh = null;
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Lub-dub, about once a second: the same beat as the drawing's CSS.
+  const beat = (t) => {
+    const k = (t % 1100) / 1100;
+    const bump = (c, w, h) => Math.max(0, 1 - Math.abs(k - c) / w) * h;
+    return 1 + bump(0.1, 0.1, 0.22) + bump(0.3, 0.1, 0.14);
+  };
   const group = new THREE.Group();
   scene.add(group);
 
@@ -156,7 +168,8 @@ export function createFigure3D(svg, model) {
       edgeLines(geo, pivot, m);
     } else if (s.kind === 'circle') {
       const geo = new THREE.IcosahedronGeometry(s.r, 1);
-      const mesh = new THREE.Mesh(geo, solid);
+      const mesh = new THREE.Mesh(geo, s.onTorso ? heartFill : solid);
+      if (s.onTorso) heartMesh = mesh;
       // The heart sits on the torso's front face; it has its own pivot, so it
       // can leave the torso (on Career it's a point on the timeline).
       if (s.onTorso) mesh.position.z = torsoDepth / 2 + s.r * 0.7;
@@ -257,10 +270,13 @@ export function createFigure3D(svg, model) {
     const toCam = new THREE.Vector3().subVectors(camera.position, target).normalize();
     group.updateMatrixWorld(true);
     const centre = new THREE.Vector3();
+    if (heartMesh && !still) heartMesh.scale.setScalar(beat(performance.now()));
     for (const ring of silhouettes) {
+      const sc = ring.userData.mesh.scale.x;
+      ring.scale.setScalar(sc);
       ring.userData.mesh.getWorldPosition(centre);
       ring.quaternion.copy(camera.quaternion);
-      ring.position.copy(centre).addScaledVector(toCam, ring.userData.r * 1.02);
+      ring.position.copy(centre).addScaledVector(toCam, ring.userData.r * sc * 1.02);
     }
     renderer.render(scene, camera);
   }

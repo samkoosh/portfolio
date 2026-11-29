@@ -473,3 +473,15 @@ body[data-page="projects"] .sub-nav, body[data-page="project"] .sub-nav { displa
 .sub-nav a { text-decoration: none; color: var(--ink); }
 .sub-nav a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .sub-nav a[aria-current] { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
+
+/* The heart is the one red thing, and it beats: lub-dub, about once a second. */
+:root { --heart: #e0262d; }
+#figure .part-heart { fill: var(--heart); transform-box: fill-box; transform-origin: center; animation: heartbeat 1.1s ease-in-out infinite; }
+@keyframes heartbeat {
+  0%, 45%, 100% { scale: 1; }
+  10% { scale: 1.22; }
+  20% { scale: 1; }
+  30% { scale: 1.14; }
+}
+@media (prefers-reduced-motion: reduce) { #figure .part-heart { animation: none; } }
+#figure .part-heart.is-lit { fill: var(--ink); }   /* on Career a lit point reads as chosen, like the others */
