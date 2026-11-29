@@ -4,8 +4,8 @@ import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeome
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
 import { restOf } from './rest.js';
 
-// An unshaded 3D version of the figure (the person only, not the circle,
-// square or ghost pose). Every solid is an extrusion of its 2D shape along z,
+// An unshaded 3D version of the figure and its circle (the circle, its outer
+// arcs and the small orbiting ball; the square and ghost pose stay 2D). Every solid is an extrusion of its 2D shape along z,
 // or a sphere for a circle, so an orthographic camera looking straight at the
 // front sees exactly the 2D drawing.
 //
@@ -44,6 +44,41 @@ export function createFigure3D(svg, model) {
   const group = new THREE.Group();
   scene.add(group);
 
+  // The Vitruvian circle, in the drawing's plane, so it turns with him.
+  // Same strokes as the SVG: the circle at 1.2, the outer arcs at 1.6.
+  const ringInk = new LineMaterial({ color: 0x000000, linewidth: 1.2 });
+  const arcInk = new LineMaterial({ color: 0x000000, linewidth: 1.6 });
+  const arcPts = (r, a0, a1, n) => {
+    const pts = [];
+    for (let i = 0; i < n; i++) {
+      const t0 = a0 + ((a1 - a0) * i) / n, t1 = a0 + ((a1 - a0) * (i + 1)) / n;
+      pts.push(Math.cos(t0) * r, Math.sin(t0) * r, 0, Math.cos(t1) * r, Math.sin(t1) * r, 0);
+    }
+    return pts;
+  };
+  const circle = new THREE.Group();
+  circle.position.set(frame.cx, -frame.navelY, 0);
+  group.add(circle);
+  circle.add(new LineSegments2(new LineSegmentsGeometry().setPositions(arcPts(frame.R, 0, Math.PI * 2, 128)), ringInk));
+  // Five arcs with a gap between each, turning against the ball (see home.js).
+  const outer = new THREE.Group();
+  const ARCS = 5, GAP = 0.16, oR2 = frame.R + 14;
+  const outerPts = [];
+  for (let i = 0; i < ARCS; i++) {
+    const a0 = (i / ARCS) * Math.PI * 2 + GAP / 2, a1 = ((i + 1) / ARCS) * Math.PI * 2 - GAP / 2;
+    outerPts.push(...arcPts(oR2, a0, a1, 24));
+  }
+  outer.add(new LineSegments2(new LineSegmentsGeometry().setPositions(outerPts), arcInk));
+  circle.add(outer);
+  const moon = new THREE.Mesh(new THREE.SphereGeometry(6, 24, 16), new THREE.MeshBasicMaterial({ color: 0x000000 }));
+  circle.add(moon);
+  // a: the ball's angle in SVG terms (y-down), so flip it for three.
+  function setOrbit(a) {
+    moon.position.set(Math.cos(a) * frame.R, -Math.sin(a) * frame.R, 0);
+    outer.rotation.z = a;   // SVG turns the arcs by -a; y-flip makes that +a here
+    render();
+  }
+
   // Each part lives in its own pivot group, placed at the part's resting
   // centre, so a pose { dx, dy, da } from the laundry drum can move and turn it.
   const edgeLines = (geo, parent, matrix) => {
@@ -75,27 +110,30 @@ export function createFigure3D(svg, model) {
 
   const pivots = [];      // one per non-ghost shape, in order (null: rides on another)
   const silhouettes = []; // spheres get a camera-facing outline circle
-  let torsoPivot = null;
   for (const s of shapes) {
     if (s.ghost) continue;
     const c0 = restOf(s).c;
-    if (s.onTorso && torsoPivot) {
-      // The heart rides on the torso, so it shares the torso's pivot.
-      const t0 = torsoPivot.userData.rest;
-      const geo = new THREE.IcosahedronGeometry(s.r, 1);
-      const mesh = new THREE.Mesh(geo, solid);
-      mesh.position.set(c0[0] - t0.x, -c0[1] - t0.y, torsoDepth / 2 + s.r * 0.7);
-      torsoPivot.add(mesh);
-      addRing(mesh, s.r);
-      pivots.push(null);
-      continue;
-    }
     const pivot = new THREE.Group();
     pivot.position.set(c0[0], -c0[1], 0);
     pivot.userData.rest = pivot.position.clone();
+    // The axis a part rolls about on release: a bar's own length, the
+    // torso's height, a ball's horizontal. `period` is the turn after which
+    // the part looks the same again, so it can settle flat there.
+    if (s.kind === 'bar') {
+      const ang = -Math.atan2(s.b[1] - s.a[1], s.b[0] - s.a[0]);
+      pivot.userData.axis = new THREE.Vector3(Math.cos(ang), Math.sin(ang), 0);
+      pivot.userData.period = Math.PI / 2;
+    } else if (s.kind === 'tri') {
+      pivot.userData.axis = new THREE.Vector3(0, 1, 0);
+      pivot.userData.period = Math.PI;
+    } else {
+      pivot.userData.axis = new THREE.Vector3(1, 0, 0);
+      pivot.userData.period = Math.PI * 2;
+    }
+    pivot.userData.roll = 0;
+    pivot.userData.spin = 0;
     group.add(pivot);
     pivots.push(pivot);
-    if (s.kind === 'tri') torsoPivot = pivot;
     // Children are built in world space, then shifted so the pivot is their origin.
     const local = new THREE.Matrix4().makeTranslation(-c0[0], c0[1], 0);
     if (s.kind === 'tri') {
@@ -119,6 +157,9 @@ export function createFigure3D(svg, model) {
     } else if (s.kind === 'circle') {
       const geo = new THREE.IcosahedronGeometry(s.r, 1);
       const mesh = new THREE.Mesh(geo, solid);
+      // The heart sits on the torso's front face; it has its own pivot, so it
+      // can leave the torso (on Career it's a point on the timeline).
+      if (s.onTorso) mesh.position.z = torsoDepth / 2 + s.r * 0.7;
       pivot.add(mesh);
       addRing(mesh, s.r);
     }
@@ -128,14 +169,54 @@ export function createFigure3D(svg, model) {
   // The physics is flat, and every solid is a straight extrusion of its 2D
   // shape centred on the same plane, so parts that don't overlap in 2D can't
   // pass through each other in 3D. Any tilt out of the plane would break that.
+  //
+  // The one exception is the roll on release: each part spins about its own
+  // length (a square bar, so its outline barely changes), then a gentle spring
+  // brings it back to lying flat, where the guarantee above holds again.
+  const qz = new THREE.Quaternion(), qr = new THREE.Quaternion(), zAxis = new THREE.Vector3(0, 0, 1);
+  function orient(pv) {
+    qz.setFromAxisAngle(zAxis, pv.userData.da || 0);
+    qr.setFromAxisAngle(pv.userData.axis, pv.userData.roll);
+    pv.quaternion.copy(qz).multiply(qr);
+  }
   function setPose(poses) {
     poses.forEach((p, i) => {
       const pv = pivots[i];
       if (!pv) return;
       pv.position.set(pv.userData.rest.x + p.dx, pv.userData.rest.y - p.dy, 0);
-      pv.rotation.set(0, 0, -p.da);
+      pv.userData.da = -p.da;
+      orient(pv);
     });
     render();
+  }
+
+  let rollRaf = 0, rollT = 0;
+  function rollStep(now) {
+    const dt = Math.min(0.05, (now - rollT) / 1000);
+    rollT = now;
+    let moving = false;
+    for (const pv of pivots) {
+      if (!pv) continue;
+      const u = pv.userData;
+      const flat = Math.round(u.roll / u.period) * u.period;
+      // Spin dies down, and once slow a spring settles it on the nearest flat side.
+      u.spin *= Math.exp(-dt * 1.1);
+      if (Math.abs(u.spin) < 6) u.spin += -(u.roll - flat) * 40 * dt - u.spin * 3 * dt;
+      u.roll += u.spin * dt;
+      if (Math.abs(u.spin) > 0.01 || Math.abs(u.roll - flat) > 0.002) moving = true;
+      else { u.roll = 0; u.spin = 0; }
+      orient(pv);
+    }
+    render();
+    rollRaf = moving ? requestAnimationFrame(rollStep) : 0;
+  }
+  // Release: every part gets a random roll, a burst of spin to go with the burst outward.
+  function kick() {
+    for (const pv of pivots) {
+      if (!pv) continue;
+      pv.userData.spin += (Math.random() < 0.5 ? -1 : 1) * (9 + Math.random() * 9);
+    }
+    if (!rollRaf) { rollT = performance.now(); rollRaf = requestAnimationFrame(rollStep); }
   }
 
   function resize() {
@@ -146,6 +227,10 @@ export function createFigure3D(svg, model) {
     renderer.setSize(r.width, r.height, true);
     ink.resolution.set(r.width, r.height);
     ink.linewidth = STROKE * (r.width / vb.width);
+    ringInk.resolution.set(r.width, r.height);
+    arcInk.resolution.set(r.width, r.height);
+    ringInk.linewidth = 1.2 * (r.width / vb.width);
+    arcInk.linewidth = 1.6 * (r.width / vb.width);
     // The drawing's viewBox can change (Career shrinks it to a strip), so the
     // camera's frame follows it, turning about the middle of what's on show.
     target.set(vb.x + vb.width / 2, -(vb.y + vb.height / 2), 0);
@@ -156,15 +241,16 @@ export function createFigure3D(svg, model) {
     camera.updateProjectionMatrix();
   }
 
-  let yaw = 0, pitch = 0;
+  // The camera orbits the middle of the drawing on a free trackball: its
+  // orientation is a quaternion, so it can turn any way, over the top too.
+  const viewQ = new THREE.Quaternion();
+  const FRONT = new THREE.Quaternion();
+  const qa = new THREE.Quaternion(), qb = new THREE.Quaternion();
+  const X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(0, 0, 1);
   function render() {
     const dist = 1000;
-    camera.position.set(
-      target.x + dist * Math.sin(yaw) * Math.cos(pitch),
-      target.y + dist * Math.sin(pitch),
-      dist * Math.cos(yaw) * Math.cos(pitch),
-    );
-    camera.up.set(0, 1, 0);
+    camera.position.set(0, 0, dist).applyQuaternion(viewQ).add(target);
+    camera.up.set(0, 1, 0).applyQuaternion(viewQ);
     camera.lookAt(target);
     // Each outline sits on the sphere's camera-facing side, so the sphere's own
     // facets can't bite into the inside of the line.
@@ -184,8 +270,33 @@ export function createFigure3D(svg, model) {
 
   return {
     canvas,
-    setView(y, p) { yaw = y; pitch = p; render(); },
+    // Turn about the camera's own up and right axes (so a drag always turns
+    // the way it looks on screen, however the model is already turned).
+    // c turns about the line of sight (a cartwheel, from dragging round the rim).
+    turn(a, b, c = 0) {
+      viewQ.multiply(qa.setFromAxisAngle(Y, a)).multiply(qb.setFromAxisAngle(X, b));
+      if (c) viewQ.multiply(qa.setFromAxisAngle(Z, c));
+      viewQ.normalize();
+      render();
+    },
+    // A turn rate given about the camera's own axes (a: up, b: right, c: line
+    // of sight), as seen in the man's own frame: x side to side, y head to
+    // toe, z front to back. The camera does the moving, so his frame is the world's.
+    toBody(a, b, c) {
+      const w = new THREE.Vector3(b, a, c).applyQuaternion(viewQ);
+      return { x: w.x, y: w.y, z: w.z };
+    },
+    // How far from front-on, in radians.
+    offFront() { return viewQ.angleTo(FRONT); },
+    // A soft reset: returns f(e) that eases from the current view (e = 0) to front-on (e = 1), the short way.
+    toFrontFrom() {
+      const q0 = viewQ.clone();
+      return (e) => { viewQ.slerpQuaternions(q0, FRONT, e); render(); };
+    },
+    setView(y, p) { viewQ.setFromEuler(new THREE.Euler(-p, y, 0, 'YXZ')); render(); },
     setPose,
+    setOrbit,
+    kick,
     render,
     resize() { resize(); render(); },
   };

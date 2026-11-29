@@ -258,8 +258,8 @@ body.home { min-height: 100vh; min-height: 100dvh; }
 
 /* 3D test */
 .home-stage { position: relative; }
-.figure3d { position: absolute; pointer-events: none; opacity: 0; transition: opacity 0.6s; }
-#figure .body .part { transition: opacity 0.6s; }
+.figure3d { position: absolute; pointer-events: none; opacity: 0; transition: opacity 0.45s; }
+#figure .body .part { transition: opacity 0.45s; }
 body.is-3d .figure3d { opacity: 1; }   /* clicks pass through to the drawing's click area and links */
 body.is-3d #figure .body .part { opacity: 0; }   /* the ghost pose stays 2D */
 .foot-links { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px 16px; align-items: baseline; }
@@ -271,16 +271,16 @@ body.is-3d #figure .body .part { opacity: 0; }   /* the ghost pose stays 2D */
 .splats { position: absolute; top: 0; left: 0; z-index: -1; pointer-events: none; fill: var(--ink); }
 
 /* While the parts are tumbling or spelling, the ghost pose steps aside. */
-.ghost { transition: opacity 0.5s; }
+.ghost { transition: opacity 0.375s; }
 body.is-released #figure .ghost { opacity: 0; }
 
 .outer-ring path { fill: none; stroke: var(--ink); stroke-width: 1.6; }
 
 /* One evolving page: each section's text fades up under the stage as the
    figure's parts settle into that section's arrangement. */
-.panel { opacity: 0; transform: translateY(18px); transition: opacity 0.45s, transform 0.45s; }
+.panel { opacity: 0; transform: translateY(18px); transition: opacity 0.34s, transform 0.34s; }
 .panel.is-on { opacity: 1; transform: none; }
-.page-labels { opacity: 0; transition: opacity 0.4s; font: 500 11px var(--mono); fill: var(--ink); pointer-events: none; }
+.page-labels { opacity: 0; transition: opacity 0.3s; font: 500 11px var(--mono); fill: var(--ink); pointer-events: none; }
 .page-labels.is-on { opacity: 1; }
 .lead circle { transition: fill 0.3s; }
 .lead[aria-current] circle { fill: var(--ink); }
@@ -290,7 +290,7 @@ body.home:not([data-page="home"]) #release { visibility: hidden; }   /* hidden b
 
 /* Career: the Vitruvian frame and the link column fade away, leaving a strip
    with the man's parts laid out as a timeline, and a compact nav above it. */
-#figure .backdrop, #figure .lead { transition: opacity 0.6s; }
+#figure .backdrop, #figure .lead { transition: opacity 0.45s; }
 body[data-page="career"] #figure .backdrop,
 body[data-page="career"] #figure .lead,
 body[data-page="career"] #figure .ghost,
@@ -336,7 +336,7 @@ body[data-page="home"] .home-stage { grid-template-columns: minmax(0, 520px) min
 .home-about .lede { font-size: 19px; margin-top: 0; }
 .home-about h2 { font-size: 18px; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 3px solid var(--ink); padding-bottom: 4px; margin: 26px 0 10px; }
 .home-about ul { padding-left: 18px; }
-body:not([data-page="home"]) .home-about { display: none; }
+body:not([data-page="home"]) .home-about { display: none; }   /* after its fade (home.js waits) */
 @media (max-width: 760px) {
   body[data-page="home"] .home-stage { grid-template-columns: minmax(0, 1fr); }
   .home-stage .home-nav { font-size: 18px; gap: 8px 24px; }
@@ -347,18 +347,36 @@ body:not([data-page="home"]) .home-about { display: none; }
 .job { display: grid; gap: 2px; }
 body[data-page="career"] .home-stage, body[data-page="projects"] .home-stage { flex: 0 0 auto; }
 
-/* Career: the line runs down the middle. Company and dates are right-aligned
-   on its left; the right side is reserved for info. */
-.jobs { margin-top: 12px; }
-.job { display: grid; grid-template-columns: 1fr 30px 1fr; gap: 0 14px; padding: 0 0 26px; }
-.job::before { left: 50%; transform: translateX(-50%); }
+/* Career: the timeline on the left, the open company's details on the right. */
+body[data-page="career"] .panel[data-page="career"] { max-width: 1100px; }
+.career-grid { display: grid; grid-template-columns: minmax(200px, 300px) minmax(0, 1fr); gap: 0 48px; align-items: start; }
+.jobs { margin: 12px 0 0; }
+.job { display: block; padding: 0 0 22px; }
+.job::before { left: auto; right: 15px; transform: none; }
 .job::after { content: none; }
-.job-side { display: grid; gap: 2px; text-align: right; }
+.job-pick { display: grid; grid-template-columns: 1fr 30px; gap: 0 14px; width: 100%; text-align: right; font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.job-side { display: grid; gap: 2px; }
+.job-pick:hover .job-name, .job-pick:focus-visible .job-name { text-decoration: underline; }
+.job-pick:focus-visible { outline: none; }
+.job-pick:focus-visible .job-mark::after { outline: 2px solid var(--ink); outline-offset: 3px; }
 .job-mark { position: relative; }
-.job-mark::after { content: ""; position: absolute; left: 50%; top: 5px; width: 14px; height: 14px; transform: translateX(-50%); border: 2px solid var(--ink); border-radius: 50%; background: var(--paper); box-sizing: border-box; }
-body.home > .panel { flex: 1 0 auto; width: 100%; box-sizing: border-box; }
-/* Projects: the grid spans the page. */
-body[data-page="projects"] .page-labels { font-size: 10px; }
+.job-mark::after { content: ""; position: absolute; left: 50%; top: 5px; width: 16px; height: 16px; transform: translateX(-50%); border: 2px solid var(--ink); border-radius: 50%; background: var(--paper); box-sizing: border-box; transition: background 0.2s; }
+.job.is-open .job-mark::after { background: var(--ink); }
+.job.is-open .job-name { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.job-content { padding-top: 6px; min-width: 0; }
+.plain .job-title { font-size: clamp(28px, 4vw, 44px); font-weight: 800; text-transform: uppercase; letter-spacing: 0.02em; line-height: 1; margin: 0 0 8px; border: 0; padding: 0; }
+.job-content .job-when { margin: 0 0 14px; }
+.job-content .job-role { margin: 0 0 2px; }
+.job-content .job-role { font-size: 18px; font-weight: 500; }
+.job-images { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 22px; }
+.img-ph { aspect-ratio: 4 / 3; border: 2px solid var(--ink); display: grid; place-items: center; background:
+  linear-gradient(to top right, transparent calc(50% - 1px), var(--ink) 50%, transparent calc(50% + 1px)); }
+.img-ph span { font: 12px var(--mono); background: var(--paper); padding: 2px 6px; }
+@media (max-width: 760px) {
+  .career-grid { grid-template-columns: minmax(0, 1fr); }
+  .job-images { gap: 8px; }
+  .job-content { padding-top: 18px; }
+}
 
 /* The footer is the page's baseline: pinned to the bottom of the window, so it
    never moves as the sections change. */
@@ -368,3 +386,75 @@ body.home { padding-bottom: 76px; box-sizing: border-box; }
 /* The drawing's width is set by home.js (the parts never scale). */
 .home-stage #figure { max-width: none; justify-self: center; }
 body[data-page="home"] .home-stage #figure { justify-self: end; }
+
+/* Projects: each cell is a link to its project's page. */
+.page-labels .hit { fill: transparent; pointer-events: all; cursor: pointer; outline: none; }
+.page-labels .project { font: 700 11px var(--sans); text-transform: uppercase; letter-spacing: 0.04em; }
+.page-labels .hit:focus-visible { stroke: var(--ink); stroke-dasharray: 4 4; }
+body[data-page="project"] #figure .backdrop,
+body[data-page="project"] #figure .ghost { opacity: 0; pointer-events: none; }
+body[data-page="project"] .home-stage { flex: 0 0 auto; }
+/* One project's page. */
+.project-page { padding-top: 8px; }
+.project-name { font-size: clamp(32px, 6vw, 56px); font-weight: 800; text-transform: uppercase; line-height: 1; margin: 0 0 6px; }
+.project-when { font: 14px var(--mono); color: var(--ink-2); margin-top: 0; }
+.project-back { margin-top: 28px; font: 13px var(--mono); }
+.project-back a::before { content: "\2190  "; }
+.job-title-line { font-size: 15px; }
+
+/* Static placement: the stage and every panel share one fixed column, and
+   everything hangs from its left edge, so nothing re-centres between pages. */
+.home-stage { width: min(1100px, 100% - 32px); box-sizing: border-box; margin: 0 auto; padding: 8px 0; justify-content: stretch; justify-items: start; }
+body[data-page] .home-stage { grid-template-columns: minmax(0, 1fr); }
+body[data-page="home"] .home-stage { grid-template-columns: 520px minmax(0, 440px); }
+.home-stage .home-nav { justify-self: center; }
+.home-stage #figure, body[data-page="home"] .home-stage #figure { justify-self: start; }
+body.home > .panel { width: min(1100px, 100% - 32px); max-width: none; margin: 0 auto; padding: 24px 0 48px; box-sizing: border-box; }
+@media (max-width: 760px) { body[data-page="home"] .home-stage { grid-template-columns: minmax(0, 1fr); } }
+.job-images { max-width: 720px; }
+
+/* Career: the man's circles are the points and his limbs the line, so the
+   drawn line and dots stand down (a company past the fourth keeps a dot). */
+.job::before { content: none; }
+.job-mark::after { visibility: hidden; }
+.job.no-part .job-mark::after { visibility: visible; }
+.jobs { padding-bottom: 180px; }
+.job-pick { grid-template-columns: 1fr 72px; }
+.jobs .job { padding-bottom: 34px; }
+#figure .part.is-lit { fill: var(--ink); }
+/* Career: the details keep to a reading width instead of running to the edge. */
+.job-content { max-width: 600px; }
+.job-content .job-images { max-width: none; }
+/* Home: the figure is 3D; drag it to turn it. */
+body.is-3d[data-page="home"] #figure { cursor: grab; touch-action: pan-y; }
+
+/* In 3D the circle, its outer arcs and the orbiting ball are drawn by the 3D model, so they turn with him. */
+body.is-3d #figure .backdrop circle.ring,
+body.is-3d #figure .outer-ring,
+body.is-3d #figure .orbit { opacity: 0; }
+
+/* Text fades on every page change, at the site's pace. */
+.panel { transition: opacity 0.255s, transform 0.255s; }
+
+/* Trick popup after a toss: the spin's name, then x2, x3... */
+.trick {
+  position: absolute; transform: translate(-50%, -100%); pointer-events: none; z-index: 3;
+  font: 700 15px var(--sans); text-transform: uppercase; letter-spacing: 0.06em; white-space: nowrap;
+  background: var(--paper, #fff); color: var(--ink); border: 3px solid var(--ink); padding: 6px 12px;
+  box-shadow: 4px 4px 0 var(--ink);
+  opacity: 0; transition: opacity 0.25s;
+}
+.trick b { font-weight: 800; display: inline-block; vertical-align: middle; line-height: 1; transform-origin: left center; font-size: calc(1em * var(--s, 1)); transition: font-size 0.2s; }
+.trick b:not(:empty) { margin-left: 6px; }
+.trick i { display: block; font: italic 700 11px var(--mono); letter-spacing: 0.04em; text-transform: none; text-align: center; margin-top: 3px; animation: trick-pop 0.32s cubic-bezier(.2, 1.6, .4, 1) both; animation-name: record-in; }
+@keyframes record-in { from { opacity: 0; transform: translateY(-4px) scale(0.7); } to { opacity: 1; transform: none; } }
+.trick b.is-punch { animation: trick-punch 0.3s cubic-bezier(.2, 1.8, .4, 1); }
+@keyframes trick-punch { from { transform: scale(1.6); } to { transform: scale(1); } }
+.trick.is-on { opacity: 1; }
+.trick.is-pop { animation: trick-pop 0.32s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes trick-pop { from { transform: translate(-50%, -100%) scale(0.6); } to { transform: translate(-50%, -100%) scale(1); } }
+@media (prefers-reduced-motion: reduce) { .trick.is-pop, .trick b.is-punch { animation: none; } }
+
+/* Each company's point is a set step below the last, so the timeline's long bars fit between the circles. */
+.jobs .job { box-sizing: border-box; min-height: var(--job-step, 0px); }
+.jobs .job:last-child { min-height: 0; }
