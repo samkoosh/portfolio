@@ -168,7 +168,6 @@ async function ensureLaundry() {
   laundry = createLaundry(parts, anchors.frame, applyPoses);
   nameTargets = name.nameTargets(parts, anchors.frame);
   layouts = {
-    projects: lay.LAYOUTS.projects(parts, anchors.frame, [1, 2, 3, 4, 5, 6].map((n) => `Lorem ${n}`)),
   };
   window.__laundry = laundry;
 }
@@ -251,8 +250,10 @@ function markNav() {
   document.body.dataset.page = page;
 }
 
+const PROJECT_NAMES = [1, 2, 3, 4, 5, 6].map((n) => `Lorem ${n}`);
 const layoutFor = (p) => (p === 'career'
-  ? layMod.LAYOUTS.career(parts, anchors.frame, career.companies, chosen)
+  ? layMod.LAYOUTS.career(parts, anchors.frame, career.companies, chosen, viewFor('career'))
+  : p === 'projects' ? layMod.LAYOUTS.projects(parts, anchors.frame, PROJECT_NAMES, viewFor('projects'))
   : layouts[p]);
 
 function drawLabels(L) {
@@ -295,24 +296,50 @@ function renderJobs() {
   box.innerHTML = career.listHTML();
 }
 
-// The drawing's viewBox frames the circle at home and on Projects, and widens
-// into a short strip on Career. It moves smoothly, so nothing jumps.
+// The figure's parts never scale: one drawing unit is the same number of
+// pixels on every page. Instead the drawing's window (its viewBox) changes
+// size: it frames the circle at home, is a short strip on Career and spans the
+// page on Projects, and the drawing's width follows it.
 const VIEW = { circle: [0, 0, 400, 420] };
-const viewFor = (p) => (p === 'career' ? [10, 0, 640, layMod.CAREER_STRIP] : p === 'projects' ? layMod.PROJECTS_VIEW : VIEW.circle);
+const room = () => Math.min(document.documentElement.clientWidth - 32, 1100);
+const unit = () => Math.min(1.3, room() / 400);   // pixels per drawing unit
+function viewFor(p) {
+  const w = room() / unit();
+  if (p === 'career') return [200 - Math.min(720, w) / 2, 0, Math.min(720, w), layMod.CAREER_STRIP];
+  if (p === 'projects') return [200 - w / 2, 0, w, layMod.PROJECTS_H];
+  return VIEW.circle;
+}
 let vbAnim = 0;
-function viewBox(to) {
+function fitWidth() { svg.style.width = `${(svg.viewBox.baseVal.width * unit()).toFixed(1)}px`; }
+function viewBox(to, ms = 900) {
   const vb = svg.viewBox.baseVal;
   const from = [vb.x, vb.y, vb.width, vb.height], t0 = performance.now();
   cancelAnimationFrame(vbAnim);
   const step = (now) => {
-    const k = Math.min(1, (now - t0) / 900);
+    const k = ms ? Math.min(1, (now - t0) / ms) : 1;
     const v = from.map((f, i) => (f + (to[i] - f) * ease(k)).toFixed(2));
     svg.setAttribute('viewBox', v.join(' '));
+    fitWidth();
     fig3d?.resize();
     if (k < 1) vbAnim = requestAnimationFrame(step);
   };
   vbAnim = requestAnimationFrame(step);
 }
+fitWidth();
+// A new window size re-fits the drawing, and re-lays a section to the new width.
+let refit = 0;
+window.addEventListener('resize', () => {
+  clearTimeout(refit);
+  refit = setTimeout(() => {
+    if (!layMod) { fitWidth(); return; }
+    viewBox(viewFor(page), 0);
+    if (page !== 'home') {
+      const L = layoutFor(page);
+      laundry.arrange(L.poses, 300);
+      drawLabels(L);
+    }
+  }, 120);
+});
 
 async function go(next, href) {
   if (next === page) return;

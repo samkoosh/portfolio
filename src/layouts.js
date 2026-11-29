@@ -52,7 +52,7 @@ function about(parts, frame) {
 // company's part hops up. Labels carry `key` (the company's index) so the
 // page can make them clickable.
 export const CAREER_STRIP = 150;   // the drawing's height on Career, in its own units
-function career(parts, frame, companies, selected) {
+function career(parts, frame, companies, selected, view = [10, 0, 640]) {
   const { id, size, layout } = kit(parts);
   const { gap, limbW, torsoH } = size;
   const { put, done } = layout();
@@ -63,18 +63,31 @@ function career(parts, frame, companies, selected) {
   const line = [id.thighL, id.shinL, id.thighR, id.shinR, id.upperL, id.upperR, id.foreL, id.foreR, id.footL, id.footR, id.handL, id.handR].filter((i) => !used.has(i));
   const lenOf = (i) => { const s = parts[i]; return Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]); };
 
+  // The parts never scale, so on a narrow screen the line is shorter and any
+  // pieces that don't fit stack in rows under it.
   const AXIS_Y = 84;
-  const axisLen = 470;
+  const [vx, , vw] = view;
+  const axisLen = Math.min(560, vw - 24 - gap - torsoH);
   const total = axisLen + gap + torsoH;
-  const x0 = 10 + 320 - total / 2;   // centred in the drawing
-  // The line's pieces, spread evenly along it.
-  const sum = line.reduce((t, i) => t + lenOf(i), 0);
-  const spacing = line.length > 1 ? (axisLen - sum) / (line.length - 1) : 0;
-  let x = x0;
+  const x0 = vx + vw / 2 - total / 2;   // centred in the drawing
+  const rows = [[]];
+  let used0 = 0;
   for (const i of line) {
-    put(i, x + lenOf(i) / 2, AXIS_Y);
-    x += lenOf(i) + spacing;
+    const need = lenOf(i) + (rows.at(-1).length ? gap * 2 : 0);
+    if (used0 + need > axisLen && rows.at(-1).length) { rows.push([]); used0 = 0; }
+    used0 += lenOf(i) + (rows.at(-1).length ? gap * 2 : 0);
+    rows.at(-1).push(i);
   }
+  rows.forEach((row, r) => {
+    // The first row is the line, spread evenly along it; the rest sit snug below.
+    const sum = row.reduce((t, i) => t + lenOf(i), 0);
+    const spacing = r === 0 && row.length > 1 ? (axisLen - sum) / (row.length - 1) : gap * 2;
+    let x = r === 0 ? x0 : x0 + (axisLen - sum - spacing * (row.length - 1)) / 2;
+    for (const i of row) {
+      put(i, x + lenOf(i) / 2, AXIS_Y + r * (limbW + gap * 3));
+      x += lenOf(i) + spacing;
+    }
+  });
   // Arrowhead: the torso turned point-right, its base a gap past the line.
   put(id.torso, x0 + axisLen + gap + torsoH / 3, AXIS_Y, -Math.PI / 2);
 
@@ -101,12 +114,12 @@ function career(parts, frame, companies, selected) {
 
 // Projects: a grid of six glyphs across the whole width, each built from a few
 // parts, with a name under each. The circle and square step aside.
-export const PROJECTS_VIEW = [10, 0, 640, 330];   // the drawing's viewBox on Projects
-function projects(parts, frame, items) {
+export const PROJECTS_H = 330;   // the drawing's height on Projects
+function projects(parts, frame, items, view = [10, 0, 640]) {
   const { id, size, layout, torsoBaseBelow } = kit(parts);
   const { gap, limbW, legSeg, handR, torsoH } = size;
   const { put, done } = layout();
-  const [vx, , vw] = PROJECTS_VIEW;
+  const [vx, , vw] = view;
   const cols = [vx + vw / 6, vx + vw / 2, vx + (vw * 5) / 6];
   const rows = [80, 235];
   const labels = [];
