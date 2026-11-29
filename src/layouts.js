@@ -103,8 +103,8 @@ function career(parts, frame, companies, selected, geo) {
       put(nub, ox - (F / 2) * Math.cos(Math.PI / 4), oy - (F / 2) * Math.sin(Math.PI / 4), Math.PI / 4);
     },
     // Cloaked's tent: a long bar rising to the peak on the left, and the
-    // smallest bar coming down on the right, tucked against the long one's top
-    // end like a square corner, a small gap between them (Sam).
+    // smallest bar coming down on the right, a small gap below the long one's
+    // top end, its outer edge in line with that end (Sam).
     (cx, cy, take, takeLong, takeShort) => {
       const [long] = takeLong(1), [short] = takeShort(1);
       const L = lenOf(long), S = lenOf(short), w = limbW, g = gap * 0.6;
@@ -112,8 +112,10 @@ function career(parts, frame, companies, selected, geo) {
       const u = [c, -sn], v = [c, sn];   // up the long bar, down the short one
       // Build around the peak P = (0, 0) (the long bar's top end), then centre it.
       const longC = [-u[0] * L / 2, -u[1] * L / 2];
-      const q = w / 2 + g;   // the short bar starts just past the long bar's end, beside its top
-      const shortC = [u[0] * w / 2 + v[0] * (q + S / 2), u[1] * w / 2 + v[1] * (q + S / 2)];
+      // The short bar starts a small gap past the long bar's side, its outer
+      // edge flush with the long bar's top end (Sam).
+      const q = w / 2 + g;
+      const shortC = [-u[0] * w / 2 + v[0] * (q + S / 2), -u[1] * w / 2 + v[1] * (q + S / 2)];
       const xs = [-u[0] * L - w, shortC[0] + v[0] * S / 2 + w];
       const ys = [-w, -u[1] * L + w];
       const ox = cx - (xs[0] + xs[1]) / 2, oy = cy - (ys[0] + ys[1]) / 2;
