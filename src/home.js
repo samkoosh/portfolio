@@ -98,7 +98,7 @@ window.addEventListener('pointermove', (e) => {
   cancelAnimationFrame(anim);
   view = {
     yaw: drag.yaw - dx * 0.008,   // grab-and-turn: the model follows the pointer
-    pitch: Math.max(-1.2, Math.min(1.2, drag.pitch - dy * 0.008)),
+    pitch: Math.max(-1.2, Math.min(1.2, drag.pitch + dy * 0.008)),
   };
   fig3d.setView(view.yaw, view.pitch);
 });
