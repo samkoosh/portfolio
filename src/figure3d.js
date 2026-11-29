@@ -246,7 +246,7 @@ export function createFigure3D(svg, model) {
   const viewQ = new THREE.Quaternion();
   const FRONT = new THREE.Quaternion();
   const qa = new THREE.Quaternion(), qb = new THREE.Quaternion();
-  const X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0);
+  const X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(0, 0, 1);
   function render() {
     const dist = 1000;
     camera.position.set(0, 0, dist).applyQuaternion(viewQ).add(target);
@@ -272,8 +272,11 @@ export function createFigure3D(svg, model) {
     canvas,
     // Turn about the camera's own up and right axes (so a drag always turns
     // the way it looks on screen, however the model is already turned).
-    turn(a, b) {
-      viewQ.multiply(qa.setFromAxisAngle(Y, a)).multiply(qb.setFromAxisAngle(X, b)).normalize();
+    // c turns about the line of sight (a cartwheel, from dragging round the rim).
+    turn(a, b, c = 0) {
+      viewQ.multiply(qa.setFromAxisAngle(Y, a)).multiply(qb.setFromAxisAngle(X, b));
+      if (c) viewQ.multiply(qa.setFromAxisAngle(Z, c));
+      viewQ.normalize();
       render();
     },
     // How far from front-on, in radians.

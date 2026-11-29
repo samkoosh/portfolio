@@ -435,3 +435,17 @@ body.is-3d #figure .orbit { opacity: 0; }
 
 /* Text fades on every page change, at the site's pace. */
 .panel { transition: opacity 0.255s, transform 0.255s; }
+
+/* Trick popup after a toss: the spin's name, then x2, x3... */
+.trick {
+  position: absolute; transform: translate(-50%, -100%); pointer-events: none; z-index: 3;
+  font: 700 15px var(--sans); text-transform: uppercase; letter-spacing: 0.06em; white-space: nowrap;
+  background: var(--paper, #fff); color: var(--ink); border: 3px solid var(--ink); padding: 6px 12px;
+  box-shadow: 4px 4px 0 var(--ink);
+  opacity: 0; transition: opacity 0.25s;
+}
+.trick b { font-weight: 800; margin-left: 4px; }
+.trick.is-on { opacity: 1; }
+.trick.is-pop { animation: trick-pop 0.32s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes trick-pop { from { transform: translate(-50%, -100%) scale(0.6); } to { transform: translate(-50%, -100%) scale(1); } }
+@media (prefers-reduced-motion: reduce) { .trick.is-pop { animation: none; } }

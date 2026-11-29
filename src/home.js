@@ -68,15 +68,25 @@ let anim = 0;
 const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
 
 // The figure is always 3D at home: drag on it to turn the model, any way,
-// like a trackball. A drag doesn't count as a click. Other pages show the
-// flat drawing, which is exactly what the model looks like from the front.
+// like a trackball. Near the middle a drag tumbles it (left/right spins it
+// round, up/down flips it); out at the rim, dragging round the circle turns
+// it in the page, like a cartwheel. A drag doesn't count as a click. Other
+// pages show the flat drawing, which is what the model looks like from the front.
 const TURN = 0.008;   // radians per pixel dragged
 let drag = null;
+// Where the pointer is relative to the circle's centre, in px, and the circle's radius in px.
+function fromCentre(e) {
+  const r = svg.getBoundingClientRect();
+  const k = r.width / svg.viewBox.baseVal.width;
+  const [cx, cy, R] = anchors.ring;
+  return { x: e.clientX - (r.left + cx * k), y: e.clientY - (r.top + cy * k), R: R * k };
+}
 svg.addEventListener('pointerdown', (e) => {
   if (mode !== '3d' || page !== 'home' || e.button !== 0 || e.target.closest('a, .company')) return;
   e.preventDefault();   // no text selection while turning
   cancelAnimationFrame(anim);   // catching it stops any coasting
-  drag = { x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, moved: false, t: performance.now(), vx: 0, vy: 0 };
+  trick.stop();
+  drag = { x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, moved: false, t: performance.now(), wa: 0, wb: 0, wc: 0 };
 });
 window.addEventListener('pointermove', (e) => {
   if (!drag) return;
@@ -85,29 +95,76 @@ window.addEventListener('pointermove', (e) => {
   cancelAnimationFrame(anim);
   const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
   drag.x = e.clientX; drag.y = e.clientY;
-  fig3d.turn(-dx * TURN, -dy * TURN);   // grab-and-turn: the model follows the pointer
-  // Pointer speed in px per ms, smoothed, for the coast after a flick.
+  // How much of this drag goes round the rim (0 near the middle, 1 at the circle).
+  const p = fromCentre(e);
+  const d = Math.hypot(p.x, p.y);
+  const rim = Math.max(0, Math.min(1, (d / p.R - 0.55) / 0.35));
+  // Out at the rim, the part of the drag that goes round the circle turns it
+  // in the page; the rest (and everything near the middle) tumbles it.
+  const tx = d > 1 ? -p.y / d : 0, ty = d > 1 ? p.x / d : 0;   // round-the-circle direction
+  const along = (dx * tx + dy * ty) * rim;
+  const c = d > 1 ? along / d : 0;
+  const a = -(dx - along * tx) * TURN, b = -(dy - along * ty) * TURN;   // grab-and-turn: follows the pointer
+  fig3d.turn(a, b, c);
+  // Turn speed in radians per ms, smoothed, for the coast after a toss.
   const now = performance.now(), dt = Math.max(1, now - drag.t);
   drag.t = now;
-  drag.vx = drag.vx * 0.6 + (dx / dt) * 0.4;
-  drag.vy = drag.vy * 0.6 + (dy / dt) * 0.4;
+  drag.wa = drag.wa * 0.6 + (a / dt) * 0.4;
+  drag.wb = drag.wb * 0.6 + (b / dt) * 0.4;
+  drag.wc = drag.wc * 0.6 + (c / dt) * 0.4;
 });
-// After a flick the model keeps turning and brakes to a stop.
-function coast(vx, vy) {
-  let last = performance.now();
+
+// Tricks: after a toss, each full turn counts. The first shows the trick's
+// name, then x2, x3... until the spin brakes to a stop.
+const trickEl = document.createElement('div');
+trickEl.className = 'trick';
+trickEl.setAttribute('aria-live', 'polite');
+svg.parentElement.appendChild(trickEl);
+const trick = {
+  hideT: 0,
+  stop() { clearTimeout(this.hideT); trickEl.classList.remove('is-on'); },
+  show(name, n) {
+    clearTimeout(this.hideT);
+    const r = svg.getBoundingClientRect(), host = svg.parentElement.getBoundingClientRect();
+    const k = r.width / svg.viewBox.baseVal.width;
+    const [cx, cy, R] = anchors.ring;
+    trickEl.style.left = `${r.left - host.left + cx * k}px`;
+    trickEl.style.top = `${r.top - host.top + (cy - R) * k - 8}px`;
+    trickEl.innerHTML = n > 1 ? `${name} <b>\u00d7${n}</b>` : name;
+    trickEl.classList.remove('is-pop');
+    void trickEl.offsetWidth;   // restart the pop
+    trickEl.classList.add('is-on', 'is-pop');
+  },
+  later() { clearTimeout(this.hideT); this.hideT = setTimeout(() => trickEl.classList.remove('is-on'), 1400); },
+};
+function trickName(wa, wb, wc) {
+  const A = Math.abs(wa), B = Math.abs(wb), C = Math.abs(wc);
+  if (C >= A && C >= B) return 'Cartwheel';
+  if (A >= B) return 'Pirouette';
+  return wb < 0 ? 'Front flip' : 'Back flip';
+}
+
+// After a toss the model keeps turning and brakes to a stop.
+function coast(wa, wb, wc) {
+  const name = trickName(wa, wb, wc);
+  let last = performance.now(), turned = 0, shown = 0;
   const step = (now) => {
     const dt = Math.min(50, now - last);
     last = now;
-    const k = Math.exp(-dt / 220);   // braking: speed halves about every 150 ms
-    vx *= k; vy *= k;
-    fig3d.turn(-vx * dt * TURN, -vy * dt * TURN);
-    if (Math.hypot(vx, vy) * TURN > 0.0001) anim = requestAnimationFrame(step);
+    const k = Math.exp(-dt / 900);   // braking: speed halves about every 0.6 s
+    wa *= k; wb *= k; wc *= k;
+    fig3d.turn(wa * dt, wb * dt, wc * dt);
+    turned += Math.hypot(wa, wb, wc) * dt;
+    const laps = Math.floor(turned / (Math.PI * 2));
+    if (laps > shown) { shown = laps; trick.show(name, laps); }
+    if (Math.hypot(wa, wb, wc) > 0.0004) anim = requestAnimationFrame(step);
+    else if (shown) trick.later();
   };
   anim = requestAnimationFrame(step);
 }
 window.addEventListener('pointerup', () => {
-  // A flick (still moving when let go) coasts; a pause before letting go doesn't.
-  if (drag?.moved && performance.now() - drag.t < 80) coast(drag.vx, drag.vy);
+  // A toss (still moving when let go) coasts; a pause before letting go doesn't.
+  if (drag?.moved && performance.now() - drag.t < 80) coast(drag.wa, drag.wb, drag.wc);
   if (drag?.moved) {
     // Swallow the click that ends a drag.
     const eat = (ev) => { ev.stopPropagation(); ev.preventDefault(); };
@@ -135,6 +192,7 @@ async function start3D() {
 function toFront() {
   return new Promise((done) => {
     cancelAnimationFrame(anim);   // stop any coasting
+    trick.later();
     const off = fig3d ? fig3d.offFront() : 0;
     if (off < 1e-4) { done(); return; }
     const ms = 600 * PACE * Math.min(1, off / 1.2 + 0.4);
