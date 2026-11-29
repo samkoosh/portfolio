@@ -422,3 +422,6 @@ body.home > .panel { width: min(1100px, 100% - 32px); max-width: none; margin: 0
 .job-pick { grid-template-columns: 1fr 72px; }
 .jobs .job { padding-bottom: 34px; }
 #figure .part.is-lit { fill: var(--ink); }
+/* Career: the details keep to a reading width instead of running to the edge. */
+.job-content { max-width: 600px; }
+.job-content .job-images { max-width: none; }

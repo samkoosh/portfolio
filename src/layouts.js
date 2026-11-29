@@ -121,8 +121,12 @@ function career(parts, frame, companies, selected, geo) {
   let x = geo.left;
   const last = placed.at(-1);
   const rowY = Math.max(geo.bottom, last ? last.y + last.r + size.torsoH + gap * 6 : 0);
+  // ...kept within the timeline's own column, wrapping if need be.
+  const right = Math.max(geo.left + 60, (last ? last.x : geo.left + 200) + 30);
+  let y = rowY;
   for (const i of spare) {
-    put(i, x + lenOf(i) / 2, rowY);
+    if (x > geo.left && x + lenOf(i) > right) { x = geo.left; y += limbW + gap * 3; }
+    put(i, x + lenOf(i) / 2, y);
     x += lenOf(i) + gap * 3;
   }
   return { poses: done(), labels: [], lit: placed.filter((p) => p.k === selected).map((p) => p.part) };
