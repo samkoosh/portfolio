@@ -347,18 +347,36 @@ body:not([data-page="home"]) .home-about { display: none; }
 .job { display: grid; gap: 2px; }
 body[data-page="career"] .home-stage, body[data-page="projects"] .home-stage { flex: 0 0 auto; }
 
-/* Career: the line runs down the middle. Company and dates are right-aligned
-   on its left; the right side is reserved for info. */
-.jobs { margin-top: 12px; }
-.job { display: grid; grid-template-columns: 1fr 30px 1fr; gap: 0 14px; padding: 0 0 26px; }
-.job::before { left: 50%; transform: translateX(-50%); }
+/* Career: the timeline on the left, the open company's details on the right. */
+body[data-page="career"] .panel[data-page="career"] { max-width: 1100px; }
+.career-grid { display: grid; grid-template-columns: minmax(200px, 300px) minmax(0, 1fr); gap: 0 48px; align-items: start; }
+.jobs { margin: 12px 0 0; }
+.job { display: block; padding: 0 0 22px; }
+.job::before { left: auto; right: 15px; transform: none; }
 .job::after { content: none; }
-.job-side { display: grid; gap: 2px; text-align: right; }
+.job-pick { display: grid; grid-template-columns: 1fr 30px; gap: 0 14px; width: 100%; text-align: right; font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.job-side { display: grid; gap: 2px; }
+.job-pick:hover .job-name, .job-pick:focus-visible .job-name { text-decoration: underline; }
+.job-pick:focus-visible { outline: none; }
+.job-pick:focus-visible .job-mark::after { outline: 2px solid var(--ink); outline-offset: 3px; }
 .job-mark { position: relative; }
-.job-mark::after { content: ""; position: absolute; left: 50%; top: 5px; width: 14px; height: 14px; transform: translateX(-50%); border: 2px solid var(--ink); border-radius: 50%; background: var(--paper); box-sizing: border-box; }
-body.home > .panel { flex: 1 0 auto; width: 100%; box-sizing: border-box; }
-/* Projects: the grid spans the page. */
-body[data-page="projects"] .page-labels { font-size: 10px; }
+.job-mark::after { content: ""; position: absolute; left: 50%; top: 5px; width: 16px; height: 16px; transform: translateX(-50%); border: 2px solid var(--ink); border-radius: 50%; background: var(--paper); box-sizing: border-box; transition: background 0.2s; }
+.job.is-open .job-mark::after { background: var(--ink); }
+.job.is-open .job-name { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.job-content { padding-top: 6px; min-width: 0; }
+.plain .job-title { font-size: clamp(28px, 4vw, 44px); font-weight: 800; text-transform: uppercase; letter-spacing: 0.02em; line-height: 1; margin: 0 0 8px; border: 0; padding: 0; }
+.job-content .job-when { margin: 0 0 14px; }
+.job-content .job-role { margin: 0 0 2px; }
+.job-content .job-role { font-size: 18px; font-weight: 500; }
+.job-images { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 22px; }
+.img-ph { aspect-ratio: 4 / 3; border: 2px solid var(--ink); display: grid; place-items: center; background:
+  linear-gradient(to top right, transparent calc(50% - 1px), var(--ink) 50%, transparent calc(50% + 1px)); }
+.img-ph span { font: 12px var(--mono); background: var(--paper); padding: 2px 6px; }
+@media (max-width: 760px) {
+  .career-grid { grid-template-columns: minmax(0, 1fr); }
+  .job-images { gap: 8px; }
+  .job-content { padding-top: 18px; }
+}
 
 /* The footer is the page's baseline: pinned to the bottom of the window, so it
    never moves as the sections change. */
@@ -382,3 +400,4 @@ body[data-page="project"] .home-stage { flex: 0 0 auto; }
 .project-when { font: 14px var(--mono); color: var(--ink-2); margin-top: 0; }
 .project-back { margin-top: 28px; font: 13px var(--mono); }
 .project-back a::before { content: "\2190  "; }
+.job-title-line { font-size: 15px; }

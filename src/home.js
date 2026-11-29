@@ -156,7 +156,7 @@ let nameTargets = null;
 let layouts = null;
 let layMod = null;
 let career = null;
-let chosen = -1;   // the company open on Career
+let chosen = -1;   // the company open on Career (the newest, until one is picked)
 async function ensureLaundry() {
   if (laundry) return;
   const [{ createLaundry }, rest, name, lay, car] = await Promise.all([
@@ -315,7 +315,7 @@ function drawLabels(L) {
 // Career: the jobs are a vertical stack. Clicking one opens its details (and
 // closes the one that was open), and its part hops up in the corner.
 function choose(k) {
-  chosen = chosen === k ? -1 : k;
+  chosen = k;
   const L = layoutFor('career');
   laundry.arrange(L.poses, 500);
   drawLabels(L);
@@ -323,7 +323,9 @@ function choose(k) {
 }
 function renderJobs() {
   const box = document.getElementById('career-detail');
-  box.innerHTML = career.listHTML();
+  if (chosen < 0) chosen = career.companies.length - 1;
+  box.innerHTML = career.listHTML(chosen);
+  for (const b of box.querySelectorAll('.job-pick')) b.addEventListener('click', () => choose(Number(b.dataset.k)));
 }
 
 // The figure's parts never scale: one drawing unit is the same number of

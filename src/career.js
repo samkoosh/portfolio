@@ -35,17 +35,34 @@ export function detailsHTML(c) {
     ${c.link ? `<p><a href="${esc(c.link)}">${esc(c.link.replace(/^https?:\/\//, ''))}</a></p>` : ''}`;
 }
 
-// The jobs as a vertical stack, newest first, on a line with a circle for
-// each (like a LinkedIn experience list): just the company and its dates.
-export function listHTML() {
-  // Company and dates sit right-aligned to the left of the line; the right
-  // side is kept free for more info later.
-  return `<ol class="jobs">${[...companies].reverse().map((c) => `<li class="job">
-      <div class="job-side">
-        <span class="job-name">${esc(c.name)}</span>
-        ${c.when && !todo(c.when) ? `<span class="job-when">${esc(c.when)}</span>` : ''}
-      </div>
-      <span class="job-mark" aria-hidden="true"></span>
-      <div class="job-info"></div>
-    </li>`).join('')}</ol>`;
+// Career: the timeline on the left (newest first, a point per company, each
+// one clickable) and the open company's details on the right, with
+// placeholders where its images will go.
+export function listHTML(open) {
+  const items = companies.map((c, k) => ({ c, k })).reverse();
+  return `<div class="career-grid">
+    <ol class="jobs">${items.map(({ c, k }) => `<li class="job${k === open ? ' is-open' : ''}">
+      <button type="button" class="job-pick" data-k="${k}" aria-pressed="${k === open}">
+        <span class="job-side">
+          <span class="job-name">${esc(c.name)}</span>
+          ${c.title && !todo(c.title) ? `<span class="job-title-line">${esc(c.title)}</span>` : ''}
+          ${c.when && !todo(c.when) ? `<span class="job-when">${esc(c.when)}</span>` : ''}
+        </span>
+        <span class="job-mark" aria-hidden="true"></span>
+      </button>
+    </li>`).join('')}</ol>
+    <article class="job-content">${companies[open] ? contentHTML(companies[open]) : ''}</article>
+  </div>`;
+}
+
+function contentHTML(c) {
+  const paras = String(c.details || '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+  return `
+    <h2 class="job-title">${esc(c.name)}</h2>
+    ${c.title && !todo(c.title) ? `<p class="job-role">${esc(c.title)}</p>` : ''}
+    ${c.when && !todo(c.when) ? `<p class="job-when">${esc(c.when)}</p>` : ''}
+    ${c.role && !todo(c.role) && c.role !== c.title ? `<p>${esc(c.role)}</p>` : ''}
+    ${paras.map((p) => `<p${todo(p) ? ' class="todo"' : ''}>${esc(p)}</p>`).join('')}
+    ${c.link ? `<p><a href="${esc(c.link)}">${esc(c.link.replace(/^https?:\/\//, ''))}</a></p>` : ''}
+    <div class="job-images">${[1, 2, 3].map((n) => `<div class="img-ph" role="img" aria-label="Image placeholder ${n}"><span>image</span></div>`).join('')}</div>`;
 }

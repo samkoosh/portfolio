@@ -1,11 +1,12 @@
 # Career: the companies on the Career timeline, oldest first.
-# Edit freely. The site shows each entry's name and dates as a vertical list,
-# newest first. role, details and link are kept for later but not shown yet.
+# Edit freely. The timeline on the left lists each entry newest first; clicking
+# one shows its details on the right, with image placeholders for now.
 #
 # Fields
 #   name      shown on the timeline (keep it short)
-#   when      shown under the name, any text ("2021–2026", "2018")
-#   role      one line, shown at the top of the details
+#   title     job title, shown under the name on the timeline and in the details
+#   when      shown under the title, any text ("2021–2026", "2018")
+#   role      optional longer line about the role, shown in the details
 #   details   a few sentences (Markdown-free plain text; blank lines start new paragraphs)
 #   link      optional URL, shown as a link in the details
 #
@@ -14,6 +15,7 @@
 
 companies:
   - name: Early career
+    title: TODO(Sam)
     when: 2018–2020
     role: TODO(Sam)
     details: |
@@ -22,6 +24,7 @@ companies:
       FuseFX: a VR cinematography tool, in Unreal C++.
 
   - name: DICE (EA)
+    title: Gameplay Software Engineer
     when: 2020–2021
     role: Gameplay software engineer, Battlefield 2042
     details: |
@@ -30,6 +33,7 @@ companies:
       TODO(Sam): more about this.
 
   - name: FuzzyBot
+    title: Co-Game Director
     when: 2021–2026
     role: Gameplay Engineer, then Game Designer, Lead Gameplay Designer, and Co-Game Director of We Gotta Go
     details: |
@@ -39,6 +43,7 @@ companies:
     link: https://lynked.gg
 
   - name: Cloaked AI
+    title: AI Product Engineer (contract)
     when: 2026–now
     role: AI product engineering (contract)
     details: |
