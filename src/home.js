@@ -67,65 +67,47 @@ let mode = '2d';
 let anim = 0;
 const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
 
-function swing(fromYaw, toYaw, fromPitch, toPitch, ms, done) {
-  const t0 = performance.now();
-  cancelAnimationFrame(anim);
-  const step = (now) => {
-    const k = Math.min(1, (now - t0) / ms);
-    const e = ease(k);
-    fig3d.setView(fromYaw + (toYaw - fromYaw) * e, fromPitch + (toPitch - fromPitch) * e);
-    if (k < 1) anim = requestAnimationFrame(step);
-    else done?.();
-  };
-  anim = requestAnimationFrame(step);
-}
-
-// The figure is always 3D at home: drag on it to turn the model. A drag
-// doesn't count as a click. Other pages show the flat drawing, which is
-// exactly what the model looks like from the front.
-let view = { yaw: 0, pitch: 0 };
+// The figure is always 3D at home: drag on it to turn the model, any way,
+// like a trackball. A drag doesn't count as a click. Other pages show the
+// flat drawing, which is exactly what the model looks like from the front.
+const TURN = 0.008;   // radians per pixel dragged
 let drag = null;
 svg.addEventListener('pointerdown', (e) => {
   if (mode !== '3d' || page !== 'home' || e.button !== 0 || e.target.closest('a, .company')) return;
   e.preventDefault();   // no text selection while turning
   cancelAnimationFrame(anim);   // catching it stops any coasting
-  drag = { x: e.clientX, y: e.clientY, yaw: view.yaw, pitch: view.pitch, moved: false, t: performance.now(), vy: 0, vp: 0 };
+  drag = { x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, moved: false, t: performance.now(), vx: 0, vy: 0 };
 });
 window.addEventListener('pointermove', (e) => {
   if (!drag) return;
-  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-  if (Math.hypot(dx, dy) > 4) drag.moved = true;
-  if (!drag.moved) return;
+  if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 4) drag.moved = true;
+  if (!drag.moved) { drag.x = e.clientX; drag.y = e.clientY; return; }
   cancelAnimationFrame(anim);
-  const before = view;
-  view = {
-    yaw: drag.yaw - dx * 0.008,   // grab-and-turn: the model follows the pointer
-    pitch: Math.max(-1.2, Math.min(1.2, drag.pitch + dy * 0.008)),
-  };
-  fig3d.setView(view.yaw, view.pitch);
-  // Turn speed in radians per ms, smoothed, for the coast after a flick.
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  drag.x = e.clientX; drag.y = e.clientY;
+  fig3d.turn(-dx * TURN, -dy * TURN);   // grab-and-turn: the model follows the pointer
+  // Pointer speed in px per ms, smoothed, for the coast after a flick.
   const now = performance.now(), dt = Math.max(1, now - drag.t);
   drag.t = now;
-  drag.vy = drag.vy * 0.6 + ((view.yaw - before.yaw) / dt) * 0.4;
-  drag.vp = drag.vp * 0.6 + ((view.pitch - before.pitch) / dt) * 0.4;
+  drag.vx = drag.vx * 0.6 + (dx / dt) * 0.4;
+  drag.vy = drag.vy * 0.6 + (dy / dt) * 0.4;
 });
 // After a flick the model keeps turning and brakes to a stop.
-function coast(vy, vp) {
+function coast(vx, vy) {
   let last = performance.now();
   const step = (now) => {
     const dt = Math.min(50, now - last);
     last = now;
     const k = Math.exp(-dt / 220);   // braking: speed halves about every 150 ms
-    vy *= k; vp *= k;
-    view = { yaw: view.yaw + vy * dt, pitch: Math.max(-1.2, Math.min(1.2, view.pitch + vp * dt)) };
-    fig3d.setView(view.yaw, view.pitch);
-    if (Math.hypot(vy, vp) > 0.0001) anim = requestAnimationFrame(step);
+    vx *= k; vy *= k;
+    fig3d.turn(-vx * dt * TURN, -vy * dt * TURN);
+    if (Math.hypot(vx, vy) * TURN > 0.0001) anim = requestAnimationFrame(step);
   };
   anim = requestAnimationFrame(step);
 }
 window.addEventListener('pointerup', () => {
   // A flick (still moving when let go) coasts; a pause before letting go doesn't.
-  if (drag?.moved && performance.now() - drag.t < 80) coast(drag.vy, drag.vp);
+  if (drag?.moved && performance.now() - drag.t < 80) coast(drag.vx, drag.vy);
   if (drag?.moved) {
     // Swallow the click that ends a drag.
     const eat = (ev) => { ev.stopPropagation(); ev.preventDefault(); };
@@ -153,12 +135,18 @@ async function start3D() {
 function toFront() {
   return new Promise((done) => {
     cancelAnimationFrame(anim);   // stop any coasting
-    // After a few spins, take the short way back to the front.
-    view.yaw = Math.atan2(Math.sin(view.yaw), Math.cos(view.yaw));
-    if (!fig3d || (view.yaw === 0 && view.pitch === 0)) { done(); return; }
-    const ms = 600 * PACE * Math.min(1, Math.hypot(view.yaw, view.pitch) / 1.2 + 0.4);
-    swing(view.yaw, 0, view.pitch, 0, ms, done);
-    view = { yaw: 0, pitch: 0 };
+    const off = fig3d ? fig3d.offFront() : 0;
+    if (off < 1e-4) { done(); return; }
+    const ms = 600 * PACE * Math.min(1, off / 1.2 + 0.4);
+    const at = fig3d.toFrontFrom();
+    const t0 = performance.now();
+    const step = (now) => {
+      const k = Math.min(1, (now - t0) / ms);
+      at(ease(k));
+      if (k < 1) anim = requestAnimationFrame(step);
+      else done();
+    };
+    anim = requestAnimationFrame(step);
   });
 }
 

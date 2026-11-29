@@ -241,15 +241,16 @@ export function createFigure3D(svg, model) {
     camera.updateProjectionMatrix();
   }
 
-  let yaw = 0, pitch = 0;
+  // The camera orbits the middle of the drawing on a free trackball: its
+  // orientation is a quaternion, so it can turn any way, over the top too.
+  const viewQ = new THREE.Quaternion();
+  const FRONT = new THREE.Quaternion();
+  const qa = new THREE.Quaternion(), qb = new THREE.Quaternion();
+  const X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0);
   function render() {
     const dist = 1000;
-    camera.position.set(
-      target.x + dist * Math.sin(yaw) * Math.cos(pitch),
-      target.y + dist * Math.sin(pitch),
-      dist * Math.cos(yaw) * Math.cos(pitch),
-    );
-    camera.up.set(0, 1, 0);
+    camera.position.set(0, 0, dist).applyQuaternion(viewQ).add(target);
+    camera.up.set(0, 1, 0).applyQuaternion(viewQ);
     camera.lookAt(target);
     // Each outline sits on the sphere's camera-facing side, so the sphere's own
     // facets can't bite into the inside of the line.
@@ -269,7 +270,20 @@ export function createFigure3D(svg, model) {
 
   return {
     canvas,
-    setView(y, p) { yaw = y; pitch = p; render(); },
+    // Turn about the camera's own up and right axes (so a drag always turns
+    // the way it looks on screen, however the model is already turned).
+    turn(a, b) {
+      viewQ.multiply(qa.setFromAxisAngle(Y, a)).multiply(qb.setFromAxisAngle(X, b)).normalize();
+      render();
+    },
+    // How far from front-on, in radians.
+    offFront() { return viewQ.angleTo(FRONT); },
+    // A soft reset: returns f(e) that eases from the current view (e = 0) to front-on (e = 1), the short way.
+    toFrontFrom() {
+      const q0 = viewQ.clone();
+      return (e) => { viewQ.slerpQuaternions(q0, FRONT, e); render(); };
+    },
+    setView(y, p) { viewQ.setFromEuler(new THREE.Euler(-p, y, 0, 'YXZ')); render(); },
     setPose,
     setOrbit,
     kick,
