@@ -31,9 +31,11 @@ companies:
     when: 2020–2021
     role: Gameplay software engineer, Battlefield 2042
     details: |
-      Shipped Team Deathmatch and Battlefield Portal modifiers.
+      I worked at DICE LA (now Ripple Effect) as a Software Engineer after an amazing summer as an intern my junior year of college.
 
-      TODO(Sam): more about this.
+      I got to work on Battlefield 2042, working in Frostbite engine to set up the Team Deathmatch mode in the first iteration of Battlefield Portal, and put in a laundry list of gameplay modifiers.
+
+      A large part of my time there was dedicated to a top secret incubation project that never saw the light of day, but I got to build some combat features I still haven’t seen in the market.
 
   - name: FuzzyBot
     title: Co-Game Director
