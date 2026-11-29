@@ -305,3 +305,5 @@ body[data-page="career"] .home-stage .home-nav { display: flex; }
 .page-labels .when { font-size: 10px; }
 #career-detail h2 .when { font: 400 14px var(--mono); text-transform: none; letter-spacing: 0; margin-left: 8px; }
 #career-detail .todo { color: var(--ink-2); font-style: italic; }
+/* Kept for screen readers and search, not shown. */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
