@@ -471,21 +471,25 @@ async function go(next, href, k) {
   if (href) { try { history.pushState({ page: next }, '', href); } catch { /* sandboxed preview */ } }
   const prev = page;
   page = next;
-  if (prev === 'home' && mode === '3d') {
-    drag = null;
-    await toFront();
-    if (page !== next) return;   // another click came in while turning
-    document.body.classList.remove('is-3d');
-  }
-  markNav();
   clearTimeout(settle);
-  // The old section's text and labels leave as its parts start to move...
+  // The old section's text and labels fade out first...
+  const FADE = 340 * PACE;
   if (panels[prev]) {
     const old = panels[prev];
     old.classList.remove('is-on');
-    setTimeout(() => { if (page !== prev) old.hidden = true; }, 400 * PACE);
+    setTimeout(() => { if (page !== prev) old.hidden = true; }, FADE);
   }
   pageLabels.classList.remove('is-on');
+  if (prev === 'home') {
+    // Home's text shares the stage with the figure, so the layout waits for
+    // it to finish fading, while the model turns back to face front.
+    drag = null;
+    await Promise.all([mode === '3d' ? toFront() : null, new Promise((r) => setTimeout(r, FADE))]);
+    if (page !== next) return;   // another click came in meanwhile
+    panels.home.hidden = true;
+    document.body.classList.remove('is-3d');
+  }
+  markNav();
   await ensureLaundry();
   viewBox(viewFor(next));
   if (next === 'career') {

@@ -336,7 +336,7 @@ body[data-page="home"] .home-stage { grid-template-columns: minmax(0, 520px) min
 .home-about .lede { font-size: 19px; margin-top: 0; }
 .home-about h2 { font-size: 18px; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 3px solid var(--ink); padding-bottom: 4px; margin: 26px 0 10px; }
 .home-about ul { padding-left: 18px; }
-body:not([data-page="home"]) .home-about { display: none; }
+body:not([data-page="home"]) .home-about { display: none; }   /* after its fade (home.js waits) */
 @media (max-width: 760px) {
   body[data-page="home"] .home-stage { grid-template-columns: minmax(0, 1fr); }
   .home-stage .home-nav { font-size: 18px; gap: 8px 24px; }
@@ -432,3 +432,6 @@ body.is-3d[data-page="home"] #figure { cursor: grab; touch-action: pan-y; }
 body.is-3d #figure .backdrop circle.ring,
 body.is-3d #figure .outer-ring,
 body.is-3d #figure .orbit { opacity: 0; }
+
+/* Text fades on every page change, at the site's pace. */
+.panel { transition: opacity 0.255s, transform 0.255s; }
