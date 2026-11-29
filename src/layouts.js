@@ -47,7 +47,7 @@ function about(parts, frame) {
 
 // Career: the man's circles are the points on the timeline (newest first: the
 // head, a hand, the other hand, and the heart, out of the torso for once), with
-// the torso hanging under the last one, pointing into the past. Limb pieces join the points as the line, and the
+// the torso under the last one, point-up. Limb pieces join the points as the line, and the
 // leg pieces build a small icon just after the selected company's big title. Whatever
 // is left over lies in a row under the timeline.
 //
@@ -88,11 +88,11 @@ function career(parts, frame, companies, selected, geo) {
   ];
   const halfW = [1.5 * pitch + limbW / 2, size.legSeg / 2, 0.5 * pitch + limbW / 2, size.legSeg / 2];
   const used = new Set(placed.map((p) => p.part));
-  // The torso hangs point-down under the last point, the line's arrowhead
-  // into the past. (The heart has left it to be a point of its own.)
+  // The torso stands point-up under the last point. (The heart has left it to be a point of its own.)
   const lastPt = placed.at(-1);
   if (lastPt) {
-    put(id.torso, lastPt.x, lastPt.y + lastPt.r + gap * 2 + torsoBaseBelow);   // at rest it points down
+    // Point-up, its tip a gap under the last point.
+    put(id.torso, lastPt.x, lastPt.y + lastPt.r + gap * 2 + size.torsoH - torsoBaseBelow, Math.PI);
     // Placing the torso carries the heart along; put the heart back on its point.
     const h = placed.find((p) => p.part === id.heart);
     if (h) put(id.heart, h.x, h.y);
