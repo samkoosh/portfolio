@@ -352,12 +352,20 @@ async function cycle() {
 // ---------- Sections ----------
 const PAGES = ['career', 'projects'];   // About is the home page itself
 // A project's own page lives at /projects/<slug>.
+// The Projects tabs live at /projects/games, /projects/products and /projects/random.
+const TYPES = ['games', 'products', 'random'];
+let ptype = 'games';   // the Projects tab showing
+const typeFromPath = (path) => {
+  const m = path.replace(/\/+$/, '').match(/\/projects\/([^/]+)$/);
+  return m && TYPES.includes(m[1]) ? m[1] : null;
+};
 const projectFromPath = (path) => {
   const m = path.replace(/\/+$/, '').match(/\/projects\/([^/]+)$/);
-  return m ? m[1] : null;
+  return m && !TYPES.includes(m[1]) ? m[1] : null;
 };
 const pageOf = (path) => {
   if (projectFromPath(path)) return 'project';
+  if (typeFromPath(path)) return 'projects';
   const last = path.replace(/\/+$/, '').split('/').pop().replace(/\.html$/, '');
   return PAGES.includes(last) ? last : 'home';
 };
@@ -378,6 +386,7 @@ function markNav() {
     else a.removeAttribute('aria-current');
   }
   document.body.dataset.page = page;
+  markSub?.();
 }
 
 // Career's timeline is laid out on the page's own text: measure where each
@@ -422,19 +431,20 @@ function measureCareer(box, ol, k) {
 
 const layoutFor = (p) => (p === 'career'
   ? layMod.LAYOUTS.career(parts, anchors.frame, career.companies, chosen, careerGeo())
-  : p === 'projects' ? layMod.LAYOUTS.projects(parts, anchors.frame, career.projectNames, viewFor('projects'))
+  : p === 'projects' ? layMod.LAYOUTS.projects(parts, anchors.frame, career.projectNames, viewFor('projects'), career.projectsOfType(ptype))
   : p === 'project' ? layMod.LAYOUTS.project(parts, anchors.frame, proj, viewFor('project'))
   : layouts[p]);
 
 // Projects: each shape (and its name) opens that project's page.
 function openProject(k) {
   if (!career.projects[k]) return;
+  ptype = String(career.projects[k].type || 'random').toLowerCase();
   go('project', `/projects/${career.projects[k].slug}`, k);
 }
 function renderProject() {
   const box = document.getElementById('project-detail');
   box.innerHTML = career.projectHTML(career.projects[proj]);
-  box.querySelector('.project-back a').addEventListener('click', (e) => { e.preventDefault(); go('projects', '/projects'); });
+  box.querySelector('.project-back a').addEventListener('click', (e) => { e.preventDefault(); openType(ptype); });
 }
 
 function drawLabels(L) {
@@ -522,7 +532,10 @@ const unit = () => Math.min(1.3, room() / 400);   // pixels per drawing unit
 function viewFor(p) {
   const w = room() / unit();
   if (p === 'career') return [0, 0, Math.min(720, w), layMod.CAREER_STRIP];
-  if (p === 'projects') return [0, 0, w, layMod.PROJECTS_H];
+  if (p === 'projects') {
+    const v = [0, 0, w];
+    return [...v, layMod.LAYOUTS.projects(parts, anchors.frame, career.projectNames, v, career.projectsOfType(ptype)).height];
+  }
   if (p === 'project') {
     const v = [0, 0, w];
     return [...v, layMod.LAYOUTS.project(parts, anchors.frame, proj, v).height];
@@ -626,6 +639,36 @@ for (const a of compactNav.querySelectorAll('a')) {
   a.addEventListener('click', (e) => { e.preventDefault(); go(target, target === 'home' ? homeHref : a.getAttribute('href')); });
 }
 homeLink.addEventListener('click', (e) => { e.preventDefault(); go('home', homeHref); });
+// The Projects tabs: switching tab re-lays the parts in place.
+const subNav = document.querySelector('.sub-nav');
+function markSub() {
+  for (const a of subNav.querySelectorAll('a')) {
+    if (a.dataset.type === ptype && (page === 'projects' || page === 'project')) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  }
+}
+async function openType(t, push = true) {
+  if (push) { try { history.pushState({ page: 'projects' }, '', `/projects/${t}`); } catch { /* sandboxed preview */ } }
+  if (page !== 'projects') { ptype = t; markSub(); go('projects'); return; }
+  if (t === ptype) return;
+  ptype = t;
+  markSub();
+  clearTimeout(settle);
+  pageLabels.classList.remove('is-on');
+  await ensureLaundry();
+  viewBox(viewFor('projects'));
+  const L = layoutFor('projects');
+  laundry.arrange(L.poses);
+  settle = setTimeout(() => {
+    if (page !== 'projects') return;
+    drawLabels(L);
+    pageLabels.classList.add('is-on');
+  }, 700 * PACE);
+}
+for (const a of subNav.querySelectorAll('a')) {
+  a.addEventListener('click', (e) => { e.preventDefault(); openType(a.dataset.type); });
+}
+
 // A project's slug, as its index (0 if it isn't one we know).
 async function projectIndex(path) {
   const { projectSlugs } = await import('./career.js');
@@ -633,10 +676,14 @@ async function projectIndex(path) {
 }
 window.addEventListener('popstate', async () => {
   const p = pageOf(location.pathname);
+  const t = typeFromPath(location.pathname);
+  if (p === 'projects' && page === 'projects') { openType(t || 'games', false); return; }
+  if (t) ptype = t;
   go(p, null, p === 'project' ? await projectIndex(location.pathname) : undefined);
 });
 // Arriving straight at a section: the man assembles into it.
 const first = pageOf(location.pathname);
+if (typeFromPath(location.pathname)) ptype = typeFromPath(location.pathname);
 start3D();
 if (first === 'home') showPanel('home');
 else if (first === 'project') projectIndex(location.pathname).then((k) => go(first, null, k));

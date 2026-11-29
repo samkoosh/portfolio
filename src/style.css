@@ -466,3 +466,10 @@ body.is-3d #figure .orbit { opacity: 0; }
 .socials svg { width: 16px; height: 16px; fill: currentColor; transition: transform 0.15s; }
 .socials a:hover svg, .socials a:focus-visible svg { transform: translateY(-2px) scale(1.12); }
 .socials a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+/* Projects' own tabs, under the main ones, only on Projects and a project's page. */
+.sub-nav { display: none; grid-column: 1 / -1; order: -1; justify-self: center; gap: 6px 26px; margin: -6px 0 14px; font: 700 14px var(--sans); text-transform: uppercase; letter-spacing: 0.08em; }
+body[data-page="projects"] .sub-nav, body[data-page="project"] .sub-nav { display: flex; flex-wrap: wrap; justify-content: center; }
+.sub-nav a { text-decoration: none; color: var(--ink); }
+.sub-nav a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.sub-nav a[aria-current] { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }

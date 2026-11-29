@@ -10,6 +10,9 @@ const slugOf = (t) => String(t).toLowerCase().replace(/[^a-z0-9]+/g, '-').replac
 export const projects = (parse(projectsRaw).projects || []).map((p) => ({ ...p, name: String(p.name ?? ''), slug: p.slug || slugOf(p.name ?? '') }));
 export const projectNames = projects.map((p) => p.name);
 export const projectSlugs = projects.map((p) => p.slug);
+// The Projects tabs, in order, and which projects (by index) sit under each.
+export const projectTypes = ['games', 'products', 'random'];
+export const projectsOfType = (t) => projects.map((p, k) => (String(p.type || 'random').toLowerCase() === t ? k : -1)).filter((k) => k >= 0);
 
 // A link's text: "Steam page" for a Steam store link, else the address without https://.
 const linkText = (u) => (/store\.steampowered\.com/.test(u) ? 'Steam page' : u.replace(/^https?:\/\//, '').replace(/\/$/, ''));

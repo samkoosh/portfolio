@@ -199,21 +199,60 @@ function glyph(k, x, y, put, id, size, torsoBaseBelow) {
 const GLYPH_PARTS = (id) => [[id.head], [id.torso], [id.handL, id.handR], [id.foreL, id.foreR], [id.upperL, id.upperR],
   [id.thighL, id.shinL, id.thighR, id.shinR, id.footL, id.footR]];
 
-function projects(parts, frame, items, view = [10, 0, 640]) {
+function projects(parts, frame, items, view = [10, 0, 640], keys = [0, 1, 2, 3, 4, 5]) {
   const { id, size, layout, torsoBaseBelow } = kit(parts);
   const { put, done } = layout();
   const [vx, , vw] = view;
-  const cols = [vx + vw / 6, vx + vw / 2, vx + (vw * 5) / 6];
-  const rows = [80, 235];
+  // The tab's glyphs, in cells a third of the width wide, hung from the left.
+  const cell = Math.min(vw / 3, 260);
   const labels = [];
-  for (let k = 0; k < 6; k++) {
-    const x = cols[k % 3], y = rows[Math.floor(k / 3)];
+  const y = 80;
+  keys.forEach((k, n) => {
+    const x = vx + cell * (n + 0.5);
     const half = glyph(k, x, y, put, id, size, torsoBaseBelow);
     // Each cell is a link to that project's page.
-    labels.push({ hit: true, key: k, x: x - vw / 6 + 6, y: y - 75, w: vw / 3 - 12, h: 168 });
+    labels.push({ hit: true, key: k, x: x - cell / 2 + 6, y: y - 75, w: cell - 12, h: 168 });
     if (items[k]) labels.push({ x, y: y + half + 18, text: items[k], anchor: 'middle', key: k, cls: 'project' });
+  });
+  // Every other part lies in rows under them.
+  const mine = new Set(keys.flatMap((k) => GLYPH_PARTS(id)[k]));
+  const height = restRows(parts, id, size, put, GLYPH_PARTS(id).flat().filter((i) => !mine.has(i)), vx, vw, 210);
+  return { poses: done(), labels, height };
+}
+
+// Parts lying end to end in rows from (vx, y0), wrapping on a narrow screen
+// since the parts never scale. Returns the height they reach.
+function restRows(parts, id, size, put, rest, vx, vw, y0) {
+  const { gap, limbW } = size;
+  const along = (i) => {
+    const s = parts[i];
+    if (s.kind === 'circle') return s.r * 2;
+    if (i === id.torso) return size.torsoH;
+    return Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]);
+  };
+  const sp = gap * 3;
+  const rows = [[]];
+  let w = 0;
+  for (const i of rest) {
+    const need = along(i) + (rows.at(-1).length ? sp : 0);
+    if (w + need > vw - 24 && rows.at(-1).length) { rows.push([]); w = 0; }
+    w += along(i) + (rows.at(-1).length ? sp : 0);
+    rows.at(-1).push(i);
   }
-  return { poses: done(), labels };
+  const STEP = 52;
+  rows.forEach((row, r) => {
+    const y = y0 + r * STEP;
+    let x = vx + 12;
+    for (const i of row) {
+      const s = parts[i];
+      const a = along(i);
+      if (i === id.torso) put(i, x + a / 3, y, -Math.PI / 2);
+      else if (s.kind === 'circle') put(i, x + a / 2, y + limbW / 2 - s.r);
+      else put(i, x + a / 2, y);
+      x += a + sp;
+    }
+  });
+  return y0 + (rows.length - 1) * STEP + 30;
 }
 
 // One project's page: its glyph stands alone at the top, and every other part
@@ -227,39 +266,7 @@ function project(parts, frame, k, view = [10, 0, 640]) {
   glyph(k, cx, 80, put, id, size, torsoBaseBelow);
   const mine = new Set(GLYPH_PARTS(id)[k]);
   const rest = GLYPH_PARTS(id).flat().filter((i) => !mine.has(i));
-  // Lengthwise size of a piece in the row: a bar's length, a circle's width,
-  // the torso lying on its side.
-  const along = (i) => {
-    const s = parts[i];
-    if (s.kind === 'circle') return s.r * 2;
-    if (i === id.torso) return size.torsoH;
-    return Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]);
-  };
-  // Rows wrap on a narrow screen, since the parts never scale.
-  const sp = gap * 3;
-  const rows = [[]];
-  let w = 0;
-  for (const i of rest) {
-    const need = along(i) + (rows.at(-1).length ? sp : 0);
-    if (w + need > vw - 24 && rows.at(-1).length) { rows.push([]); w = 0; }
-    w += along(i) + (rows.at(-1).length ? sp : 0);
-    rows.at(-1).push(i);
-  }
-  const ROW_Y = 180, STEP = 52;
-  rows.forEach((row, r) => {
-    const y = ROW_Y + r * STEP;
-    const total = row.reduce((t, i) => t + along(i), 0) + sp * (row.length - 1);
-    let x = vx + 12;
-    for (const i of row) {
-      const s = parts[i];
-      const a = along(i);
-      if (i === id.torso) put(i, x + a / 3, y, -Math.PI / 2);
-      else if (s.kind === 'circle') put(i, x + a / 2, y + limbW / 2 - s.r);
-      else put(i, x + a / 2, y);
-      x += a + sp;
-    }
-  });
-  const height = ROW_Y + (rows.length - 1) * STEP + 30;
+  const height = restRows(parts, id, size, put, rest, vx, vw, 180);
   return { poses: done(), labels: [], height };
 }
 
