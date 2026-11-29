@@ -83,12 +83,44 @@ function career(parts, frame, companies, selected, geo) {
     (cx, cy, take) => take(4).forEach((b, n) => put(b, cx + (n - 1.5) * pitch, cy, Math.PI / 2)),
     // three rungs
     (cx, cy, take) => take(3).forEach((b, n) => put(b, cx, cy + (n - 1) * pitch)),
-    // a pause sign
-    (cx, cy, take) => take(2).forEach((b, n) => put(b, cx + (n - 0.5) * pitch, cy, Math.PI / 2)),
-    // an equals sign
-    (cx, cy, take) => take(2).forEach((b, n) => put(b, cx, cy + (n - 0.5) * pitch)),
+    // FuzzyBot: a square of four arm bars, set as a pinwheel so the corners
+    // close without any bar crossing another, and a short foot bar coming
+    // off its left side at an angle (Sam).
+    (cx, cy, take, takeLong, takeShort) => {
+      const sides = take(4), [nub] = takeShort(1);
+      const S = lenOf(sides[0]), F = lenOf(nub), w = limbW, g = gap / 2;
+      const half = (S + w) / 2 + g;   // centre to the outside edge
+      const lean = F * Math.cos(Math.PI / 4);
+      const W = lean + gap + 2 * half;
+      const qx = cx - W / 2 + lean + gap + half;   // the square's centre
+      const o = half - w / 2;                       // centre to each bar's centre line
+      put(sides[0], qx - w / 2 - g, cy - o);                 // top, pushed left
+      put(sides[1], qx + o, cy - w / 2 - g, Math.PI / 2);    // right, pushed up
+      put(sides[2], qx + w / 2 + g, cy + o);                 // bottom, pushed right
+      put(sides[3], qx - o, cy + w / 2 + g, Math.PI / 2);    // left, pushed down
+      // Up and out from the left side.
+      const ox = qx - half - gap * 0.7, oy = cy - S / 4;
+      put(nub, ox - (F / 2) * Math.cos(Math.PI / 4), oy - (F / 2) * Math.sin(Math.PI / 4), Math.PI / 4);
+    },
+    // Cloaked's tent: a long bar rising to the peak on the left, and a short
+    // bar coming down on the right, under the peak (Sam).
+    (cx, cy, take, takeLong) => {
+      const [long] = takeLong(1), [short] = take(1);
+      const L = lenOf(long), S = lenOf(short);
+      const a = TENT;
+      const h = L * Math.sin(a);                      // the tent's height
+      const x0 = cx - (L + S) * Math.cos(a) / 2 - gap / 2;   // left foot
+      const base = cy + h / 2;
+      put(long, x0 + (L / 2) * Math.cos(a), base - (L / 2) * Math.sin(a), -a);
+      // The right side, from the peak down: the short bar is its lower part, a gap clear of the long one.
+      const px = x0 + L * Math.cos(a) + gap, py = base - L * Math.sin(a);
+      const d = L - S;   // how far down the right side the short bar starts
+      const sx = px + (d + S / 2) * Math.cos(a), sy = py + (d + S / 2) * Math.sin(a);
+      put(short, sx, sy, a);
+    },
   ];
-  const halfW = [1.5 * pitch + limbW / 2, size.armSeg / 2, 0.5 * pitch + limbW / 2, size.armSeg / 2];
+  const TENT = Math.PI / 4;   // the tent's slope
+  const halfW = [1.5 * pitch + limbW / 2, size.armSeg / 2, (size.footLen * Math.cos(Math.PI / 4) + gap * 2 + size.armSeg + limbW) / 2, (2 * size.legSeg * Math.cos(Math.PI / 4) + gap) / 2];
   const used = new Set(placed.map((p) => p.part));
   // The torso stands point-up under the last point. (The heart has left it to be a point of its own.)
   const lastPt = placed.at(-1);
@@ -104,7 +136,10 @@ function career(parts, frame, companies, selected, geo) {
     const d = selected % designs.length;
     let n0 = 0;
     const take = (n) => { const out = arms.slice(n0, n0 + n); n0 += n; out.forEach((b) => used.add(b)); return out; };
-    designs[d](geo.name.x + 18 + halfW[d], geo.name.y, take);
+    // A long piece for the icon: the last leg bar (the line needs only one fewer than there are points).
+    const takeLong = (n) => { const out = legs.slice(-n); out.forEach((b) => used.add(b)); return out; };
+    const takeShort = (n) => { const out = [id.footL, id.footR].slice(0, n); out.forEach((b) => used.add(b)); return out; };
+    designs[d](geo.name.x + 18 + halfW[d], geo.name.y, take, takeLong, takeShort);
   }
 
   // The line: one piece between each pair of points, centred, longest first.
