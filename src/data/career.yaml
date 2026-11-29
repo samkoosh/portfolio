@@ -7,7 +7,10 @@
 #   title     job title, shown under the name on the timeline and in the details
 #   when      shown under the title, any text ("2021–2026", "2018")
 #   role      optional longer line about the role, shown in the details
-#   details   a few sentences (Markdown-free plain text; blank lines start new paragraphs)
+#   details   a few sentences (plain text; blank lines start new paragraphs,
+#             *stars* make italics)
+#   projects  optional list of project slugs (from projects.yaml); shown as
+#             "More specifics here" links to those project pages
 #   link      optional URL, shown as a link in the details
 #
 # The newest company gets the head as its marker, then the hands and feet.
@@ -35,11 +38,11 @@ companies:
   - name: FuzzyBot
     title: Co-Game Director
     when: 2021–2026
-    role: Gameplay Engineer, then Game Designer, Lead Gameplay Designer, and Co-Game Director of We Gotta Go
     details: |
-      Four and a half years on Lynked: Banner of the Spark, then co-directing the co-op horror comedy We Gotta Go. Networked gameplay and core co-op systems in Unreal, C++ and Blueprints, with daily playtests.
+      I was at FuzzyBot for 5 years and shipped 2 co-op games from zero to one: *Lynked: Banner of the Spark* (PS5, Xbox, NS2, Steam) as Lead Gameplay Designer and *We Gotta Go* (Steam) as Co-Game Director.
 
-      TODO(Sam): more about this.
+      I designed and implemented systems, features, and content in Unreal Engine 4 and C++, and coordinated our design, art, animation, engineering, and audio teams to make fun stuff.
+    projects: [lynked-banner-of-the-spark, we-gotta-go]
     link: https://lynked.gg
 
   - name: Cloaked AI

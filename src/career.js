@@ -55,6 +55,9 @@ export function listHTML(open) {
   </div>`;
 }
 
+// Plain text with *stars* for italics.
+const rich = (t) => esc(t).replace(/\*([^*]+)\*/g, '<em>$1</em>');
+
 function contentHTML(c) {
   const paras = String(c.details || '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
   return `
@@ -62,7 +65,15 @@ function contentHTML(c) {
     ${c.title && !todo(c.title) ? `<p class="job-role">${esc(c.title)}</p>` : ''}
     ${c.when && !todo(c.when) ? `<p class="job-when">${esc(c.when)}</p>` : ''}
     ${c.role && !todo(c.role) && c.role !== c.title ? `<p>${esc(c.role)}</p>` : ''}
-    ${paras.map((p) => `<p${todo(p) ? ' class="todo"' : ''}>${esc(p)}</p>`).join('')}
+    ${paras.map((p) => `<p${todo(p) ? ' class="todo"' : ''}>${rich(p)}</p>`).join('')}
+    ${moreHTML(c)}
     ${c.link ? `<p><a href="${esc(c.link)}">${esc(c.link.replace(/^https?:\/\//, ''))}</a></p>` : ''}
     <div class="job-images">${[1, 2, 3].map((n) => `<div class="img-ph" role="img" aria-label="Image placeholder ${n}"><span>image</span></div>`).join('')}</div>`;
+}
+
+// "More specifics here": links to this company's project pages.
+function moreHTML(c) {
+  const links = (c.projects || []).map((slug) => projects.find((p) => p.slug === slug)).filter(Boolean);
+  if (!links.length) return '';
+  return `<p class="job-more">More specifics here: ${links.map((p) => `<a class="project-link" href="/projects/${esc(p.slug)}">${esc(p.name)}</a>`).join(', ')}</p>`;
 }

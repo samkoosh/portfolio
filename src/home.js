@@ -368,6 +368,14 @@ function renderJobs() {
   if (chosen < 0) chosen = career.companies.length - 1;
   box.innerHTML = career.listHTML(chosen);
   for (const b of box.querySelectorAll('.job-pick')) b.addEventListener('click', () => choose(Number(b.dataset.k)));
+  // Links to project pages move in place.
+  for (const a of box.querySelectorAll('.project-link')) {
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      const k = career.projectSlugs.indexOf(a.getAttribute('href').split('/').pop());
+      if (k >= 0) openProject(k);
+    });
+  }
 }
 
 // The figure's parts never scale: one drawing unit is the same number of
