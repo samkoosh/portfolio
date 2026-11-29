@@ -1,0 +1,16 @@
+# Projects: the six shapes on the Projects page, in grid order
+# (top row left to right, then bottom row). Each name shows under its shape.
+#
+# Fields
+#   name   shown under the shape (keep it short)
+#   when   optional, not shown yet
+#   about  optional, not shown yet
+#   link   optional URL, not shown yet
+
+projects:
+  - name: We Gotta Go
+  - name: "Lynked: Banner of the Spark"
+  - name: Kenta
+  - name: looseleaf
+  - name: gogowatchme
+  - name: assorted

@@ -4,6 +4,10 @@ import raw from './data/career.yaml?raw';
 // The companies on the Career timeline, from src/data/career.yaml.
 export const companies = parse(raw).companies || [];
 
+// The projects under the shapes on Projects, from src/data/projects.yaml.
+import projectsRaw from './data/projects.yaml?raw';
+export const projectNames = (parse(projectsRaw).projects || []).map((p) => String(p.name ?? ''));
+
 const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const todo = (t) => typeof t === 'string' && t.startsWith('TODO');
 

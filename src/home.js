@@ -250,10 +250,9 @@ function markNav() {
   document.body.dataset.page = page;
 }
 
-const PROJECT_NAMES = [1, 2, 3, 4, 5, 6].map((n) => `Lorem ${n}`);
 const layoutFor = (p) => (p === 'career'
   ? layMod.LAYOUTS.career(parts, anchors.frame, career.companies, chosen, viewFor('career'))
-  : p === 'projects' ? layMod.LAYOUTS.projects(parts, anchors.frame, PROJECT_NAMES, viewFor('projects'))
+  : p === 'projects' ? layMod.LAYOUTS.projects(parts, anchors.frame, career.projectNames, viewFor('projects'))
   : layouts[p]);
 
 function drawLabels(L) {
