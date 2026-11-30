@@ -7,6 +7,10 @@
 
 const COOKIE = 'site_gate';
 
+// Served without the password, so link previews (iMessage, Slack, X...) can
+// fetch the share image.
+const PUBLIC_PATHS = new Set(['/og.png']);
+
 async function token(password) {
   const data = new TextEncoder().encode(`samkushell-gate:${password}`);
   const hash = await crypto.subtle.digest('SHA-256', data);
@@ -30,6 +34,20 @@ function page(wrong) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Website under construction</title>
+<!-- Link previews: crawlers only ever see this page while the gate is up. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sam Kushell">
+<meta property="og:title" content="Sam Kushell">
+<meta property="og:description" content="I build things that make people smile.">
+<meta property="og:url" content="https://samkushell.com/">
+<meta property="og:image" content="https://samkushell.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Sam Kushell, drawn as a geometric Vitruvian figure">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Sam Kushell">
+<meta name="twitter:description" content="I build things that make people smile.">
+<meta name="twitter:image" content="https://samkushell.com/og.png">
 <style>
   html, body { height: 100%; margin: 0; }
   body {
@@ -77,6 +95,7 @@ function gate(wrong) {
 
 export async function onRequest(context) {
   const { request, env, next } = context;
+  if (PUBLIC_PATHS.has(new URL(request.url).pathname)) return next();
   const password = env.SITE_PASSWORD;
   // No password configured: stay closed rather than open.
   if (!password) return gate(false);
