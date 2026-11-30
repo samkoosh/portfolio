@@ -57,12 +57,13 @@ function page(wrong) {
   }
   form { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 16px; }
   h1 { font-size: 20px; font-weight: 400; letter-spacing: 0.04em; margin: 0; }
-  .row { display: flex; gap: 8px; }
+  .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
   input, button {
     font: inherit; border: 1px solid #000; border-radius: 0; background: #fff; color: #000;
     padding: 8px 12px;
   }
-  input { width: 200px; }
+  input { width: min(200px, 100%); font-size: 16px; } /* 16px: iOS won't zoom in on focus */
+  button { min-height: 40px; }
   button { cursor: pointer; }
   button:hover { background: #000; color: #fff; }
   p { margin: 0; font-size: 14px; min-height: 1.4em; }
@@ -72,7 +73,7 @@ function page(wrong) {
 <form method="POST">
   <h1>website under construction</h1>
   <div class="row">
-    <input type="password" name="password" placeholder="password" aria-label="Password" autofocus required>
+    <input type="password" name="password" placeholder="password" aria-label="Password" autocomplete="current-password" autocapitalize="off" autofocus required>
     <button type="submit">enter</button>
   </div>
   <p>${wrong ? 'wrong password' : ''}</p>

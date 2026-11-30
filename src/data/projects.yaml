@@ -1,5 +1,5 @@
-# Projects: the six shapes on the Projects page, in grid order
-# (top row left to right, then bottom row). Each name shows under its shape,
+# Projects: the shapes on the Projects page, listed under three tabs
+# (Games, Products, Random) by `type`. Each name shows under its shape,
 # and clicking the shape opens the project's own page at /projects/<slug>.
 #
 # Fields
@@ -8,9 +8,11 @@
 #   when   optional, shown under the title ("2024", "2021–2026")
 #   about  a few paragraphs of plain text (blank lines start new paragraphs)
 #   link   optional URL, shown at the end
+#   type   games, products or random: the Projects tab it's listed under
 
 projects:
   - name: We Gotta Go
+    type: games
     link: https://store.steampowered.com/app/3967470/We_Gotta_Go/
     about: |
       Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
@@ -18,6 +20,7 @@ projects:
       Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
 
   - name: "Lynked: Banner of the Spark"
+    type: games
     link: https://store.steampowered.com/app/3159570/Lynked_Banner_of_the_Spark/
     about: |
       Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
@@ -25,26 +28,45 @@ projects:
       Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
 
   - name: Kenta
+    type: games
     about: |
       Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
 
       Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
 
   - name: looseleaf
+    type: products
     about: |
       Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
 
       Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
 
   - name: gogowatchme
+    type: products
     about: |
       Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
 
       Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
 
   - name: assorted
+    type: random
     about: |
       Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
 
       Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
 
+  # Listed last so the other shapes keep their places; its shape is the crosshair.
+  - name: Battlefield 2042
+    type: games
+    when: 2020–2021
+    about: |
+      At DICE LA, I worked in the Frostbite engine to set up the Team Deathmatch mode in the first iteration of Battlefield Portal, and put in a laundry list of gameplay modifiers.
+
+      TODO(Sam): more about this.
+
+  # Listed last so the other shapes keep their places; its shape is a koala face.
+  - name: Koa
+    type: products
+    when: 2020
+    about: |
+      TODO(Sam): what Koa is.

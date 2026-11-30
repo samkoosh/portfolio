@@ -173,7 +173,7 @@ function career(parts, frame, companies, selected, geo) {
   return { poses: done(), labels: [], lit: placed.filter((p) => p.k === selected).map((p) => p.part) };
 }
 
-// Projects: a grid of six glyphs across the whole width, each built from a few
+// Projects: a grid of glyphs across the whole width, each built from a few
 // parts, with a name under each. The circle and square step aside.
 export const PROJECTS_H = 330;   // the drawing's height on Projects
 
@@ -189,6 +189,19 @@ function glyph(k, x, y, put, id, size, torsoBaseBelow) {
     case 2: put(id.handL, x - handR - gap / 2, y); put(id.handR, x + handR + gap / 2, y); break;  // both hands
     case 3: put(id.foreL, x, y - pair); put(id.foreR, x, y + pair); break;     // forearms, an equals sign
     case 4: put(id.upperL, x - pair, y, Math.PI / 2); put(id.upperR, x + pair, y, Math.PI / 2); break;  // upper arms, a pause sign
+    case 6: {                                                                  // leg pieces, a crosshair
+      const o = limbW / 2 + gap * 1.5 + legSeg / 2;   // a clear gap in the middle
+      put(id.thighL, x, y - o, Math.PI / 2); put(id.shinL, x, y + o, Math.PI / 2);
+      put(id.thighR, x - o, y); put(id.shinR, x + o, y);
+      return o + legSeg / 2;
+    }
+    case 7: {                                                                  // the head with the hands for ears, a koala
+      const { headR } = size;
+      const e = (headR + handR) * 0.85;
+      put(id.head, x, y + handR / 2);
+      put(id.handL, x - e, y + handR / 2 - e); put(id.handR, x + e, y + handR / 2 - e);
+      return headR + handR / 2;
+    }
     default:                                                                   // a square of leg pieces, feet inside
       put(id.thighL, x, y - h); put(id.shinL, x, y + h);
       put(id.thighR, x - h, y, Math.PI / 2); put(id.shinR, x + h, y, Math.PI / 2);
@@ -196,46 +209,47 @@ function glyph(k, x, y, put, id, size, torsoBaseBelow) {
   }
   return k < 3 ? torsoH / 2 : h + limbW / 2;
 }
+// Glyphs on different tabs may share parts (the crosshair reuses the square's
+// legs, the koala the head and hands).
 const GLYPH_PARTS = (id) => [[id.head], [id.torso], [id.handL, id.handR], [id.foreL, id.foreR], [id.upperL, id.upperR],
-  [id.thighL, id.shinL, id.thighR, id.shinR, id.footL, id.footR]];
+  [id.thighL, id.shinL, id.thighR, id.shinR, id.footL, id.footR], [id.thighL, id.shinL, id.thighR, id.shinR],
+  [id.head, id.handL, id.handR]];
+const ALL_PARTS = (id) => [...new Set(GLYPH_PARTS(id).flat())];
 
-function projects(parts, frame, items, view = [10, 0, 640]) {
+function projects(parts, frame, items, view = [10, 0, 640], keys = [0, 1, 2, 3, 4, 5]) {
   const { id, size, layout, torsoBaseBelow } = kit(parts);
   const { put, done } = layout();
   const [vx, , vw] = view;
-  const cols = [vx + vw / 6, vx + vw / 2, vx + (vw * 5) / 6];
-  const rows = [80, 235];
+  // The tab's glyphs, in cells a third of the width wide, hung from the left.
+  // On a narrow screen, two to a row, so the names have room.
+  const cols = vw / 3 < 150 ? 2 : 3;
+  const cell = Math.min(vw / cols, 260);
   const labels = [];
-  for (let k = 0; k < 6; k++) {
-    const x = cols[k % 3], y = rows[Math.floor(k / 3)];
+  const ROW = 200;
+  keys.forEach((k, n) => {
+    const x = vx + cell * ((n % cols) + 0.5), y = 80 + Math.floor(n / cols) * ROW;
     const half = glyph(k, x, y, put, id, size, torsoBaseBelow);
     // Each cell is a link to that project's page.
-    labels.push({ hit: true, key: k, x: x - vw / 6 + 6, y: y - 75, w: vw / 3 - 12, h: 168 });
-    if (items[k]) labels.push({ x, y: y + half + 18, text: items[k], anchor: 'middle', key: k, cls: 'project' });
-  }
-  return { poses: done(), labels };
+    labels.push({ hit: true, key: k, x: x - cell / 2 + 6, y: y - 75, w: cell - 12, h: 168 });
+    if (items[k]) labels.push({ x, y: y + half + 18, text: items[k], anchor: 'middle', key: k, cls: 'project', maxW: cell - 12 });
+  });
+  // Every other part lies in rows under them.
+  const mine = new Set(keys.flatMap((k) => GLYPH_PARTS(id)[k]));
+  const glyphRows = Math.ceil(keys.length / cols);
+  const height = restRows(parts, id, size, put, ALL_PARTS(id).filter((i) => !mine.has(i)), vx, vw, 210 + (glyphRows - 1) * ROW);
+  return { poses: done(), labels, height };
 }
 
-// One project's page: its glyph stands alone at the top, and every other part
-// lies end to end in a row under it, a rule above the page's text.
-function project(parts, frame, k, view = [10, 0, 640]) {
-  const { id, size, layout, torsoBaseBelow } = kit(parts);
-  const { put, done } = layout();
+// Parts lying end to end in rows from (vx, y0), wrapping on a narrow screen
+// since the parts never scale. Returns the height they reach.
+function restRows(parts, id, size, put, rest, vx, vw, y0) {
   const { gap, limbW } = size;
-  const [vx, , vw] = view;
-  const cx = vx + 70;   // the glyph sits at the left edge
-  glyph(k, cx, 80, put, id, size, torsoBaseBelow);
-  const mine = new Set(GLYPH_PARTS(id)[k]);
-  const rest = GLYPH_PARTS(id).flat().filter((i) => !mine.has(i));
-  // Lengthwise size of a piece in the row: a bar's length, a circle's width,
-  // the torso lying on its side.
   const along = (i) => {
     const s = parts[i];
     if (s.kind === 'circle') return s.r * 2;
     if (i === id.torso) return size.torsoH;
     return Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]);
   };
-  // Rows wrap on a narrow screen, since the parts never scale.
   const sp = gap * 3;
   const rows = [[]];
   let w = 0;
@@ -245,10 +259,9 @@ function project(parts, frame, k, view = [10, 0, 640]) {
     w += along(i) + (rows.at(-1).length ? sp : 0);
     rows.at(-1).push(i);
   }
-  const ROW_Y = 180, STEP = 52;
+  const STEP = 52;
   rows.forEach((row, r) => {
-    const y = ROW_Y + r * STEP;
-    const total = row.reduce((t, i) => t + along(i), 0) + sp * (row.length - 1);
+    const y = y0 + r * STEP;
     let x = vx + 12;
     for (const i of row) {
       const s = parts[i];
@@ -259,7 +272,21 @@ function project(parts, frame, k, view = [10, 0, 640]) {
       x += a + sp;
     }
   });
-  const height = ROW_Y + (rows.length - 1) * STEP + 30;
+  return y0 + (rows.length - 1) * STEP + 30;
+}
+
+// One project's page: its glyph stands alone at the top, and every other part
+// lies end to end in a row under it, a rule above the page's text.
+function project(parts, frame, k, view = [10, 0, 640]) {
+  const { id, size, layout, torsoBaseBelow } = kit(parts);
+  const { put, done } = layout();
+  const { gap, limbW } = size;
+  const [vx, , vw] = view;
+  const cx = vx + 70;   // the glyph sits at the left edge
+  const half = glyph(k, cx, 80, put, id, size, torsoBaseBelow);
+  const mine = new Set(GLYPH_PARTS(id)[k]);
+  const rest = ALL_PARTS(id).filter((i) => !mine.has(i));
+  const height = restRows(parts, id, size, put, rest, vx, vw, Math.max(180, 80 + half + 45));   // clear of a tall glyph
   return { poses: done(), labels: [], height };
 }
 

@@ -1,3 +1,4 @@
+import { beat, excite } from './heart.js';
 import { createFigure } from './figure.js';
 
 // The main page: one evolving page, no cuts. The nav sits on top and the
@@ -39,6 +40,9 @@ const placeOuter = (a) => outer.setAttribute('transform', `rotate(${((a * 180) /
 
 const ORBIT_SPEED = 0.0008;   // radians per millisecond
 let orbitA = 0;
+const stillMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Where the ball is at a given moment (the laundry's physics asks this too).
+const orbitAt = (now) => (stillMotion ? -Math.PI / 4 : -Math.PI / 2 + ((now * ORBIT_SPEED) % (Math.PI * 2)));
 const placeMoon = (a) => {
   orbitA = a;
   if (fig3d && document.body.classList.contains('is-3d')) fig3d.setOrbit(a);
@@ -46,11 +50,11 @@ const placeMoon = (a) => {
   moon.setAttribute('cy', (oy + oR * Math.sin(a)).toFixed(2));
   placeOuter(-a);
 };
-if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  placeMoon(-Math.PI / 4);
+if (stillMotion) {
+  placeMoon(orbitAt(0));
 } else {
   const spin = (now) => {
-    placeMoon(-Math.PI / 2 + ((now * ORBIT_SPEED) % (Math.PI * 2)));
+    placeMoon(orbitAt(now));
     requestAnimationFrame(spin);
   };
   requestAnimationFrame(spin);
@@ -115,6 +119,20 @@ window.addEventListener('pointermove', (e) => {
   drag.vx = (drag.vx || 0) * 0.6 + (dx / dt) * 0.4;   // pointer speed, px per ms
   drag.vy = (drag.vy || 0) * 0.6 + (dy / dt) * 0.4;
 });
+
+// On touch, a finger that lands inside the circle turns him in any direction,
+// so the page mustn't scroll under it; outside the circle the page scrolls as
+// usual. (Blocking the first move, not the touch itself, keeps taps working.)
+let touchTurn = false;
+svg.addEventListener('touchstart', (e) => {
+  const t = e.touches[0];
+  if (e.touches.length !== 1 || mode !== '3d' || page !== 'home') { touchTurn = false; return; }
+  const p = fromCentre(t);
+  touchTurn = Math.hypot(p.x, p.y) < p.R * 1.1;
+}, { passive: true });
+svg.addEventListener('touchmove', (e) => { if (touchTurn && e.cancelable) e.preventDefault(); }, { passive: false });
+// If the browser takes the gesture anyway (a pinch, say), let go cleanly.
+window.addEventListener('pointercancel', () => { drag = null; });
 
 // Tricks: after a toss, each full turn counts. The first shows the trick's
 // name, then x2, x3... until the spin brakes to a stop.
@@ -205,7 +223,7 @@ function coast(wa, wb, wc) {
     const laps = Math.floor(turned / (Math.PI * 2));
     if (laps > shown) { shown = laps; trick.show(name, laps); }
     if (Math.hypot(wa, wb, wc) > 0.0004) anim = requestAnimationFrame(step);
-    else if (shown) { trick.record(name, shown); trick.later(shown); }
+    else if (shown) { trick.record(name, shown); trick.later(shown); excite(shown); }
   };
   anim = requestAnimationFrame(step);
 }
@@ -268,7 +286,6 @@ function toFront() {
 // then turns like a washing machine drum and tosses them about. "put back"
 // eases them all home. The same poses drive the drawing and the 3D model.
 const parts = anchors.shapes.filter((s) => !s.ghost);
-const releaseBtn = document.getElementById('release');
 let laundry = null;
 let restMod = null;
 
@@ -286,8 +303,7 @@ function applyPoses(poses) {
   fig3d?.setPose(poses);
 }
 
-// "spell Sam" glides the same parts into the letters S, A and M.
-const nameBtn = document.getElementById('spell');
+// Clicking the circle can glide the same parts into the letters S, A and M.
 let nameTargets = null;
 
 let layouts = null;
@@ -302,18 +318,16 @@ async function ensureLaundry() {
   layMod = lay;
   career = car;
   restMod = rest;
-  laundry = createLaundry(parts, anchors.frame, applyPoses);
+  laundry = createLaundry(parts, anchors.frame, applyPoses, orbitAt);
   nameTargets = name.nameTargets(parts, anchors.frame);
   layouts = {
   };
   window.__laundry = laundry;
 }
 
-// Each button reads "put back" while its own effect is showing.
+// Marks the page while the parts are away from the man.
 function labels() {
   const s = laundry.state;
-  releaseBtn.textContent = s === 'released' ? 'put back' : 'release';
-  nameBtn.textContent = s === 'arranged' || s === 'arranging' ? 'put back' : 'spell Sam';
   document.body.classList.toggle('is-released', s !== 'home' && s !== 'returning');
 }
 
@@ -323,20 +337,6 @@ function goHome() {
   // Leader lines come back once everyone is home.
   setTimeout(() => { if (laundry.state === 'home') document.body.classList.remove('is-released'); }, 1150 * 0.75);
 }
-
-releaseBtn?.addEventListener('click', async () => {
-  await ensureLaundry();
-  toFront();   // every change eases the model back to front-on, a soft reset
-  if (laundry.state === 'released') goHome();
-  else { laundry.release(); fig3d?.kick(); labels(); }
-});
-
-nameBtn?.addEventListener('click', async () => {
-  await ensureLaundry();
-  toFront();
-  if (laundry.state === 'arranged' || laundry.state === 'arranging') goHome();
-  else { laundry.arrange(nameTargets); labels(); }
-});
 
 // Clicking anywhere in the circle cycles the figure: the man, then SAM,
 // then the laundry, then the man again. The parts themselves aren't buttons.
@@ -370,12 +370,20 @@ async function cycle() {
 // ---------- Sections ----------
 const PAGES = ['career', 'projects'];   // About is the home page itself
 // A project's own page lives at /projects/<slug>.
+// The Projects tabs live at /projects/games, /projects/products and /projects/random.
+const TYPES = ['games', 'products', 'random'];
+let ptype = 'games';   // the Projects tab showing
+const typeFromPath = (path) => {
+  const m = path.replace(/\/+$/, '').match(/\/projects\/([^/]+)$/);
+  return m && TYPES.includes(m[1]) ? m[1] : null;
+};
 const projectFromPath = (path) => {
   const m = path.replace(/\/+$/, '').match(/\/projects\/([^/]+)$/);
-  return m ? m[1] : null;
+  return m && !TYPES.includes(m[1]) ? m[1] : null;
 };
 const pageOf = (path) => {
   if (projectFromPath(path)) return 'project';
+  if (typeFromPath(path)) return 'projects';
   const last = path.replace(/\/+$/, '').split('/').pop().replace(/\.html$/, '');
   return PAGES.includes(last) ? last : 'home';
 };
@@ -396,6 +404,7 @@ function markNav() {
     else a.removeAttribute('aria-current');
   }
   document.body.dataset.page = page;
+  markSub?.();
 }
 
 // Career's timeline is laid out on the page's own text: measure where each
@@ -440,19 +449,22 @@ function measureCareer(box, ol, k) {
 
 const layoutFor = (p) => (p === 'career'
   ? layMod.LAYOUTS.career(parts, anchors.frame, career.companies, chosen, careerGeo())
-  : p === 'projects' ? layMod.LAYOUTS.projects(parts, anchors.frame, career.projectNames, viewFor('projects'))
+  : p === 'projects' ? layMod.LAYOUTS.projects(parts, anchors.frame, career.projectNames, viewFor('projects'), career.projectsOfType(ptype))
   : p === 'project' ? layMod.LAYOUTS.project(parts, anchors.frame, proj, viewFor('project'))
   : layouts[p]);
 
 // Projects: each shape (and its name) opens that project's page.
 function openProject(k) {
   if (!career.projects[k]) return;
+  ptype = String(career.projects[k].type || 'random').toLowerCase();
   go('project', `/projects/${career.projects[k].slug}`, k);
 }
 function renderProject() {
   const box = document.getElementById('project-detail');
   box.innerHTML = career.projectHTML(career.projects[proj]);
-  box.querySelector('.project-back a').addEventListener('click', (e) => { e.preventDefault(); go('projects', '/projects'); });
+  ptype = String(career.projects[proj].type || 'random').toLowerCase();   // its tab, even when opened by its link
+  markSub();
+  box.querySelector('.project-back a').addEventListener('click', (e) => { e.preventDefault(); openType(ptype); });
 }
 
 function drawLabels(L) {
@@ -480,6 +492,7 @@ function drawLabels(L) {
     t.setAttribute('y', l.y.toFixed(1));
     if (l.anchor) t.setAttribute('text-anchor', l.anchor);
     if (l.cls) t.setAttribute('class', l.cls);
+    if (l.maxW) t.dataset.maxW = l.maxW.toFixed(0);
     t.textContent = l.text;
     if (l.cls === 'company') {
       t.setAttribute('tabindex', 0);
@@ -490,6 +503,29 @@ function drawLabels(L) {
     }
     return t;
   }));
+  // Names wider than their cell wrap onto more lines, word by word.
+  for (const t of pageLabels.querySelectorAll('text[data-max-w]')) {
+    const maxW = Number(t.dataset.maxW);
+    if (t.getComputedTextLength() <= maxW) continue;
+    const words = t.textContent.split(' ');
+    const x = t.getAttribute('x');
+    t.textContent = '';
+    let line = document.createElementNS(NS, 'tspan');
+    line.setAttribute('x', x);
+    t.appendChild(line);
+    for (const w of words) {
+      const before = line.textContent;
+      line.textContent = before ? `${before} ${w}` : w;
+      if (before && line.getComputedTextLength() > maxW) {
+        line.textContent = before;
+        line = document.createElementNS(NS, 'tspan');
+        line.setAttribute('x', x);
+        line.setAttribute('dy', '1.2em');
+        line.textContent = w;
+        t.appendChild(line);
+      }
+    }
+  }
 }
 
 // Career: the jobs are a vertical stack. Clicking one opens its details (and
@@ -540,7 +576,10 @@ const unit = () => Math.min(1.3, room() / 400);   // pixels per drawing unit
 function viewFor(p) {
   const w = room() / unit();
   if (p === 'career') return [0, 0, Math.min(720, w), layMod.CAREER_STRIP];
-  if (p === 'projects') return [0, 0, w, layMod.PROJECTS_H];
+  if (p === 'projects') {
+    const v = [0, 0, w];
+    return [...v, layMod.LAYOUTS.projects(parts, anchors.frame, career.projectNames, v, career.projectsOfType(ptype)).height];
+  }
   if (p === 'project') {
     const v = [0, 0, w];
     return [...v, layMod.LAYOUTS.project(parts, anchors.frame, proj, v).height];
@@ -623,7 +662,6 @@ async function go(next, href, k) {
   laundry.arrange(L.poses);
   if (next === 'career') light(L);
   labels();
-  nameBtn.textContent = 'spell Sam';
   // ...and the new ones arrive as the parts settle.
   settle = setTimeout(() => {
     if (page !== next) return;
@@ -645,6 +683,36 @@ for (const a of compactNav.querySelectorAll('a')) {
   a.addEventListener('click', (e) => { e.preventDefault(); go(target, target === 'home' ? homeHref : a.getAttribute('href')); });
 }
 homeLink.addEventListener('click', (e) => { e.preventDefault(); go('home', homeHref); });
+// The Projects tabs: switching tab re-lays the parts in place.
+const subNav = document.querySelector('.sub-nav');
+function markSub() {
+  for (const a of subNav.querySelectorAll('a')) {
+    if (a.dataset.type === ptype && (page === 'projects' || page === 'project')) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  }
+}
+async function openType(t, push = true) {
+  if (push) { try { history.pushState({ page: 'projects' }, '', `/projects/${t}`); } catch { /* sandboxed preview */ } }
+  if (page !== 'projects') { ptype = t; markSub(); go('projects'); return; }
+  if (t === ptype) return;
+  ptype = t;
+  markSub();
+  clearTimeout(settle);
+  pageLabels.classList.remove('is-on');
+  await ensureLaundry();
+  viewBox(viewFor('projects'));
+  const L = layoutFor('projects');
+  laundry.arrange(L.poses);
+  settle = setTimeout(() => {
+    if (page !== 'projects') return;
+    drawLabels(L);
+    pageLabels.classList.add('is-on');
+  }, 700 * PACE);
+}
+for (const a of subNav.querySelectorAll('a')) {
+  a.addEventListener('click', (e) => { e.preventDefault(); openType(a.dataset.type); });
+}
+
 // A project's slug, as its index (0 if it isn't one we know).
 async function projectIndex(path) {
   const { projectSlugs } = await import('./career.js');
@@ -652,15 +720,32 @@ async function projectIndex(path) {
 }
 window.addEventListener('popstate', async () => {
   const p = pageOf(location.pathname);
+  const t = typeFromPath(location.pathname);
+  if (p === 'projects' && page === 'projects') { openType(t || 'games', false); return; }
+  if (t) ptype = t;
   go(p, null, p === 'project' ? await projectIndex(location.pathname) : undefined);
 });
 // Arriving straight at a section: the man assembles into it.
 const first = pageOf(location.pathname);
+if (typeFromPath(location.pathname)) ptype = typeFromPath(location.pathname);
 start3D();
 if (first === 'home') showPanel('home');
 else if (first === 'project') projectIndex(location.pathname).then((k) => go(first, null, k));
 else go(first);
 markNav();
+
+// The heart beats: lub-dub, about once a second, by its radius (a CSS scale
+// would fight the pose transform it carries). The 3D heart keeps the same time
+// (src/heart.js), and races for a few seconds after a spin.
+{
+  const heart = svg.querySelector('.part-heart');
+  const r0 = heart && Number(heart.getAttribute('r'));
+  if (heart && r0 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    // On Career the heart is a point on the line, and holds still (Sam).
+    const tick = (now) => { const k = document.body.dataset.page === 'career' ? 1 : beat(now); heart.setAttribute('r', (r0 * k).toFixed(2)); requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  }
+}
 
 // Lets a test pin the 3D camera: window.__view3d(yaw, pitch).
 window.__view3d = (y, p) => { cancelAnimationFrame(anim); fig3d?.setView(y, p); };

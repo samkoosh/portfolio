@@ -18,13 +18,21 @@ const { Engine, Bodies, Body, Composite } = Matter;
 // Every glide runs at this fraction of its listed time (Sam: 25% faster).
 export const PACE = 0.75;
 
-export function createLaundry(parts, frame, onPose) {
+export function createLaundry(parts, frame, onPose, moonAngle = null) {
   const rests = parts.map(restOf);
   const still = () => parts.map(() => ({ dx: 0, dy: 0, da: 0 }));
   let poses = still();
-  let engine = null, bodies = [], drum = null;
-  // The heart rides on the torso (it overlaps it, so it can't be its own body).
+  let engine = null, bodies = [], drum = null, moon = null;
+  const MOON_R = 6;
+  const moonAt = (t) => {
+    const a = moonAngle(t);
+    return { x: frame.cx + frame.R * Math.cos(a), y: frame.navelY + frame.R * Math.sin(a) };
+  };
+  // The heart starts inside the torso, so the two ignore each other until the
+  // fall has pulled them apart; after that the heart is a part like any other.
   const torsoIx = parts.findIndex((s) => s.kind === 'tri');
+  const heartIx = parts.findIndex((s) => s.onTorso);
+  const LOOSE = -1;   // a shared negative group: never collide with each other
   let raf = 0, state = 'home';
 
   function build() {
@@ -37,7 +45,6 @@ export function createLaundry(parts, frame, onPose) {
     const opts = { friction: 0.5, frictionAir: 0.006, restitution: 0.2, density: 0.002, slop: 0.01 };
     bodies = parts.map((s, i) => {
       const { c, angle } = rests[i];
-      if (s.onTorso) return null;
       if (s.kind === 'circle') return Bodies.circle(c[0], c[1], s.r, opts);
       if (s.kind === 'bar') {
         const len = Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]);
@@ -69,10 +76,28 @@ export function createLaundry(parts, frame, onPose) {
     // is going and pushes parts out cleanly, instead of the wall teleporting
     // into them each step. It is far too heavy to be shoved, and is pinned to
     // the centre every step.
+    if (heartIx >= 0) {
+      bodies[heartIx].collisionFilter.group = LOOSE;
+      bodies[torsoIx].collisionFilter.group = LOOSE;
+    }
     drum = Body.create({ parts: segs, friction: 0.9, frictionAir: 0 });
     Body.setMass(drum, 1e7);
     Body.setInertia(drum, Infinity);
-    Composite.add(engine.world, [drum, ...bodies.filter(Boolean)]);
+    // The little black ball riding the circle: it keeps to its orbit, but the
+    // parts bump off it. Like the drum it is too heavy to shove, and the two
+    // share a group so the ball passes through the wall it sits on.
+    const WALL = -2;
+    drum.collisionFilter.group = WALL;
+    const extra = [];
+    if (moonAngle) {
+      const at = moonAt(performance.now());
+      moon = Bodies.circle(at.x, at.y, MOON_R, { friction: 0.3, frictionAir: 0, restitution: 0.4 });
+      Body.setMass(moon, 1e7);
+      Body.setInertia(moon, Infinity);
+      moon.collisionFilter.group = WALL;
+      extra.push(moon);
+    }
+    Composite.add(engine.world, [drum, ...extra, ...bodies.filter(Boolean)]);
   }
 
   function readPoses() {
@@ -115,7 +140,7 @@ export function createLaundry(parts, frame, onPose) {
     });
     state = 'released';
     const t0 = performance.now();
-    let last = t0;
+    let last = t0, simT = t0;
     // Fixed small steps, whatever the frame rate, so fast parts can't pass
     // through each other or the drum wall between frames.
     const STEP = 1000 / 240;
@@ -125,13 +150,28 @@ export function createLaundry(parts, frame, onPose) {
       last = now;
       while (acc >= STEP) {
         acc -= STEP;
+        simT = now - acc - STEP;
         // The drum starts turning at once and reaches full speed in under a second.
         const ramp = Math.min(1, (now - t0) / 800);
         const rate = ramp * DRUM_SPEED;   // radians per millisecond
         Body.setPosition(drum, { x: frame.cx, y: frame.navelY });
         Body.setVelocity(drum, { x: 0, y: 0 });
         Body.setAngularVelocity(drum, rate * (1000 / 60));   // matter.js counts per 1/60 s
+        if (moon) {
+          // Back onto its orbit, moving as fast as the orbit carries it.
+          const at = moonAt(simT), next = moonAt(simT + STEP), k = (1000 / 60) / STEP;
+          Body.setPosition(moon, at);
+          Body.setVelocity(moon, { x: (next.x - at.x) * k, y: (next.y - at.y) * k });
+        }
         Engine.update(engine, STEP);
+        // Once the heart is clear of the torso, the two collide like the rest.
+        if (heartIx >= 0 && bodies[heartIx].collisionFilter.group === LOOSE) {
+          const h = bodies[heartIx], t = bodies[torsoIx];
+          if (!Matter.Collision.collides(h, t)?.collided) {
+            h.collisionFilter.group = 0;
+            t.collisionFilter.group = 0;
+          }
+        }
       }
       readPoses();
       onPose(poses);
