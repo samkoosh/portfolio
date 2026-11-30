@@ -216,13 +216,17 @@ function coast(wa, wb, wc) {
   const step = (now) => {
     const dt = Math.min(50, now - last);
     last = now;
-    const k = Math.exp(-dt / 900);   // braking: speed halves about every 0.6 s
+    // Braking: speed halves about every 0.6 s, plus a gentle steady drag that
+    // brings the last slow turn to rest smoothly instead of cutting it off.
+    const m = Math.hypot(wa, wb, wc);
+    const k = m > 0 ? Math.exp(-dt / 900) * Math.max(0, m - 0.00035 * dt / 1000) / m : 0;
     wa *= k; wb *= k; wc *= k;
     fig3d.turn(wa * dt, wb * dt, wc * dt);
     turned += Math.hypot(wa, wb, wc) * dt;
     const laps = Math.floor(turned / (Math.PI * 2));
     if (laps > shown) { shown = laps; trick.show(name, laps); }
-    if (Math.hypot(wa, wb, wc) > 0.0004) anim = requestAnimationFrame(step);
+    excite(Math.max(1, laps));   // the heart races while he spins, faster with each lap
+    if (Math.hypot(wa, wb, wc) > 0.000002) anim = requestAnimationFrame(step);
     else if (shown) { trick.record(name, shown); trick.later(shown); excite(shown); }
   };
   anim = requestAnimationFrame(step);
