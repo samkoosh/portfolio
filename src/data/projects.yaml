@@ -1,4 +1,4 @@
-# Projects: the six shapes on the Projects page, listed under three tabs
+# Projects: the shapes on the Projects page, listed under three tabs
 # (Games, Products, Random) by `type`. Each name shows under its shape,
 # and clicking the shape opens the project's own page at /projects/<slug>.
 #
@@ -55,3 +55,11 @@ projects:
 
       Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
 
+  # Listed last so the other shapes keep their places; its shape is the crosshair.
+  - name: Battlefield 2042
+    type: games
+    when: 2020–2021
+    about: |
+      At DICE LA, I worked in the Frostbite engine to set up the Team Deathmatch mode in the first iteration of Battlefield Portal, and put in a laundry list of gameplay modifiers.
+
+      TODO(Sam): more about this.

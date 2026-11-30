@@ -41,6 +41,7 @@ companies:
       I got to work on Battlefield 2042, working in Frostbite engine to set up the Team Deathmatch mode in the first iteration of Battlefield Portal, and put in a laundry list of gameplay modifiers.
 
       A large part of my time there was dedicated to a top secret incubation project that never saw the light of day, but I got to build some combat features I still haven’t seen in the market.
+    projects: [battlefield-2042]
 
   - name: FuzzyBot
     title: Co-Game Director
@@ -54,7 +55,6 @@ companies:
   - name: Cloaked AI
     title: AI Product Engineer (contract)
     when: 2026–now
-    role: AI product engineering (contract)
     details: |
       I'm currently working with Cloaked, making powerful privacy tools feel simple for everyday people, using my game design background to help Cloaked’s product teams focus on onboarding, feedback, and feel.
 
@@ -62,4 +62,4 @@ companies:
 
       I'm also helping to shape the Product Engineering agentic development pipeline with skills and tooling.
 
-      Currently, I'm pairing with the Head of Product to redesign the moment-to-moment experience of the app from day one to smartly adapt to users’ real-time needs.
+      Right now, I'm pairing with the Head of Product to redesign the moment-to-moment experience of the app from day one to smartly adapt to users’ real-time needs.

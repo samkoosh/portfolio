@@ -173,7 +173,7 @@ function career(parts, frame, companies, selected, geo) {
   return { poses: done(), labels: [], lit: placed.filter((p) => p.k === selected).map((p) => p.part) };
 }
 
-// Projects: a grid of six glyphs across the whole width, each built from a few
+// Projects: a grid of glyphs across the whole width, each built from a few
 // parts, with a name under each. The circle and square step aside.
 export const PROJECTS_H = 330;   // the drawing's height on Projects
 
@@ -189,6 +189,12 @@ function glyph(k, x, y, put, id, size, torsoBaseBelow) {
     case 2: put(id.handL, x - handR - gap / 2, y); put(id.handR, x + handR + gap / 2, y); break;  // both hands
     case 3: put(id.foreL, x, y - pair); put(id.foreR, x, y + pair); break;     // forearms, an equals sign
     case 4: put(id.upperL, x - pair, y, Math.PI / 2); put(id.upperR, x + pair, y, Math.PI / 2); break;  // upper arms, a pause sign
+    case 6: {                                                                  // leg pieces, a crosshair
+      const o = limbW / 2 + gap * 1.5 + legSeg / 2;   // a clear gap in the middle
+      put(id.thighL, x, y - o, Math.PI / 2); put(id.shinL, x, y + o, Math.PI / 2);
+      put(id.thighR, x - o, y); put(id.shinR, x + o, y);
+      return o + legSeg / 2;
+    }
     default:                                                                   // a square of leg pieces, feet inside
       put(id.thighL, x, y - h); put(id.shinL, x, y + h);
       put(id.thighR, x - h, y, Math.PI / 2); put(id.shinR, x + h, y, Math.PI / 2);
@@ -196,8 +202,10 @@ function glyph(k, x, y, put, id, size, torsoBaseBelow) {
   }
   return k < 3 ? torsoH / 2 : h + limbW / 2;
 }
+// Glyphs on different tabs may share parts (the crosshair reuses the square's legs).
 const GLYPH_PARTS = (id) => [[id.head], [id.torso], [id.handL, id.handR], [id.foreL, id.foreR], [id.upperL, id.upperR],
-  [id.thighL, id.shinL, id.thighR, id.shinR, id.footL, id.footR]];
+  [id.thighL, id.shinL, id.thighR, id.shinR, id.footL, id.footR], [id.thighL, id.shinL, id.thighR, id.shinR]];
+const ALL_PARTS = (id) => [...new Set(GLYPH_PARTS(id).flat())];
 
 function projects(parts, frame, items, view = [10, 0, 640], keys = [0, 1, 2, 3, 4, 5]) {
   const { id, size, layout, torsoBaseBelow } = kit(parts);
@@ -219,7 +227,7 @@ function projects(parts, frame, items, view = [10, 0, 640], keys = [0, 1, 2, 3, 
   // Every other part lies in rows under them.
   const mine = new Set(keys.flatMap((k) => GLYPH_PARTS(id)[k]));
   const glyphRows = Math.ceil(keys.length / cols);
-  const height = restRows(parts, id, size, put, GLYPH_PARTS(id).flat().filter((i) => !mine.has(i)), vx, vw, 210 + (glyphRows - 1) * ROW);
+  const height = restRows(parts, id, size, put, ALL_PARTS(id).filter((i) => !mine.has(i)), vx, vw, 210 + (glyphRows - 1) * ROW);
   return { poses: done(), labels, height };
 }
 
@@ -266,10 +274,10 @@ function project(parts, frame, k, view = [10, 0, 640]) {
   const { gap, limbW } = size;
   const [vx, , vw] = view;
   const cx = vx + 70;   // the glyph sits at the left edge
-  glyph(k, cx, 80, put, id, size, torsoBaseBelow);
+  const half = glyph(k, cx, 80, put, id, size, torsoBaseBelow);
   const mine = new Set(GLYPH_PARTS(id)[k]);
-  const rest = GLYPH_PARTS(id).flat().filter((i) => !mine.has(i));
-  const height = restRows(parts, id, size, put, rest, vx, vw, 180);
+  const rest = ALL_PARTS(id).filter((i) => !mine.has(i));
+  const height = restRows(parts, id, size, put, rest, vx, vw, Math.max(180, 80 + half + 45));   // clear of a tall glyph
   return { poses: done(), labels: [], height };
 }
 
