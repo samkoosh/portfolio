@@ -462,6 +462,8 @@ function openProject(k) {
 function renderProject() {
   const box = document.getElementById('project-detail');
   box.innerHTML = career.projectHTML(career.projects[proj]);
+  ptype = String(career.projects[proj].type || 'random').toLowerCase();   // its tab, even when opened by its link
+  markSub();
   box.querySelector('.project-back a').addEventListener('click', (e) => { e.preventDefault(); openType(ptype); });
 }
 

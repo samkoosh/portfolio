@@ -195,6 +195,13 @@ function glyph(k, x, y, put, id, size, torsoBaseBelow) {
       put(id.thighR, x - o, y); put(id.shinR, x + o, y);
       return o + legSeg / 2;
     }
+    case 7: {                                                                  // the head with the hands for ears, a koala
+      const { headR } = size;
+      const e = (headR + handR) * 0.85;
+      put(id.head, x, y + handR / 2);
+      put(id.handL, x - e, y + handR / 2 - e); put(id.handR, x + e, y + handR / 2 - e);
+      return headR + handR / 2;
+    }
     default:                                                                   // a square of leg pieces, feet inside
       put(id.thighL, x, y - h); put(id.shinL, x, y + h);
       put(id.thighR, x - h, y, Math.PI / 2); put(id.shinR, x + h, y, Math.PI / 2);
@@ -202,9 +209,11 @@ function glyph(k, x, y, put, id, size, torsoBaseBelow) {
   }
   return k < 3 ? torsoH / 2 : h + limbW / 2;
 }
-// Glyphs on different tabs may share parts (the crosshair reuses the square's legs).
+// Glyphs on different tabs may share parts (the crosshair reuses the square's
+// legs, the koala the head and hands).
 const GLYPH_PARTS = (id) => [[id.head], [id.torso], [id.handL, id.handR], [id.foreL, id.foreR], [id.upperL, id.upperR],
-  [id.thighL, id.shinL, id.thighR, id.shinR, id.footL, id.footR], [id.thighL, id.shinL, id.thighR, id.shinR]];
+  [id.thighL, id.shinL, id.thighR, id.shinR, id.footL, id.footR], [id.thighL, id.shinL, id.thighR, id.shinR],
+  [id.head, id.handL, id.handR]];
 const ALL_PARTS = (id) => [...new Set(GLYPH_PARTS(id).flat())];
 
 function projects(parts, frame, items, view = [10, 0, 640], keys = [0, 1, 2, 3, 4, 5]) {

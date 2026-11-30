@@ -63,3 +63,10 @@ projects:
       At DICE LA, I worked in the Frostbite engine to set up the Team Deathmatch mode in the first iteration of Battlefield Portal, and put in a laundry list of gameplay modifiers.
 
       TODO(Sam): more about this.
+
+  # Listed last so the other shapes keep their places; its shape is a koala face.
+  - name: Koa
+    type: products
+    when: 2020
+    about: |
+      TODO(Sam): what Koa is.
