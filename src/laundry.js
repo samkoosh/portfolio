@@ -18,7 +18,7 @@ const { Engine, Bodies, Body, Composite } = Matter;
 // Every glide runs at this fraction of its listed time (Sam: 25% faster).
 export const PACE = 0.75;
 
-export function createLaundry(parts, frame, onPose, moonAngle = null) {
+export function createLaundry(parts, frame, onPose, moonAngle = null, down = () => [0, 1]) {
   const rests = parts.map(restOf);
   const still = () => parts.map(() => ({ dx: 0, dy: 0, da: 0 }));
   let poses = still();
@@ -154,6 +154,8 @@ export function createLaundry(parts, frame, onPose, moonAngle = null) {
         // The drum starts turning at once and reaches full speed in under a second.
         const ramp = Math.min(1, (now - t0) / 800);
         const rate = ramp * DRUM_SPEED;   // radians per millisecond
+        // Gravity always pulls toward the bottom of the screen, however the 3D view is turned.
+        [engine.gravity.x, engine.gravity.y] = down();
         Body.setPosition(drum, { x: frame.cx, y: frame.navelY });
         Body.setVelocity(drum, { x: 0, y: 0 });
         Body.setAngularVelocity(drum, rate * (1000 / 60));   // matter.js counts per 1/60 s

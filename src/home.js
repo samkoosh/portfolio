@@ -322,7 +322,8 @@ async function ensureLaundry() {
   layMod = lay;
   career = car;
   restMod = rest;
-  laundry = createLaundry(parts, anchors.frame, applyPoses, orbitAt);
+  laundry = createLaundry(parts, anchors.frame, applyPoses, orbitAt,
+    () => (fig3d && document.body.classList.contains('is-3d') ? fig3d.down() : [0, 1]));
   nameTargets = name.nameTargets(parts, anchors.frame);
   layouts = {
   };

@@ -298,6 +298,13 @@ export function createFigure3D(svg, model) {
       return { x: w.x, y: w.y, z: w.z };
     },
     // How far from front-on, in radians.
+    // Which way is down on screen, in the drawing's own plane (x right, y down),
+    // as a unit vector: the laundry's gravity follows it however he is turned.
+    down() {
+      const up = new THREE.Vector3(0, 1, 0).applyQuaternion(viewQ);
+      const x = -up.x, y = up.y, m = Math.hypot(x, y);
+      return m > 0.05 ? [x / m, y / m] : [0, 1];
+    },
     offFront() { return viewQ.angleTo(FRONT); },
     // A soft reset: returns f(e) that eases from the current view (e = 0) to front-on (e = 1), the short way.
     toFrontFrom() {
