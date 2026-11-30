@@ -741,7 +741,8 @@ markNav();
   const heart = svg.querySelector('.part-heart');
   const r0 = heart && Number(heart.getAttribute('r'));
   if (heart && r0 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const tick = (now) => { heart.setAttribute('r', (r0 * beat(now)).toFixed(2)); requestAnimationFrame(tick); };
+    // On Career the heart is a point on the line, and holds still (Sam).
+    const tick = (now) => { const k = document.body.dataset.page === 'career' ? 1 : beat(now); heart.setAttribute('r', (r0 * k).toFixed(2)); requestAnimationFrame(tick); };
     requestAnimationFrame(tick);
   }
 }

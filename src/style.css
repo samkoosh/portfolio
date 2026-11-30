@@ -421,7 +421,7 @@ body.home > .panel { width: min(1100px, 100% - 32px); max-width: none; margin: 0
 .jobs { padding-bottom: 180px; }
 .job-pick { grid-template-columns: 1fr 72px; }
 .jobs .job { padding-bottom: 34px; }
-#figure .part.is-lit { fill: var(--ink); }
+#figure .part.is-lit { fill: var(--heart); }   /* the chosen Career point is red (Sam) */
 /* Career: the details keep to a reading width instead of running to the edge. */
 .job-content { max-width: 600px; }
 .job-content .job-images { max-width: none; }
@@ -477,8 +477,9 @@ body[data-page="projects"] .sub-nav, body[data-page="project"] .sub-nav { displa
 /* The heart is the one red thing, and it beats: lub-dub, about once a second. */
 :root { --heart: #e0262d; }
 #figure .part-heart { fill: var(--heart); }   /* the beat is in home.js (its radius), so its pose transform stays exact */
+/* On Career the heart is just a point on the line: red only when chosen, like the rest. */
+body[data-page="career"] #figure .part-heart:not(.is-lit) { fill: var(--paper); }
 
-#figure .part-heart.is-lit { fill: var(--ink); }   /* on Career a lit point reads as chosen, like the others */
 
 /* ---------- Phones ---------- */
 /* Footer icons get a finger-sized target. */
