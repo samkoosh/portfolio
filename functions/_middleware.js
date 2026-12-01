@@ -9,7 +9,7 @@ const COOKIE = 'site_gate';
 
 // Served without the password, so link previews (iMessage, Slack, X...) can
 // fetch the share image.
-const PUBLIC_PATHS = new Set(['/og.png']);
+const PUBLIC_PATHS = new Set(['/og.png', '/favicon.svg', '/favicon-32.png', '/apple-touch-icon.png']);
 
 async function token(password) {
   const data = new TextEncoder().encode(`samkushell-gate:${password}`);
@@ -40,6 +40,9 @@ function page(wrong) {
 <meta property="og:title" content="Sam Kushell">
 <meta property="og:description" content="I build things that make people smile.">
 <meta property="og:url" content="https://samkushell.com/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:image" content="https://samkushell.com/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
