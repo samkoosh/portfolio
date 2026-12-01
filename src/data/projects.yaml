@@ -66,7 +66,7 @@ projects:
 
   # Listed last so the other shapes keep their places; its shape is a koala face.
   - name: Koa
-    type: products
+    type: games
     when: 2020
     about: |
       TODO(Sam): what Koa is.
