@@ -96,9 +96,9 @@ export function createFigure(svg, onPick, { pins = true } = {}) {
   const armR = [part('hands', 'rect', {}), part('hands', 'rect', {})];
   const torso = part('core', 'polygon', {});
   const heart = part('heart', 'circle', {});
+  const head = part('brain', 'circle', {});   // under the hands, so they can be Lynked's eyes
   const handL = part('hands', 'circle', {});
   const handR = part('hands', 'circle', {});
-  const head = part('brain', 'circle', {});
 
   const labels = {};
   for (const r of pins ? ['brain', 'core', 'heart', 'hands', 'legs'] : []) {
