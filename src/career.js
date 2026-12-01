@@ -62,7 +62,10 @@ export function listHTML(open) {
 }
 
 // Plain text with *stars* for italics.
-const rich = (t) => esc(t).replace(/\*([^*]+)\*/g, '<em>$1</em>');
+// [text](https://...) makes an outside link, opened in a new tab.
+const rich = (t) => esc(t)
+  .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+  .replace(/\*([^*]+)\*/g, '<em>$1</em>');
 
 function contentHTML(c) {
   const paras = String(c.details || '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
