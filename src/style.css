@@ -496,3 +496,5 @@ body[data-page="career"] #figure .part-heart:not(.is-lit) { fill: var(--paper); 
   .home-stage .home-nav { font-size: 16px; gap: 6px 16px; letter-spacing: 0.06em; }
   .sub-nav { gap: 6px 18px; font-size: 13px; }
 }
+/* Home: the About text sits level with the man (Sam), not hung from the top. */
+@media (min-width: 761px) { body[data-page="home"] .home-stage .home-about { align-self: center; } }

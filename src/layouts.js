@@ -184,9 +184,27 @@ function glyph(k, x, y, put, id, size, torsoBaseBelow) {
   const pair = limbW / 2 + gap / 2;
   const h = legSeg / 2 + gap / 2 + limbW / 2;
   switch (k) {
-    case 0: put(id.head, x, y); break;                                        // the head
-    case 1: put(id.torso, x, y + torsoH / 2 - torsoBaseBelow, Math.PI); break; // the torso, heart and all
-    case 2: put(id.handL, x - handR - gap / 2, y); put(id.handR, x + handR + gap / 2, y); break;  // both hands
+    case 0: {                                                                  // We Gotta Go: the torso with the feet for arms
+      put(id.torso, x, y + torsoH / 2 - torsoBaseBelow, Math.PI);
+      const { torsoW, footLen } = size, t = 0.45;   // arms tilt down and out
+      const ox = torsoW / 4 + gap * 1.5 + (footLen / 2) * Math.cos(t), oy = (footLen / 2) * Math.sin(t) + gap;
+      put(id.footL, x - ox, y + oy, -t); put(id.footR, x + ox, y + oy, t);
+      return torsoH / 2;
+    }
+    case 1: {                                                                  // Lynked: the head with the hands for eyes
+      const { headR } = size;
+      put(id.head, x, y);
+      // Parts never scale, and two hands only just fit across the head, so the eyes sit side by side, a hair apart.
+      const ex = handR + gap * 0.25;
+      put(id.handL, x - ex, y - headR * 0.2); put(id.handR, x + ex, y - headR * 0.2);
+      return torsoH / 2;
+    }
+    case 2: {                                                                  // Kenta: the four arm bars in a 2x2 grid, like tiles
+      const gx = size.armSeg / 2 + gap / 2, gy = limbW / 2 + gap / 2;
+      put(id.upperL, x - gx, y - gy); put(id.upperR, x + gx, y - gy);
+      put(id.foreL, x - gx, y + gy); put(id.foreR, x + gx, y + gy);
+      return gy + limbW / 2;
+    }
     case 3: put(id.foreL, x, y - pair); put(id.foreR, x, y + pair); break;     // forearms, an equals sign
     case 4: put(id.upperL, x - pair, y, Math.PI / 2); put(id.upperR, x + pair, y, Math.PI / 2); break;  // upper arms, a pause sign
     case 6: {                                                                  // leg pieces, a crosshair
@@ -211,7 +229,7 @@ function glyph(k, x, y, put, id, size, torsoBaseBelow) {
 }
 // Glyphs on different tabs may share parts (the crosshair reuses the square's
 // legs, the koala the head and hands).
-const GLYPH_PARTS = (id) => [[id.head], [id.torso], [id.handL, id.handR], [id.foreL, id.foreR], [id.upperL, id.upperR],
+const GLYPH_PARTS = (id) => [[id.torso, id.footL, id.footR], [id.head, id.handL, id.handR], [id.upperL, id.foreL, id.upperR, id.foreR], [id.foreL, id.foreR], [id.upperL, id.upperR],
   [id.thighL, id.shinL, id.thighR, id.shinR, id.footL, id.footR], [id.thighL, id.shinL, id.thighR, id.shinR],
   [id.head, id.handL, id.handR]];
 const ALL_PARTS = (id) => [...new Set(GLYPH_PARTS(id).flat())];
@@ -282,7 +300,9 @@ function project(parts, frame, k, view = [10, 0, 640]) {
   const { put, done } = layout();
   const { gap, limbW } = size;
   const [vx, , vw] = view;
-  const cx = vx + 70;   // the glyph sits at the left edge
+  // The glyph sits at the left edge, the wide ones nudged in so they stay whole.
+  const wide = { 0: size.torsoW / 4 + size.gap * 1.5 + size.footLen, 2: size.armSeg + size.gap / 2 };
+  const cx = vx + Math.max(70, (wide[k] || 0) + 12);
   const half = glyph(k, cx, 80, put, id, size, torsoBaseBelow);
   const mine = new Set(GLYPH_PARTS(id)[k]);
   const rest = ALL_PARTS(id).filter((i) => !mine.has(i));
