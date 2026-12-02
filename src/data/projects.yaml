@@ -230,3 +230,20 @@ projects:
       TODO(Sam): which features or experiments you can talk about publicly, plus any screenshots.
     links:
       - { text: cloaked.com, url: "https://www.cloaked.com/" }
+
+  - name: HabiTap
+    type: games
+    pile: 6
+    when: 2026
+    cover: /projects/habitap/og.jpg
+    about: |
+      A free daily geography game about where plants and animals live. Every day everyone gets the same five species, and you tap where you think each one lives on a 3D globe.
+
+      Round 1 is a warm-up with something you probably know, like a lion or a bald eagle. After that the home areas shrink each round, down to a single lake, mountain or island in round 5. A pin inside the area scores 100, the score falls off smoothly with distance outside it, and the later rounds count for more, up to 1,000 a day. After each guess the area is shaded in and you learn why the species lives there.
+
+      TODO(Sam): your role (solo, built with Claude?), how it came about and what you'd want people to notice.
+    images:
+      - { src: /projects/habitap/og.jpg, alt: "HabiTap: an axolotl photo asking 'Where do I live?' over a globe" }
+      - { src: /projects/habitap/play.jpg, alt: "A HabiTap round: the globe, the five-round track and a clue for the saiga", tall: true }
+    links:
+      - { text: Play at habitap.io, url: "https://habitap.io/" }
