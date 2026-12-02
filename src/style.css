@@ -565,3 +565,28 @@ body[data-page="career"] #figure .part-heart:not(.is-lit) { fill: var(--paper); 
 .project-item:hover img, .yt:hover img, .yt:focus-visible img { filter: none; }
 .carousel.is-tall { max-width: 420px; }
 .carousel.is-tall .slide { aspect-ratio: 3 / 4; }
+
+/* Projects: a scrapbook. Each project is a picture taped to the page, a little
+   crooked, with its title on a label; it straightens and lifts under the pointer. */
+.scrapbook { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 40px 32px; align-items: start; }
+.scrap { transform: rotate(var(--tilt, 0deg)); transition: transform 0.25s; }
+.scrap:nth-child(1) { grid-column: span 2; }
+.scrap a { display: block; position: relative; background: var(--paper); border: 3px solid var(--ink); padding: 10px 10px 0; box-shadow: 6px 6px 0 var(--ink); text-decoration: none; color: var(--ink); }
+.scrap img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; filter: grayscale(1); transition: filter 0.3s; border: 2px solid var(--ink); box-sizing: border-box; background: var(--paper-2); }
+.scrap.is-tall img { object-fit: contain; }
+.scrap-label { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 10px 2px 12px; }
+.scrap-name { font: 800 20px var(--sans); text-transform: uppercase; letter-spacing: 0.02em; line-height: 1.05; }
+.scrap-when { font: 12px var(--mono); color: var(--ink-2); }
+.scrap-line { flex-basis: 100%; font: 12px var(--mono); color: var(--ink-2); }
+.tape { position: absolute; top: -14px; left: 50%; width: 96px; height: 26px; margin-left: -48px; background: rgba(0, 0, 0, 0.14); border-left: 2px dashed rgba(0, 0, 0, 0.25); border-right: 2px dashed rgba(0, 0, 0, 0.25); transform: rotate(calc(var(--tilt, 0deg) * -2)); }
+.scrap.is-note a { min-height: 220px; background: repeating-linear-gradient(var(--paper) 0 27px, var(--paper-2) 27px 29px); display: flex; align-items: flex-end; }
+.scrap.is-note .scrap-name { font-size: 30px; }
+.scrap:hover, .scrap:focus-within { transform: rotate(0deg) translateY(-4px); z-index: 1; }
+.scrap:hover img, .scrap:focus-within img { filter: none; }
+.scrap a:focus-visible { outline: 3px dashed var(--ink); outline-offset: 6px; }
+@media (max-width: 620px) {
+  .scrapbook { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+  .scrap:nth-child(1) { grid-column: auto; }
+}
+.scrap.is-note a { flex-direction: column; justify-content: flex-end; align-items: stretch; }
+.scrap.is-note .scrap-line { font-size: 13px; color: var(--ink); line-height: 1.45; }

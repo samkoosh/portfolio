@@ -16,7 +16,7 @@
 #           or { src, alt, caption, tall } (tall = a phone screenshot)
 #   link    optional URL, shown at the end
 #   links   optional list of { text, url }, shown at the end
-#   items   optional list of smaller projects, each { name, when, about, link, image }
+#   cover   optional picture for the Projects scrapbook (else the first picture, else the video's still)
 #
 # Pictures live in public/projects/<slug>/.
 
@@ -109,52 +109,17 @@ projects:
     links:
       - { text: gogowatchme.vercel.app, url: "https://gogowatchme.vercel.app" }
 
-  - name: assorted
+  # Random: the smaller things, each with its own page.
+  - name: ChatJevPT
     type: random
+    when: 2026
     about: |
-      Smaller things, experiments and shower thoughts I've vibe-coded into existence.
-    items:
-      - name: ChatJevPT
-        when: 2026
-        link: https://chatjevpt.vercel.app
-        image: /projects/assorted/chatjevpt.jpg
-        about: |
-          A deliberately dim chatbot. Jev answers one letter at a time, like a Ouija board, and his intelligence levels are named Doornail, Rock, Stump and Post. Invite-only, with Y2K styling. The code is [on GitHub](https://github.com/samkoosh/ChatJevPT).
-      - name: CrossBlocks
-        when: 2026
-        link: https://crossblocks-webproto.vercel.app
-        image: /projects/assorted/crossblocks.jpg
-        about: |
-          Reinventing crossword puzzles for people who hate them: tap or drag blocks of letters into the grid to make words that answer the clues.
-      - name: Paint the Diamond
-        when: 2026
-        link: https://paint-the-diamond.vercel.app
-        image: /projects/assorted/paint-the-diamond.jpg
-        about: |
-          Major League Baseball as a territory-capture game. Every fair ball paints the diamond where it lands, so each game becomes a painting, and the season becomes a map and a leaderboard of who owns the field.
-      - name: Time Since Dumb
-        when: 2026
-        link: https://timesincedumb.vercel.app
-        image: /projects/assorted/timesincedumb.jpg
-        about: |
-          Track the days since your last dumb moment. One button. No excuses. Reset the sign.
-      - name: Tycoon Tarot
-        when: 2026
-        about: |
-          A personal tarot deck where every card is a video message from a friend.
-      - name: Bonnie
-        about: |
-          Real-time vocals to visuals: it turns your voice into psychedelia.
-
-          TODO(Sam): a link or a clip.
-      - name: Play It Again
-        link: https://samkushell.substack.com
-        about: |
-          My newsletter on Substack.
-      - name: Travlr
-        link: https://github.com/samkoosh/CodeDayLA
-        about: |
-          Built at CodeDay LA, my first hackathon. Won Best Application.
+      A deliberately dim chatbot. Jev answers one letter at a time, like a Ouija board, and his intelligence levels are named Doornail, Rock, Stump and Post. Invite-only, with Y2K styling.
+    images:
+      - { src: /projects/random/chatjevpt.jpg, alt: "ChatJevPT asking: what should Jev spell out?" }
+    links:
+      - { text: chatjevpt.vercel.app, url: "https://chatjevpt.vercel.app" }
+      - { text: Code on GitHub, url: "https://github.com/samkoosh/ChatJevPT" }
 
   # Listed last so the other shapes keep their places; its shape is the crosshair.
   - name: Battlefield 2042
@@ -185,3 +150,61 @@ projects:
     video: { youtube: cp7efLCBDgg, caption: "Trailer, USC Games Expo 2020" }
     links:
       - { text: Trailer on YouTube, url: "https://www.youtube.com/watch?v=cp7efLCBDgg" }
+
+  # More random things. These have no shape of their own yet.
+  - name: CrossBlocks
+    type: random
+    when: 2026
+    about: |
+      Reinventing crossword puzzles for people who hate them: tap or drag blocks of letters into the grid to make words that answer the clues.
+    images:
+      - { src: /projects/random/crossblocks.jpg, alt: "CrossBlocks' how-to-play card", tall: true }
+    links:
+      - { text: Play the prototype, url: "https://crossblocks-webproto.vercel.app" }
+
+  - name: Paint the Diamond
+    type: random
+    when: 2026
+    about: |
+      Major League Baseball as a territory-capture game. Every fair ball paints the diamond where it lands, so each game becomes a painting, and the season becomes a map and a leaderboard of who owns the field.
+    images:
+      - { src: /projects/random/paint-the-diamond.jpg, alt: "A day of games on Paint the Diamond, each one a painted ballpark" }
+    links:
+      - { text: paint-the-diamond.vercel.app, url: "https://paint-the-diamond.vercel.app" }
+
+  - name: Time Since Dumb
+    type: random
+    when: 2026
+    about: |
+      Track the days since your last dumb moment. One button. No excuses. Reset the sign.
+    images:
+      - { src: /projects/random/timesincedumb.jpg, alt: "Time Since Dumb: incident tracking system" }
+    links:
+      - { text: timesincedumb.vercel.app, url: "https://timesincedumb.vercel.app" }
+
+  - name: Tycoon Tarot
+    type: random
+    when: 2026
+    about: |
+      A personal tarot deck where every card is a video message from a friend.
+
+  - name: Bonnie
+    type: random
+    about: |
+      Real-time vocals to visuals: it turns your voice into psychedelia.
+
+      TODO(Sam): a link or a clip.
+
+  - name: Play It Again
+    type: random
+    about: |
+      My newsletter on Substack.
+    links:
+      - { text: samkushell.substack.com, url: "https://samkushell.substack.com" }
+
+  - name: Travlr
+    type: random
+    about: |
+      Built at CodeDay LA, my first hackathon. Won Best Application.
+    links:
+      - { text: Code on GitHub, url: "https://github.com/samkoosh/CodeDayLA" }
