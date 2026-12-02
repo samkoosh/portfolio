@@ -586,9 +586,9 @@ body[data-page="career"] #figure .part-heart:not(.is-lit) { fill: var(--paper); 
 .scrap { position: relative; transform: rotate(var(--tilt, 0deg)); transition: transform 0.25s; }
 @media (min-width: 621px) {
   /* A pile: scraps overlap their neighbours a little and sit at scattered angles. */
-  .scrapbook { gap: 0; padding: 14px 20px 30px; }
-  .scrap { margin: 6px -12px; z-index: var(--z, 1); transform: translate(var(--dx, 0px), var(--dy, 0px)) rotate(calc(var(--tilt, 0deg) * 2.2)); }
-  .scrap:hover, .scrap:focus-within { z-index: 99; transform: translate(var(--dx, 0px), calc(var(--dy, 0px) - 6px)) rotate(0deg) scale(1.04); }
+  .scrapbook { gap: 0; padding: 24px 30px 40px; max-width: 860px; margin: 0 auto; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+  .scrap { margin: -10px -16px; z-index: var(--z, 1); transform: translate(var(--dx, 0px), var(--dy, 0px)) rotate(calc(var(--tilt, 0deg) * 2.2)); }
+  .scrap:hover, .scrap:focus-within { z-index: 999999; transform: translate(var(--dx, 0px), calc(var(--dy, 0px) - 6px)) rotate(0deg) scale(1.04); }
 }
 .scrap.is-wide { grid-column: span 2; }
 .scrap a { display: block; position: relative; background: var(--paper); border: 3px solid var(--ink); padding: 8px 8px 0; box-shadow: 5px 5px 0 var(--ink); text-decoration: none; color: var(--ink); }
