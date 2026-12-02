@@ -582,9 +582,14 @@ body[data-page="career"] #figure .part-heart:not(.is-lit) { fill: var(--paper); 
 /* Projects: a scrapbook. Each project is a picture taped to the page, a little
    crooked, with its title on a label; it straightens and lifts under the pointer.
    Small scraps, a wide one now and then, so a whole tab fits on one screen. */
-.scrap-count { font: 13px var(--mono); color: var(--ink-2); margin: 0 0 22px; }
 .scrapbook { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); grid-auto-flow: dense; gap: 28px 22px; align-items: start; }
-.scrap { transform: rotate(var(--tilt, 0deg)); transition: transform 0.25s; }
+.scrap { position: relative; transform: rotate(var(--tilt, 0deg)); transition: transform 0.25s; }
+@media (min-width: 621px) {
+  /* A pile: scraps overlap their neighbours a little and sit at scattered angles. */
+  .scrapbook { gap: 0; padding: 14px 20px 30px; }
+  .scrap { margin: 6px -12px; z-index: var(--z, 1); transform: translate(var(--dx, 0px), var(--dy, 0px)) rotate(calc(var(--tilt, 0deg) * 2.2)); }
+  .scrap:hover, .scrap:focus-within { z-index: 99; transform: translate(var(--dx, 0px), calc(var(--dy, 0px) - 6px)) rotate(0deg) scale(1.04); }
+}
 .scrap.is-wide { grid-column: span 2; }
 .scrap a { display: block; position: relative; background: var(--paper); border: 3px solid var(--ink); padding: 8px 8px 0; box-shadow: 5px 5px 0 var(--ink); text-decoration: none; color: var(--ink); }
 .scrap img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transition: filter 0.3s; border: 2px solid var(--ink); box-sizing: border-box; background: var(--paper-2); }
@@ -599,7 +604,7 @@ body[data-page="career"] #figure .part-heart:not(.is-lit) { fill: var(--paper); 
 .scrap.is-note a { min-height: 170px; background: repeating-linear-gradient(var(--paper) 0 25px, var(--paper-2) 25px 27px); display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; }
 .scrap.is-note .scrap-name { font-size: 18px; }
 .scrap.is-note .scrap-line { font-size: 12px; color: var(--ink); line-height: 1.45; }
-.scrap:hover, .scrap:focus-within { transform: rotate(0deg) translateY(-4px); z-index: 1; }
+@media (max-width: 620px) { .scrap:hover, .scrap:focus-within { transform: rotate(0deg) translateY(-4px); z-index: 9; } }
 .scrap:hover img, .scrap:focus-within img { filter: none; }
 .scrap a:focus-visible { outline: 3px dashed var(--ink); outline-offset: 6px; }
 @media (max-width: 620px) {
