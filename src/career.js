@@ -20,7 +20,9 @@ const linkText = (u) => (/store\.steampowered\.com/.test(u) ? 'Steam page' : u.r
 // One project's own page: name, dates, role, a few paragraphs, a video,
 // pictures, links out, and (for "assorted") a list of smaller things.
 export function projectHTML(p) {
+  const tab = { games: 'games', products: 'products', random: 'random things' }[String(p.type || 'random').toLowerCase()] || 'projects';
   return `
+    <p class="project-top"><a class="back-button" href="/projects">All ${tab}</a></p>
     <h1 class="project-name">${esc(p.name)}</h1>
     ${p.when ? `<p class="project-when">${esc(p.when)}</p>` : ''}
     ${p.role ? `<p class="project-role">${rich(p.role)}</p>` : ''}
@@ -29,7 +31,7 @@ export function projectHTML(p) {
     ${imagesHTML(p.images)}
     ${linksHTML(p)}
     ${(p.items || []).length ? `<ul class="project-items">${p.items.map(itemHTML).join('')}</ul>` : ''}
-    <p class="project-back"><a href="/projects">All projects</a></p>`;
+    <p class="project-back"><a href="/projects">All ${tab}</a></p>`;
 }
 
 const parasHTML = (t) => String(t || '').split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean)

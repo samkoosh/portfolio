@@ -460,8 +460,42 @@ function measureCareer(box, ol, k) {
 const layoutFor = (p) => (p === 'career'
   ? layMod.LAYOUTS.career(parts, anchors.frame, career.companies, chosen, careerGeo())
   : p === 'projects' ? layMod.LAYOUTS.projects(parts, anchors.frame, career.projectNames, viewFor('projects'), shownProjects())
-  : p === 'project' ? layMod.LAYOUTS.project(parts, anchors.frame, proj, viewFor('project'))
+  : p === 'project' ? projectLayout()
   : layouts[p]);
+
+// A project's page is laid out on its own text, like Career: the shape just
+// after the title, and the spare parts in rows under the text, with room
+// left under the text for them.
+function projectLayout() {
+  const panel = panels.project;
+  const before = panel.style.transform;
+  panel.style.transform = 'none';   // measure where the text will settle, not mid-fade
+  let geo = null;
+  try { geo = measureProject(document.getElementById('project-detail')); } finally { panel.style.transform = before; }
+  const L = layMod.LAYOUTS.project(parts, anchors.frame, proj, viewFor('project'), geo);
+  panel.style.paddingBottom = `${(L.below * unit()).toFixed(0)}px`;
+  return L;
+}
+function measureProject(box) {
+  const title = box.querySelector('.project-name');
+  if (!title) return null;
+  const k = unit();
+  const sr = svg.getBoundingClientRect();
+  const lift = sr.height - viewFor('project')[3] * k;   // how far the text will move up as the drawing shrinks
+  const toX = (x) => (x - sr.left) / k;
+  const toY = (y) => (y - lift - sr.top) / k;
+  const range = document.createRange();
+  range.selectNodeContents(title);
+  const tr = title.getBoundingClientRect();
+  // The shape goes after the title's longest line, so it never sits on a word.
+  const right = Math.max(...[...range.getClientRects()].map((r) => r.right), tr.left);
+  const br = box.getBoundingClientRect();
+  return {
+    title: { x: toX(right), y: toY(tr.top + tr.height / 2) },
+    left: toX(br.left),
+    bottom: toY(br.bottom),
+  };
+}
 
 // Projects: each shape (and its name) opens that project's page.
 function openProject(k) {
@@ -474,7 +508,12 @@ function renderProject() {
   box.innerHTML = career.projectHTML(career.projects[proj]);
   ptype = String(career.projects[proj].type || 'random').toLowerCase();   // its tab, even when opened by its link
   markSub();
-  box.querySelector('.project-back a').addEventListener('click', (e) => { e.preventDefault(); openType(ptype); });
+  for (const a of box.querySelectorAll('.project-back a, .back-button')) a.addEventListener('click', (e) => { e.preventDefault(); openType(ptype); });
+  // Room beside the title for the project's shape (the parts never scale).
+  const g = layMod.glyphBox(parts, proj), k = unit();
+  const h1 = box.querySelector('.project-name');
+  h1.style.paddingRight = `${((g.l + g.r) * k + 28 * k).toFixed(0)}px`;
+  h1.style.minHeight = `${((g.t + g.b) * k).toFixed(0)}px`;
   // A video's still turns into its player on a click.
   for (const b of box.querySelectorAll('.yt')) {
     b.addEventListener('click', () => {
@@ -601,10 +640,7 @@ function viewFor(p) {
     const v = [0, 0, w];
     return [...v, layMod.LAYOUTS.projects(parts, anchors.frame, career.projectNames, v, shownProjects()).height];
   }
-  if (p === 'project') {
-    const v = [0, 0, w];
-    return [...v, layMod.LAYOUTS.project(parts, anchors.frame, proj, v).height];
-  }
+  if (p === 'project') return [0, 0, w, layMod.PROJECT_STRIP];
   return VIEW.circle;
 }
 let vbAnim = 0;
@@ -671,7 +707,10 @@ async function go(next, href, k) {
     panels.career.hidden = false;   // laid out (still transparent) so its points can be measured
   }
   if (prev === 'career') light(null);
-  if (next === 'project') renderProject();
+  if (next === 'project') {
+    renderProject();
+    panels.project.hidden = false;   // laid out (still transparent) so the title can be measured
+  }
   if (next === 'home') {
     if (prev !== 'home') goHome();
     showPanel('home');
