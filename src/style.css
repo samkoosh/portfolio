@@ -262,6 +262,15 @@ body.home { min-height: 100vh; min-height: 100dvh; }
 #figure .body .part { transition: opacity 0.45s; }
 body.is-3d .figure3d { opacity: 1; }   /* clicks pass through to the drawing's click area and links */
 body.is-3d #figure .body .part { opacity: 0; }   /* the ghost pose stays 2D */
+/* While the parts move between places, the 3D model draws them (so they can twist on
+   the way) and hands back to the flat drawing once they've settled front-on. The swap
+   is instant: the two match exactly at both ends. */
+body.is-moving .figure3d { opacity: 1; transition: none; }
+body.is-moving #figure .body .part { opacity: 0; transition: none; }
+body.is-moving #figure .backdrop circle.ring,
+body.is-moving #figure .outer-ring,
+body.is-moving #figure .orbit { opacity: 0; }
+body.is-snap .figure3d, body.is-snap #figure .body .part { transition: none; }
 .foot-links { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px 16px; align-items: baseline; }
 .foot-links > * { white-space: nowrap; }
 .text-button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
