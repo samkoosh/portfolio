@@ -463,6 +463,34 @@ const layoutFor = (p) => (p === 'career'
   : p === 'project' ? projectLayout()
   : layouts[p]);
 
+// A carousel of pictures: the track scrolls sideways (so a swipe works), and
+// the arrows, dots and arrow keys move it one picture at a time.
+function carousel(c) {
+  const track = c.querySelector('.carousel-track');
+  const slides = [...track.children];
+  const dots = [...c.querySelectorAll('.carousel-dot')];
+  const count = c.querySelector('.carousel-count');
+  const prev = c.querySelector('.carousel-prev'), next = c.querySelector('.carousel-next');
+  const at = () => Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+  const to = (n) => {
+    const k = (n + slides.length) % slides.length;   // wraps around at either end
+    track.scrollTo({ left: k * track.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  };
+  const mark = () => {
+    const k = at();
+    dots.forEach((d, n) => (n === k ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current')));
+    count.textContent = `${k + 1} / ${slides.length}`;
+  };
+  prev.addEventListener('click', () => to(at() - 1));
+  next.addEventListener('click', () => to(at() + 1));
+  dots.forEach((d, n) => d.addEventListener('click', () => to(n)));
+  track.addEventListener('scroll', () => requestAnimationFrame(mark), { passive: true });
+  track.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); to(at() - 1); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); to(at() + 1); }
+  });
+}
+
 // A project's page is laid out on its own text, like Career: the shape just
 // after the title, and the spare parts in rows under the text, with room
 // left under the text for them.
@@ -509,6 +537,7 @@ function renderProject() {
   ptype = String(career.projects[proj].type || 'random').toLowerCase();   // its tab, even when opened by its link
   markSub();
   for (const a of box.querySelectorAll('.project-back a, .back-button')) a.addEventListener('click', (e) => { e.preventDefault(); openType(ptype); });
+  for (const c of box.querySelectorAll('.carousel:not(.is-single)')) carousel(c);
   // Room beside the title for the project's shape (the parts never scale).
   const g = layMod.glyphBox(parts, proj), k = unit();
   const h1 = box.querySelector('.project-name');

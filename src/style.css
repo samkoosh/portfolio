@@ -513,14 +513,7 @@ body[data-page="career"] #figure .part-heart:not(.is-lit) { fill: var(--paper); 
 .yt-play::after { content: ""; position: absolute; left: 27px; top: 20px; border-style: solid; border-width: 13px 0 13px 22px; border-color: transparent transparent transparent var(--ink); }
 .yt:hover .yt-play, .yt:focus-visible .yt-play { background: var(--ink); }
 .yt:hover .yt-play::after, .yt:focus-visible .yt-play::after { border-left-color: var(--paper); }
-.project-images { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 24px 0; }
-.project-images figure { margin: 0; }
-.project-images figure:first-child:not(.tall) { grid-column: 1 / -1; }
-.project-images figure.tall { max-width: 300px; }
-.project-images img, .project-item img, .yt img { filter: grayscale(1); transition: filter 0.3s; }
-.project-images img { display: block; width: 100%; height: auto; border: 3px solid var(--ink); }
-.project-images img:hover, .project-item:hover img, .yt:hover img, .yt:focus-visible img { filter: none; }
-.project-images figcaption { font: 12px var(--mono); color: var(--ink-2); margin-top: 6px; }
+.project-item img, .yt img { filter: grayscale(1); transition: filter 0.3s; }
 .plain .project-links { list-style: none; padding: 0; margin: 20px 0 0; display: flex; flex-wrap: wrap; gap: 8px 20px; font: 14px var(--mono); }
 .project-links a::after { content: " \2197"; }
 .plain .project-items { list-style: none; padding: 0; margin: 28px 0 0; }
@@ -532,14 +525,11 @@ body[data-page="career"] #figure .part-heart:not(.is-lit) { fill: var(--paper); 
 .project-item .when { font: 400 13px var(--mono); color: var(--ink-2); text-transform: none; letter-spacing: 0; margin-left: 6px; }
 .project-item p { margin: 0 0 8px; }
 @media (max-width: 560px) {
-  .project-images { grid-template-columns: minmax(0, 1fr); }
-  .project-images figure.tall { max-width: 260px; }
   .project-item { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .project-item img { max-width: 320px; }
 }
 .project-page p.todo { color: var(--ink-2); font: italic 14px var(--mono); }
 .yt img { aspect-ratio: 16 / 9; height: auto; }   /* crops the letterbox off YouTube's 4:3 stills */
-.project-images:has(.tall) { grid-template-columns: repeat(auto-fill, minmax(0, 260px)); }
 /* A project's page: a clear way back, then the title top left with the
    project's shape just after it (the shape is drawn by the figure). */
 .project-top { margin: 0 0 18px; }
@@ -548,3 +538,30 @@ body[data-page="career"] #figure .part-heart:not(.is-lit) { fill: var(--paper); 
 .back-button:hover, .back-button:focus-visible { background: var(--ink); color: var(--paper); }
 .back-button:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
 .project-name { display: flex; align-items: center; box-sizing: border-box; }
+
+/* Pictures: one at a time, in a carousel. Each slide is the same 16:9 window,
+   so the page never jumps; tall phone screenshots sit whole inside it. */
+.carousel { margin: 24px 0; }
+.carousel-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border: 3px solid var(--ink); background: var(--paper-2); outline: none; overscroll-behavior-x: contain; }
+.carousel-track::-webkit-scrollbar { display: none; }
+.carousel-track:focus-visible { outline: 3px dashed var(--ink); outline-offset: 4px; }
+.slide { flex: 0 0 100%; margin: 0; scroll-snap-align: start; aspect-ratio: 16 / 9; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; }
+.slide img { width: 100%; height: 100%; object-fit: cover; display: block; filter: grayscale(1); transition: filter 0.3s; }
+.slide.tall img { object-fit: contain; padding: 12px 0; box-sizing: border-box; }
+.carousel:hover .slide img { filter: none; }
+.slide figcaption { position: absolute; left: 0; bottom: 0; background: var(--paper); font: 12px var(--mono); padding: 4px 8px; }
+.carousel-bar { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+.carousel-prev, .carousel-next { width: 40px; height: 40px; flex: 0 0 auto; border: 3px solid var(--ink); background: var(--paper); box-shadow: 3px 3px 0 var(--ink); cursor: pointer; position: relative; padding: 0; color: var(--ink); }
+.carousel-prev::after, .carousel-next::after { content: ""; position: absolute; left: 50%; top: 50%; border-style: solid; }
+.carousel-prev::after { border-width: 7px 11px 7px 0; border-color: transparent currentColor transparent transparent; margin: -7px 0 0 -6px; }
+.carousel-next::after { border-width: 7px 0 7px 11px; border-color: transparent transparent transparent currentColor; margin: -7px 0 0 -4px; }
+.carousel-prev:hover, .carousel-next:hover, .carousel-prev:focus-visible, .carousel-next:focus-visible { background: var(--ink); color: var(--paper); }
+.carousel-prev:active, .carousel-next:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+.carousel-next { order: 3; }
+.carousel-dots { display: flex; gap: 8px; flex: 1; justify-content: center; order: 2; }
+.carousel-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--ink); background: var(--paper); padding: 0; cursor: pointer; }
+.carousel-dot[aria-current="true"] { background: var(--ink); }
+.carousel-count { font: 13px var(--mono); order: 4; min-width: 44px; text-align: right; }
+.project-item:hover img, .yt:hover img, .yt:focus-visible img { filter: none; }
+.carousel.is-tall { max-width: 420px; }
+.carousel.is-tall .slide { aspect-ratio: 3 / 4; }
