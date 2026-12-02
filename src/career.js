@@ -74,11 +74,12 @@ function contentHTML(c) {
     ${paras.map((p) => `<p${todo(p) ? ' class="todo"' : ''}>${rich(p)}</p>`).join('')}
     ${moreHTML(c)}
     ${c.link ? `<p><a href="${esc(c.link)}">${esc(linkText(c.link))}</a></p>` : ''}
-    <div class="job-images">${[1, 2, 3].map((n) => `<div class="img-ph" role="img" aria-label="Image placeholder ${n}"><span>image</span></div>`).join('')}</div>`;
+    ${__PUBLIC__ ? '' : `<div class="job-images">${[1, 2, 3].map((n) => `<div class="img-ph" role="img" aria-label="Image placeholder ${n}"><span>image</span></div>`).join('')}</div>`}`;
 }
 
 // "More specifics here": links to this company's project pages.
 function moreHTML(c) {
+  if (__PUBLIC__) return '';   // no project pages on the public site yet
   const links = (c.projects || []).map((slug) => projects.find((p) => p.slug === slug)).filter(Boolean);
   if (!links.length) return '';
   return `<p class="job-more">More specifics here: ${links.map((p) => `<a class="project-link" href="/projects/${esc(p.slug)}">${esc(p.name)}</a>`).join(', ')}</p>`;

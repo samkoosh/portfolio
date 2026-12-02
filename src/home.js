@@ -378,15 +378,20 @@ const PAGES = ['career', 'projects'];   // About is the home page itself
 // The Projects tabs live at /projects/games, /projects/products and /projects/random.
 const TYPES = ['games', 'products', 'random'];
 let ptype = 'games';   // the Projects tab showing
+// On the public site Projects is under construction: no shapes, just every
+// part laid out in rows, like materials waiting on a building site.
+const shownProjects = () => (__PUBLIC__ ? [] : career.projectsOfType(ptype));
 const typeFromPath = (path) => {
   const m = path.replace(/\/+$/, '').match(/\/projects\/([^/]+)$/);
   return m && TYPES.includes(m[1]) ? m[1] : null;
 };
 const projectFromPath = (path) => {
+  if (__PUBLIC__) return null;   // the public site has no project pages yet
   const m = path.replace(/\/+$/, '').match(/\/projects\/([^/]+)$/);
   return m && !TYPES.includes(m[1]) ? m[1] : null;
 };
 const pageOf = (path) => {
+  if (__PUBLIC__ && /^\/projects(\/|$)/.test(path)) return 'projects';
   if (projectFromPath(path)) return 'project';
   if (typeFromPath(path)) return 'projects';
   const last = path.replace(/\/+$/, '').split('/').pop().replace(/\.html$/, '');
@@ -454,7 +459,7 @@ function measureCareer(box, ol, k) {
 
 const layoutFor = (p) => (p === 'career'
   ? layMod.LAYOUTS.career(parts, anchors.frame, career.companies, chosen, careerGeo())
-  : p === 'projects' ? layMod.LAYOUTS.projects(parts, anchors.frame, career.projectNames, viewFor('projects'), career.projectsOfType(ptype))
+  : p === 'projects' ? layMod.LAYOUTS.projects(parts, anchors.frame, career.projectNames, viewFor('projects'), shownProjects())
   : p === 'project' ? layMod.LAYOUTS.project(parts, anchors.frame, proj, viewFor('project'))
   : layouts[p]);
 
@@ -583,7 +588,7 @@ function viewFor(p) {
   if (p === 'career') return [0, 0, Math.min(720, w), layMod.CAREER_STRIP];
   if (p === 'projects') {
     const v = [0, 0, w];
-    return [...v, layMod.LAYOUTS.projects(parts, anchors.frame, career.projectNames, v, career.projectsOfType(ptype)).height];
+    return [...v, layMod.LAYOUTS.projects(parts, anchors.frame, career.projectNames, v, shownProjects()).height];
   }
   if (p === 'project') {
     const v = [0, 0, w];
@@ -690,6 +695,10 @@ for (const a of compactNav.querySelectorAll('a')) {
 homeLink.addEventListener('click', (e) => { e.preventDefault(); go('home', homeHref); });
 // The Projects tabs: switching tab re-lays the parts in place.
 const subNav = document.querySelector('.sub-nav');
+if (__PUBLIC__) {
+  subNav.remove();
+  panels.projects.insertAdjacentHTML('beforeend', '<p class="lede under-construction">Under construction.</p>');
+}
 function markSub() {
   for (const a of subNav.querySelectorAll('a')) {
     if (a.dataset.type === ptype && (page === 'projects' || page === 'project')) a.setAttribute('aria-current', 'page');
@@ -732,6 +741,9 @@ window.addEventListener('popstate', async () => {
 });
 // Arriving straight at a section: the man assembles into it.
 const first = pageOf(location.pathname);
+if (__PUBLIC__ && first === 'projects' && location.pathname.replace(/\/+$/, '') !== '/projects') {
+  try { history.replaceState(null, '', '/projects'); } catch { /* sandboxed preview */ }
+}
 if (typeFromPath(location.pathname)) ptype = typeFromPath(location.pathname);
 start3D();
 if (first === 'home') showPanel('home');
