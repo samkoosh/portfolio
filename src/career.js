@@ -99,7 +99,10 @@ export function scrapbookHTML(type, keys) {
       scraps.push({ k, name: p.name, when: p.when, line: p.role || (img ? '' : first), img });
     }
   }
-  return `<ul class="scrapbook">${scraps.map((s, n) => `<li class="scrap${s.img ? '' : ' is-note'}${s.img && s.img.tall ? ' is-tall' : ''}" style="--tilt: ${TILTS[n % TILTS.length]}deg">
+  // Every few scraps one is wide (pictures only), so the sizes vary but a tab still fits on a screen.
+  const noun = { games: ['game', 'games'], products: ['product', 'products'], random: ['thing', 'things'] }[type] || ['project', 'projects'];
+  return `<p class="scrap-count">${scraps.length} ${noun[scraps.length === 1 ? 0 : 1]}. Pick one to open it.</p>
+    <ul class="scrapbook">${scraps.map((s, n) => `<li class="scrap${s.img ? '' : ' is-note'}${s.img && !s.img.tall && n % 6 === 0 && scraps.length > 2 ? ' is-wide' : ''}${s.img && s.img.tall ? ' is-tall' : ''}" style="--tilt: ${TILTS[n % TILTS.length]}deg">
       <a href="/projects/${esc(projects[s.k].slug)}${s.hash ? `#${esc(s.hash)}` : ''}" data-k="${s.k}"${s.hash ? ` data-hash="${esc(s.hash)}"` : ''}>
         <span class="tape" aria-hidden="true"></span>
         ${s.img ? `<img src="${esc(s.img.src)}" alt="" loading="lazy">` : ''}
@@ -111,7 +114,7 @@ export function scrapbookHTML(type, keys) {
       </a>
     </li>`).join('')}</ul>`;
 }
-const TILTS = [-2.2, 1.6, -0.8, 2.4, -1.6, 0.9, -2.8, 1.2];
+const TILTS = [-1.8, 1.4, -0.7, 2, -1.3, 0.8, -2.2, 1.1];
 
 // One smaller project in a list (the "assorted" page).
 function itemHTML(it) {
