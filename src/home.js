@@ -186,6 +186,39 @@ const trick = {
     this.hideT = setTimeout(() => trickEl.classList.remove('is-on'), ms);
   },
 };
+// "Spin me!": a little speech bubble by his head that fades in once you've
+// been on the site for five seconds, and goes for good (this visit) the first
+// time he's spun. Only shown on home, where he can be turned (see style.css).
+const spinMe = (() => {
+  let spun = false;
+  try { spun = sessionStorage.getItem('spun') === '1'; } catch {}
+  if (spun) return { done() {} };
+  const el = document.createElement('div');
+  el.className = 'spin-me';
+  el.textContent = 'spin me!';
+  svg.parentElement.appendChild(el);
+  const place = () => {
+    const r = svg.getBoundingClientRect(), host = svg.parentElement.getBoundingClientRect();
+    const k = r.width / svg.viewBox.baseVal.width;
+    const [cx, cy, R] = anchors.ring;
+    el.style.left = `${r.left - host.left + (cx + R * 0.2) * k}px`;
+    el.style.top = `${r.top - host.top + (cy - R * 0.86) * k}px`;
+  };
+  place();
+  window.addEventListener('resize', place);
+  const t = setTimeout(() => { place(); el.classList.add('is-on'); }, 5000);
+  return {
+    done() {
+      if (spun) return;
+      spun = true;
+      clearTimeout(t);
+      try { sessionStorage.setItem('spun', '1'); } catch {}
+      el.classList.remove('is-on');
+      setTimeout(() => el.remove(), 400);
+    },
+  };
+})();
+
 // Best count per kind of spin, kept in a cookie for a year.
 function readRecords() {
   try {
@@ -234,6 +267,7 @@ function coast(wa, wb, wc) {
 window.addEventListener('pointerup', () => {
   // A toss (still moving when let go) coasts; a pause before letting go doesn't.
   if (drag?.moved && performance.now() - drag.t < 80) {
+    spinMe.done();   // he's been spun: no need to ask again
     coast(drag.wa, drag.wb, drag.wc);
     // In the drum, the parts take the toss's momentum too.
     if (laundry?.state === 'released') {

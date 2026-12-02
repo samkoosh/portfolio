@@ -453,6 +453,19 @@ body.is-3d #figure .orbit { opacity: 0; }
 .trick.is-on { opacity: 1; }
 .trick.is-pop { animation: trick-pop 0.32s cubic-bezier(.2, 1.6, .4, 1); }
 @keyframes trick-pop { from { transform: translate(-50%, -100%) scale(0.6); } to { transform: translate(-50%, -100%) scale(1); } }
+/* "spin me!": a speech bubble by his head, its tail pointing down at him.
+   Fades in on home only (5 s after arriving), gone once he's been spun. */
+.spin-me {
+  position: absolute; transform: translate(0, -100%); pointer-events: none; z-index: 3;
+  font: 700 14px var(--sans); text-transform: uppercase; letter-spacing: 0.06em; white-space: nowrap;
+  background: var(--paper, #fff); color: var(--ink); border: 3px solid var(--ink); border-radius: 14px; padding: 6px 12px;
+  margin-top: -14px; opacity: 0; visibility: hidden; transition: opacity 0.8s, visibility 0s 0.8s;
+}
+.spin-me::before, .spin-me::after { content: ''; position: absolute; left: 10px; border-style: solid; border-color: transparent; }
+.spin-me::before { top: 100%; border-width: 14px 14px 0 0; border-top-color: var(--ink); }
+.spin-me::after { top: 100%; margin-top: -1px; left: 13px; border-width: 8px 8px 0 0; border-top-color: var(--paper, #fff); }
+body.is-3d[data-page="home"] .spin-me.is-on { opacity: 1; visibility: visible; transition: opacity 0.8s, visibility 0s; }
+@media (prefers-reduced-motion: reduce) { .spin-me { transition: none; } }
 @media (prefers-reduced-motion: reduce) { .trick.is-pop, .trick b.is-punch { animation: none; } }
 
 /* Each company's point is a set step below the last, so the timeline's long bars fit between the circles. */
