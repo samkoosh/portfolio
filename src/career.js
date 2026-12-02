@@ -21,16 +21,21 @@ const linkText = (u) => (/store\.steampowered\.com/.test(u) ? 'Steam page' : u.r
 // pictures, links out, and (for "assorted") a list of smaller things.
 export function projectHTML(p) {
   const tab = { games: 'games', products: 'products', random: 'random things' }[String(p.type || 'random').toLowerCase()] || 'projects';
+  // The trailer and the pictures share one carousel (the trailer first), on the
+  // left; the words sit on the right. Phones stack them, pictures first.
+  const media = imagesHTML(p.images, p.video);
+  const text = `${p.when ? `<p class="project-when">${esc(p.when)}</p>` : ''}
+    ${p.role ? `<p class="project-role">${rich(p.role)}</p>` : ''}
+    ${parasHTML(p.about)}
+    ${linksHTML(p)}
+    ${(p.items || []).length ? `<ul class="project-items">${p.items.map(itemHTML).join('')}</ul>` : ''}`;
   return `
     <p class="project-top"><a class="back-button" href="/projects">All ${tab}</a></p>
     <h1 class="project-name">${esc(p.name)}</h1>
-    ${p.when ? `<p class="project-when">${esc(p.when)}</p>` : ''}
-    ${p.role ? `<p class="project-role">${rich(p.role)}</p>` : ''}
-    ${parasHTML(p.about)}
-    ${videoHTML(p.video, p.name)}
-    ${imagesHTML(p.images)}
-    ${linksHTML(p)}
-    ${(p.items || []).length ? `<ul class="project-items">${p.items.map(itemHTML).join('')}</ul>` : ''}
+    ${media ? `<div class="project-body">
+      <div class="project-media">${media}</div>
+      <div class="project-text">${text}</div>
+    </div>` : text}
     <p class="project-back"><a href="/projects">All ${tab}</a></p>`;
 }
 
@@ -39,29 +44,29 @@ const parasHTML = (t) => String(t || '').split(/\n\s*\n/).map((x) => x.trim()).f
 
 // A YouTube video: its still and a play button; the player only loads on a click.
 const ytId = (v) => String(v || '').match(/(?:v=|youtu\.be\/|embed\/)?([\w-]{11})(?:$|[?&#])/)?.[1];
-function videoHTML(v, name) {
+function videoSlide(v) {
   const id = ytId(typeof v === 'object' && v ? v.youtube : v);
-  if (!id) return '';
-  const cap = typeof v === 'object' && v.caption ? v.caption : '';
-  return `<figure class="project-video">
-      <button type="button" class="yt" data-yt="${esc(id)}" aria-label="Play video${cap ? `: ${esc(cap)}` : ''}">
-        <img src="https://i.ytimg.com/vi/${esc(id)}/hqdefault.jpg" alt="" loading="lazy">
-        <span class="yt-play" aria-hidden="true"></span>
-      </button>
-      ${cap ? `<figcaption>${rich(cap)}</figcaption>` : ''}
-    </figure>`;
+  if (!id) return null;
+  return { video: id, caption: typeof v === 'object' && v.caption ? v.caption : '' };
 }
 
 // Pictures: a list of paths (under public/) or { src, alt, caption, tall },
 // shown one at a time in a carousel (swipe, the arrows, the dots or the arrow keys).
-function imagesHTML(list) {
-  const imgs = (list || []).map((i) => (typeof i === 'string' ? { src: i } : i)).filter((i) => i && i.src);
+function imagesHTML(list, video) {
+  const vid = videoSlide(video);
+  const imgs = [...(vid ? [vid] : []), ...(list || []).map((i) => (typeof i === 'string' ? { src: i } : i)).filter((i) => i && i.src)];
   if (!imgs.length) return '';
   const many = imgs.length > 1;
-  const tall = imgs.every((i) => i.tall);   // all phone screenshots: a taller window
+  const tall = imgs.every((i) => i.tall);
+  const slide = (i, n) => (i.video
+    ? `<button type="button" class="yt" data-yt="${esc(i.video)}" aria-label="Play video${i.caption ? `: ${esc(i.caption)}` : ''}">
+        <img src="https://i.ytimg.com/vi/${esc(i.video)}/hqdefault.jpg" alt=""${n ? ' loading="lazy"' : ''}>
+        <span class="yt-play" aria-hidden="true"></span>
+      </button>`
+    : `<img src="${esc(i.src)}" alt="${esc(i.alt || '')}"${n ? ' loading="lazy"' : ''}>`);   // all phone screenshots: a taller window
   return `<section class="carousel${many ? '' : ' is-single'}${tall ? ' is-tall' : ''}" aria-roledescription="carousel" aria-label="Pictures">
-      <div class="carousel-track" tabindex="0">${imgs.map((i, n) => `<figure class="slide${i.tall ? ' tall' : ''}" aria-roledescription="slide" aria-label="${n + 1} of ${imgs.length}">
-        <img src="${esc(i.src)}" alt="${esc(i.alt || '')}"${n ? ' loading="lazy"' : ''}>
+      <div class="carousel-track" tabindex="0">${imgs.map((i, n) => `<figure class="slide${i.tall ? ' tall' : ''}${i.video ? ' is-video' : ''}" aria-roledescription="slide" aria-label="${n + 1} of ${imgs.length}">
+        ${slide(i, n)}
         ${i.caption ? `<figcaption>${rich(i.caption)}</figcaption>` : ''}
       </figure>`).join('')}</div>
       ${many ? `<div class="carousel-bar">

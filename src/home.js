@@ -523,6 +523,8 @@ function carousel(c) {
     const k = at();
     dots.forEach((d, n) => (n === k ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current')));
     count.textContent = `${k + 1} / ${slides.length}`;
+    // A trailer stops when you move off it: its player goes back to the still.
+    slides.forEach((sl, n) => { const f = sl.querySelector('iframe'); if (n !== k && f && f.still) f.replaceWith(f.still); });
   };
   prev.addEventListener('click', () => to(at() - 1));
   next.addEventListener('click', () => to(at() + 1));
@@ -642,12 +644,13 @@ function renderProject() {
   for (const b of box.querySelectorAll('.yt')) {
     b.addEventListener('click', () => {
       const f = document.createElement('iframe');
+      f.still = b;
       f.src = `https://www.youtube-nocookie.com/embed/${b.dataset.yt}?autoplay=1&rel=0`;
       f.title = b.getAttribute('aria-label') || 'Video';
       f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
       f.allowFullscreen = true;
       b.replaceWith(f);
-    }, { once: true });
+    });
   }
 }
 
