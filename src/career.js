@@ -17,15 +17,114 @@ export const projectsOfType = (t) => projects.map((p, k) => (String(p.type || 'r
 // A link's text: "Steam page" for a Steam store link, else the address without https://.
 const linkText = (u) => (/store\.steampowered\.com/.test(u) ? 'Steam page' : u.replace(/^https?:\/\//, '').replace(/\/$/, ''));
 
-// One project's own page: its name, dates, a few paragraphs and a link.
+// One project's own page: name, dates, role, a few paragraphs, a video,
+// pictures, links out, and (for "assorted") a list of smaller things.
 export function projectHTML(p) {
-  const paras = String(p.about || '').split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean);
+  const tab = { games: 'games', products: 'products', random: 'random things' }[String(p.type || 'random').toLowerCase()] || 'projects';
   return `
+    <p class="project-top"><a class="back-button" href="/projects">All ${tab}</a></p>
     <h1 class="project-name">${esc(p.name)}</h1>
     ${p.when ? `<p class="project-when">${esc(p.when)}</p>` : ''}
-    ${paras.map((t) => `<p${todo(t) ? ' class="todo"' : ''}>${esc(t)}</p>`).join('')}
-    ${p.link ? `<p><a href="${esc(p.link)}">${esc(linkText(p.link))}</a></p>` : ''}
-    <p class="project-back"><a href="/projects">All projects</a></p>`;
+    ${p.role ? `<p class="project-role">${rich(p.role)}</p>` : ''}
+    ${parasHTML(p.about)}
+    ${videoHTML(p.video, p.name)}
+    ${imagesHTML(p.images)}
+    ${linksHTML(p)}
+    ${(p.items || []).length ? `<ul class="project-items">${p.items.map(itemHTML).join('')}</ul>` : ''}
+    <p class="project-back"><a href="/projects">All ${tab}</a></p>`;
+}
+
+const parasHTML = (t) => String(t || '').split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean)
+  .map((x) => `<p${todo(x) ? ' class="todo"' : ''}>${rich(x)}</p>`).join('');
+
+// A YouTube video: its still and a play button; the player only loads on a click.
+const ytId = (v) => String(v || '').match(/(?:v=|youtu\.be\/|embed\/)?([\w-]{11})(?:$|[?&#])/)?.[1];
+function videoHTML(v, name) {
+  const id = ytId(typeof v === 'object' && v ? v.youtube : v);
+  if (!id) return '';
+  const cap = typeof v === 'object' && v.caption ? v.caption : '';
+  return `<figure class="project-video">
+      <button type="button" class="yt" data-yt="${esc(id)}" aria-label="Play video${cap ? `: ${esc(cap)}` : ''}">
+        <img src="https://i.ytimg.com/vi/${esc(id)}/hqdefault.jpg" alt="" loading="lazy">
+        <span class="yt-play" aria-hidden="true"></span>
+      </button>
+      ${cap ? `<figcaption>${rich(cap)}</figcaption>` : ''}
+    </figure>`;
+}
+
+// Pictures: a list of paths (under public/) or { src, alt, caption, tall },
+// shown one at a time in a carousel (swipe, the arrows, the dots or the arrow keys).
+function imagesHTML(list) {
+  const imgs = (list || []).map((i) => (typeof i === 'string' ? { src: i } : i)).filter((i) => i && i.src);
+  if (!imgs.length) return '';
+  const many = imgs.length > 1;
+  const tall = imgs.every((i) => i.tall);   // all phone screenshots: a taller window
+  return `<section class="carousel${many ? '' : ' is-single'}${tall ? ' is-tall' : ''}" aria-roledescription="carousel" aria-label="Pictures">
+      <div class="carousel-track" tabindex="0">${imgs.map((i, n) => `<figure class="slide${i.tall ? ' tall' : ''}" aria-roledescription="slide" aria-label="${n + 1} of ${imgs.length}">
+        <img src="${esc(i.src)}" alt="${esc(i.alt || '')}"${n ? ' loading="lazy"' : ''}>
+        ${i.caption ? `<figcaption>${rich(i.caption)}</figcaption>` : ''}
+      </figure>`).join('')}</div>
+      ${many ? `<div class="carousel-bar">
+        <button type="button" class="carousel-prev" aria-label="Previous picture"></button>
+        <span class="carousel-dots">${imgs.map((_, n) => `<button type="button" class="carousel-dot" aria-label="Picture ${n + 1}"${n ? '' : ' aria-current="true"'}></button>`).join('')}</span>
+        <span class="carousel-count" aria-live="polite">1 / ${imgs.length}</span>
+        <button type="button" class="carousel-next" aria-label="Next picture"></button>
+      </div>` : ''}
+    </section>`;
+}
+
+// Links out: `link` (one URL) and/or `links` (a list of { text, url }).
+function linksHTML(p) {
+  const all = [...(p.link ? [{ url: p.link }] : []), ...(p.links || [])].filter((l) => l && l.url);
+  if (!all.length) return '';
+  return `<ul class="project-links">${all.map((l) => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.text || linkText(l.url))}</a></li>`).join('')}</ul>`;
+}
+
+// The Projects page: a scrapbook of each project's key picture and title,
+// each one opening that project's page. The Random tab shows the smaller
+// things from "assorted", each opening that page at its entry.
+const ytStill = (v) => { const id = ytId(typeof v === 'object' && v ? v.youtube : v); return id ? `https://i.ytimg.com/vi/${id}/maxresdefault.jpg` : ''; };
+const firstImage = (p) => { const i = (p.images || [])[0]; return typeof i === 'string' ? { src: i } : i || null; };
+export const itemSlug = (name) => slugOf(name);
+export function scrapbookHTML(type, keys) {
+  const scraps = [];
+  for (const k of keys) {
+    const p = projects[k];
+    if (p.items && p.items.length) {
+      for (const it of p.items) scraps.push({ k, hash: itemSlug(it.name), name: it.name, when: it.when, line: '', img: it.image ? { src: it.image } : null });
+    } else {
+      const img = p.cover ? { src: p.cover } : firstImage(p) || (ytStill(p.video) ? { src: ytStill(p.video) } : null);
+      // A scrap with no picture is a note card: it carries the first line of the text instead.
+      const first = String(p.about || '').split(/\n\s*\n/)[0].replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/\*/g, '').trim();
+      scraps.push({ k, name: p.name, when: p.when, line: img ? '' : first, img });
+    }
+  }
+  // Every few scraps one is wide (pictures only), so the sizes vary but a tab still fits on a screen.
+  return `<ul class="scrapbook">${scraps.map((s, n) => `<li class="scrap${s.img ? '' : ' is-note'}${s.img && !s.img.tall && n % 6 === 0 && scraps.length > 2 ? ' is-wide' : ''}${s.img && s.img.tall ? ' is-tall' : ''}" style="--tilt: ${TILTS[n % TILTS.length]}deg; --dx: ${NUDGE[n % NUDGE.length][0]}px; --dy: ${NUDGE[n % NUDGE.length][1]}px; --z: ${n + 1}">
+      <a href="/projects/${esc(projects[s.k].slug)}${s.hash ? `#${esc(s.hash)}` : ''}" data-k="${s.k}"${s.hash ? ` data-hash="${esc(s.hash)}"` : ''}>
+        <span class="tape" aria-hidden="true"></span>
+        ${s.img ? `<img src="${esc(s.img.src)}" alt="" loading="lazy">` : ''}
+        <span class="scrap-label">
+          <span class="scrap-name">${esc(s.name)}</span>
+          ${s.when ? `<span class="scrap-when">${esc(s.when)}</span>` : ''}
+          ${s.line ? `<span class="scrap-line">${esc(s.line)}</span>` : ''}
+        </span>
+      </a>
+    </li>`).join('')}</ul>`;
+}
+const TILTS = [-1.8, 1.4, -0.7, 2, -1.3, 0.8, -2.2, 1.1];
+// On desktop the scraps overlap a little, so the page reads as a pile; these scatter them.
+const NUDGE = [[6, 4], [-8, 12], [4, -4], [-6, 14], [10, 0], [-4, 10], [8, -2], [-10, 8]];
+
+// One smaller project in a list (the "assorted" page).
+function itemHTML(it) {
+  return `<li class="project-item" id="${esc(itemSlug(it.name))}">
+      ${it.image ? `<img src="${esc(it.image)}" alt="" loading="lazy">` : ''}
+      <div>
+        <h2>${it.link ? `<a href="${esc(it.link)}" target="_blank" rel="noopener">${esc(it.name)}</a>` : esc(it.name)}${it.when ? ` <span class="when">${esc(it.when)}</span>` : ''}</h2>
+        ${parasHTML(it.about)}
+      </div>
+    </li>`;
 }
 
 const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

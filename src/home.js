@@ -186,6 +186,39 @@ const trick = {
     this.hideT = setTimeout(() => trickEl.classList.remove('is-on'), ms);
   },
 };
+// "Spin me!": a little speech bubble by his head that fades in once you've
+// been on the site for five seconds, and goes for good (this visit) the first
+// time he's spun. Only shown on home, where he can be turned (see style.css).
+const spinMe = (() => {
+  let spun = false;
+  try { spun = sessionStorage.getItem('spun') === '1'; } catch {}
+  if (spun) return { done() {} };
+  const el = document.createElement('div');
+  el.className = 'spin-me';
+  el.textContent = 'spin me!';
+  svg.parentElement.appendChild(el);
+  const place = () => {
+    const r = svg.getBoundingClientRect(), host = svg.parentElement.getBoundingClientRect();
+    const k = r.width / svg.viewBox.baseVal.width;
+    const [cx, cy, R] = anchors.ring;
+    el.style.left = `${r.left - host.left + (cx + R * 0.2) * k}px`;
+    el.style.top = `${r.top - host.top + (cy - R * 0.86) * k}px`;
+  };
+  place();
+  window.addEventListener('resize', place);
+  const t = setTimeout(() => { place(); el.classList.add('is-on'); }, 5000);
+  return {
+    done() {
+      if (spun) return;
+      spun = true;
+      clearTimeout(t);
+      try { sessionStorage.setItem('spun', '1'); } catch {}
+      el.classList.remove('is-on');
+      setTimeout(() => el.remove(), 400);
+    },
+  };
+})();
+
 // Best count per kind of spin, kept in a cookie for a year.
 function readRecords() {
   try {
@@ -234,6 +267,7 @@ function coast(wa, wb, wc) {
 window.addEventListener('pointerup', () => {
   // A toss (still moving when let go) coasts; a pause before letting go doesn't.
   if (drag?.moved && performance.now() - drag.t < 80) {
+    spinMe.done();   // he's been spun: no need to ask again
     coast(drag.wa, drag.wb, drag.wc);
     // In the drum, the parts take the toss's momentum too.
     if (laundry?.state === 'released') {
@@ -459,9 +493,110 @@ function measureCareer(box, ol, k) {
 
 const layoutFor = (p) => (p === 'career'
   ? layMod.LAYOUTS.career(parts, anchors.frame, career.companies, chosen, careerGeo())
-  : p === 'projects' ? layMod.LAYOUTS.projects(parts, anchors.frame, career.projectNames, viewFor('projects'), shownProjects())
-  : p === 'project' ? layMod.LAYOUTS.project(parts, anchors.frame, proj, viewFor('project'))
+  : p === 'projects' ? (SCRAP ? scrapLayout() : layMod.LAYOUTS.projects(parts, anchors.frame, career.projectNames, viewFor('projects'), shownProjects()))
+  : p === 'project' ? projectLayout()
   : layouts[p]);
+
+// A carousel of pictures: the track scrolls sideways (so a swipe works), and
+// the arrows, dots and arrow keys move it one picture at a time.
+function carousel(c) {
+  const track = c.querySelector('.carousel-track');
+  const slides = [...track.children];
+  const dots = [...c.querySelectorAll('.carousel-dot')];
+  const count = c.querySelector('.carousel-count');
+  const prev = c.querySelector('.carousel-prev'), next = c.querySelector('.carousel-next');
+  const at = () => Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+  const to = (n) => {
+    const k = (n + slides.length) % slides.length;   // wraps around at either end
+    track.scrollTo({ left: k * track.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  };
+  const mark = () => {
+    const k = at();
+    dots.forEach((d, n) => (n === k ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current')));
+    count.textContent = `${k + 1} / ${slides.length}`;
+  };
+  prev.addEventListener('click', () => to(at() - 1));
+  next.addEventListener('click', () => to(at() + 1));
+  dots.forEach((d, n) => d.addEventListener('click', () => to(n)));
+  track.addEventListener('scroll', () => requestAnimationFrame(mark), { passive: true });
+  track.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); to(at() - 1); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); to(at() + 1); }
+  });
+}
+
+// Projects is a scrapbook of pictures and titles (not on the public site yet,
+// where Projects is still under construction); the parts lie under it.
+const SCRAP = !__PUBLIC__;
+function renderScrap() {
+  const panel = panels.projects;
+  let box = panel.querySelector('.scrap-box');
+  if (!box) { box = document.createElement('div'); box.className = 'scrap-box'; panel.append(box); }
+  box.innerHTML = career.scrapbookHTML(ptype, shownProjects());
+  for (const a of box.querySelectorAll('a[data-k]')) {
+    a.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;   // a new tab still works
+      e.preventDefault();
+      jumpTo = a.dataset.hash || '';
+      openProject(Number(a.dataset.k));
+    });
+  }
+  panel.hidden = false;   // laid out (still transparent) so it can be measured
+}
+let jumpTo = '';
+function scrapLayout() {
+  const panel = panels.projects;
+  const before = panel.style.transform;
+  panel.style.transform = 'none';
+  let geo = null;
+  try {
+    const box = panel.querySelector('.scrap-box');
+    if (box) {
+      const k = unit();
+      const sr = svg.getBoundingClientRect();
+      const lift = sr.height - viewFor('projects')[3] * k;
+      const br = box.getBoundingClientRect();
+      geo = { left: (br.left - sr.left) / k, bottom: (br.bottom - lift - sr.top) / k };
+    }
+  } finally { panel.style.transform = before; }
+  const L = layMod.LAYOUTS.spare(parts, anchors.frame, viewFor('projects'), geo);
+  panel.style.paddingBottom = `${(L.below * unit()).toFixed(0)}px`;
+  return L;
+}
+
+// A project's page is laid out on its own text, like Career: the shape just
+// after the title, and the spare parts in rows under the text, with room
+// left under the text for them.
+function projectLayout() {
+  const panel = panels.project;
+  const before = panel.style.transform;
+  panel.style.transform = 'none';   // measure where the text will settle, not mid-fade
+  let geo = null;
+  try { geo = measureProject(document.getElementById('project-detail')); } finally { panel.style.transform = before; }
+  const L = layMod.LAYOUTS.project(parts, anchors.frame, proj, viewFor('project'), geo);
+  panel.style.paddingBottom = `${(L.below * unit()).toFixed(0)}px`;
+  return L;
+}
+function measureProject(box) {
+  const title = box.querySelector('.project-name');
+  if (!title) return null;
+  const k = unit();
+  const sr = svg.getBoundingClientRect();
+  const lift = sr.height - viewFor('project')[3] * k;   // how far the text will move up as the drawing shrinks
+  const toX = (x) => (x - sr.left) / k;
+  const toY = (y) => (y - lift - sr.top) / k;
+  const range = document.createRange();
+  range.selectNodeContents(title);
+  const tr = title.getBoundingClientRect();
+  // The shape goes after the title's longest line, so it never sits on a word.
+  const right = Math.max(...[...range.getClientRects()].map((r) => r.right), tr.left);
+  const br = box.getBoundingClientRect();
+  return {
+    title: { x: toX(right), y: toY(tr.top + tr.height / 2) },
+    left: toX(br.left),
+    bottom: toY(br.bottom),
+  };
+}
 
 // Projects: each shape (and its name) opens that project's page.
 function openProject(k) {
@@ -474,7 +609,28 @@ function renderProject() {
   box.innerHTML = career.projectHTML(career.projects[proj]);
   ptype = String(career.projects[proj].type || 'random').toLowerCase();   // its tab, even when opened by its link
   markSub();
-  box.querySelector('.project-back a').addEventListener('click', (e) => { e.preventDefault(); openType(ptype); });
+  for (const a of box.querySelectorAll('.project-back a, .back-button')) a.addEventListener('click', (e) => { e.preventDefault(); openType(ptype); });
+  for (const c of box.querySelectorAll('.carousel:not(.is-single)')) carousel(c);
+  // Opened from a scrap on the Random tab: scroll to that entry once the page is in.
+  const hash = jumpTo || decodeURIComponent(location.hash.slice(1));
+  jumpTo = '';
+  if (hash) setTimeout(() => document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 900 * PACE);
+  // Room beside the title for the project's shape (the parts never scale).
+  const g = layMod.glyphBox(parts, proj), k = unit();
+  const h1 = box.querySelector('.project-name');
+  h1.style.paddingRight = layMod.hasGlyph(proj) ? `${((g.l + g.r) * k + 28 * k).toFixed(0)}px` : '';
+  h1.style.minHeight = `${((g.t + g.b) * k).toFixed(0)}px`;
+  // A video's still turns into its player on a click.
+  for (const b of box.querySelectorAll('.yt')) {
+    b.addEventListener('click', () => {
+      const f = document.createElement('iframe');
+      f.src = `https://www.youtube-nocookie.com/embed/${b.dataset.yt}?autoplay=1&rel=0`;
+      f.title = b.getAttribute('aria-label') || 'Video';
+      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      f.allowFullscreen = true;
+      b.replaceWith(f);
+    }, { once: true });
+  }
 }
 
 function drawLabels(L) {
@@ -586,14 +742,12 @@ const unit = () => Math.min(1.3, room() / 400);   // pixels per drawing unit
 function viewFor(p) {
   const w = room() / unit();
   if (p === 'career') return [0, 0, Math.min(720, w), layMod.CAREER_STRIP];
+  if (p === 'projects' && SCRAP) return [0, 0, w, layMod.PROJECT_STRIP];
   if (p === 'projects') {
     const v = [0, 0, w];
     return [...v, layMod.LAYOUTS.projects(parts, anchors.frame, career.projectNames, v, shownProjects()).height];
   }
-  if (p === 'project') {
-    const v = [0, 0, w];
-    return [...v, layMod.LAYOUTS.project(parts, anchors.frame, proj, v).height];
-  }
+  if (p === 'project') return [0, 0, w, layMod.PROJECT_STRIP];
   return VIEW.circle;
 }
 let vbAnim = 0;
@@ -660,7 +814,11 @@ async function go(next, href, k) {
     panels.career.hidden = false;   // laid out (still transparent) so its points can be measured
   }
   if (prev === 'career') light(null);
-  if (next === 'project') renderProject();
+  if (next === 'projects' && SCRAP) renderScrap();
+  if (next === 'project') {
+    renderProject();
+    panels.project.hidden = false;   // laid out (still transparent) so the title can be measured
+  }
   if (next === 'home') {
     if (prev !== 'home') goHome();
     showPanel('home');
@@ -715,6 +873,7 @@ async function openType(t, push = true) {
   pageLabels.classList.remove('is-on');
   await ensureLaundry();
   viewBox(viewFor('projects'));
+  if (SCRAP) renderScrap();
   const L = layoutFor('projects');
   laundry.arrange(L.poses);
   settle = setTimeout(() => {

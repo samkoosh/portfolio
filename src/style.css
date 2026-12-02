@@ -453,6 +453,19 @@ body.is-3d #figure .orbit { opacity: 0; }
 .trick.is-on { opacity: 1; }
 .trick.is-pop { animation: trick-pop 0.32s cubic-bezier(.2, 1.6, .4, 1); }
 @keyframes trick-pop { from { transform: translate(-50%, -100%) scale(0.6); } to { transform: translate(-50%, -100%) scale(1); } }
+/* "spin me!": a speech bubble by his head, its tail pointing down at him.
+   Fades in on home only (5 s after arriving), gone once he's been spun. */
+.spin-me {
+  position: absolute; transform: translate(0, -100%); pointer-events: none; z-index: 3;
+  font: 700 14px var(--sans); text-transform: uppercase; letter-spacing: 0.06em; white-space: nowrap;
+  background: var(--paper, #fff); color: var(--ink); border: 3px solid var(--ink); border-radius: 14px; padding: 6px 12px;
+  margin-top: -14px; opacity: 0; visibility: hidden; transition: opacity 0.8s, visibility 0s 0.8s;
+}
+.spin-me::before, .spin-me::after { content: ''; position: absolute; left: 10px; border-style: solid; border-color: transparent; }
+.spin-me::before { top: 100%; border-width: 14px 14px 0 0; border-top-color: var(--ink); }
+.spin-me::after { top: 100%; margin-top: -1px; left: 13px; border-width: 8px 8px 0 0; border-top-color: var(--paper, #fff); }
+body.is-3d[data-page="home"] .spin-me.is-on { opacity: 1; visibility: visible; transition: opacity 0.8s, visibility 0s; }
+@media (prefers-reduced-motion: reduce) { .spin-me { transition: none; } }
 @media (prefers-reduced-motion: reduce) { .trick.is-pop, .trick b.is-punch { animation: none; } }
 
 /* Each company's point is a set step below the last, so the timeline's long bars fit between the circles. */
@@ -498,3 +511,109 @@ body[data-page="career"] #figure .part-heart:not(.is-lit) { fill: var(--paper); 
 }
 /* Home: the About text sits level with the man (Sam), not hung from the top. */
 @media (min-width: 761px) { body[data-page="home"] .home-stage .home-about { align-self: center; } }
+
+/* A project's page: role, video, pictures, links, and the smaller things on "assorted".
+   Pictures sit in greyscale with the rest of the site and show their colour on hover. */
+.project-role { font: 15px var(--mono); margin: 0 0 18px; }
+.project-page p a { text-decoration-line: underline; }
+.project-video { margin: 24px 0; border: 3px solid var(--ink); aspect-ratio: 16 / 9; background: var(--ink); }
+.project-video .yt, .project-video iframe { display: block; width: 100%; height: 100%; border: 0; padding: 0; background: none; cursor: pointer; position: relative; }
+.project-video figcaption { font: 12px var(--mono); color: var(--ink-2); margin-top: 6px; }
+.project-video:has(figcaption) { aspect-ratio: auto; background: none; border: 0; }
+.project-video:has(figcaption) .yt, .project-video:has(figcaption) iframe { aspect-ratio: 16 / 9; height: auto; border: 3px solid var(--ink); background: var(--ink); }
+.yt img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.yt-play { position: absolute; left: 50%; top: 50%; width: 72px; height: 72px; margin: -36px 0 0 -36px; border-radius: 50%; background: var(--paper); border: 3px solid var(--ink); }
+.yt-play::after { content: ""; position: absolute; left: 27px; top: 20px; border-style: solid; border-width: 13px 0 13px 22px; border-color: transparent transparent transparent var(--ink); }
+.yt:hover .yt-play, .yt:focus-visible .yt-play { background: var(--ink); }
+.yt:hover .yt-play::after, .yt:focus-visible .yt-play::after { border-left-color: var(--paper); }
+
+.plain .project-links { list-style: none; padding: 0; margin: 20px 0 0; display: flex; flex-wrap: wrap; gap: 8px 20px; font: 14px var(--mono); }
+.project-links a::after { content: " \2197"; }
+.plain .project-items { list-style: none; padding: 0; margin: 28px 0 0; }
+.project-item { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 20px; padding: 18px 0; border-top: 3px solid var(--ink); }
+.project-item:not(:has(img)) { grid-template-columns: minmax(0, 1fr); }
+.project-item img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: top; border: 3px solid var(--ink); display: block; }
+.project-item h2 { font-size: 20px; text-transform: uppercase; letter-spacing: 0.03em; margin: 0 0 6px; border: 0; padding: 0; }
+.project-item h2 a::after { content: " \2197"; font-size: 14px; }
+.project-item .when { font: 400 13px var(--mono); color: var(--ink-2); text-transform: none; letter-spacing: 0; margin-left: 6px; }
+.project-item p { margin: 0 0 8px; }
+@media (max-width: 560px) {
+  .project-item { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .project-item img { max-width: 320px; }
+}
+.project-page p.todo { color: var(--ink-2); font: italic 14px var(--mono); }
+.yt img { aspect-ratio: 16 / 9; height: auto; }   /* crops the letterbox off YouTube's 4:3 stills */
+/* A project's page: a clear way back, then the title top left with the
+   project's shape just after it (the shape is drawn by the figure). */
+.project-top { margin: 0 0 18px; }
+.back-button { display: inline-block; font: 700 13px var(--sans); text-transform: uppercase; letter-spacing: 0.06em; text-decoration: none; border: 3px solid var(--ink); padding: 8px 14px 7px; box-shadow: 4px 4px 0 var(--ink); background: var(--paper); }
+.back-button::before { content: "\2190  "; }
+.back-button:hover, .back-button:focus-visible { background: var(--ink); color: var(--paper); }
+.back-button:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
+.project-name { display: flex; align-items: center; box-sizing: border-box; }
+
+/* Pictures: one at a time, in a carousel. Each slide is the same 16:9 window,
+   so the page never jumps; tall phone screenshots sit whole inside it. */
+.carousel { margin: 24px 0; }
+.carousel-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border: 3px solid var(--ink); background: var(--paper-2); outline: none; overscroll-behavior-x: contain; }
+.carousel-track::-webkit-scrollbar { display: none; }
+.carousel-track:focus-visible { outline: 3px dashed var(--ink); outline-offset: 4px; }
+.slide { flex: 0 0 100%; margin: 0; scroll-snap-align: start; aspect-ratio: 16 / 9; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; }
+.slide img { width: 100%; height: 100%; object-fit: cover; display: block; transition: filter 0.3s; }
+.slide.tall img { object-fit: contain; padding: 12px 0; box-sizing: border-box; }
+.carousel:hover .slide img { filter: none; }
+.slide figcaption { position: absolute; left: 0; bottom: 0; background: var(--paper); font: 12px var(--mono); padding: 4px 8px; }
+.carousel-bar { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+.carousel-prev, .carousel-next { width: 40px; height: 40px; flex: 0 0 auto; border: 3px solid var(--ink); background: var(--paper); box-shadow: 3px 3px 0 var(--ink); cursor: pointer; position: relative; padding: 0; color: var(--ink); }
+.carousel-prev::after, .carousel-next::after { content: ""; position: absolute; left: 50%; top: 50%; border-style: solid; }
+.carousel-prev::after { border-width: 7px 11px 7px 0; border-color: transparent currentColor transparent transparent; margin: -7px 0 0 -6px; }
+.carousel-next::after { border-width: 7px 0 7px 11px; border-color: transparent transparent transparent currentColor; margin: -7px 0 0 -4px; }
+.carousel-prev:hover, .carousel-next:hover, .carousel-prev:focus-visible, .carousel-next:focus-visible { background: var(--ink); color: var(--paper); }
+.carousel-prev:active, .carousel-next:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+.carousel-next { order: 3; }
+.carousel-dots { display: flex; gap: 8px; flex: 1; justify-content: center; order: 2; }
+.carousel-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--ink); background: var(--paper); padding: 0; cursor: pointer; }
+.carousel-dot[aria-current="true"] { background: var(--ink); }
+.carousel-count { font: 13px var(--mono); order: 4; min-width: 44px; text-align: right; }
+.project-item:hover img, .yt:hover img, .yt:focus-visible img { filter: none; }
+.carousel.is-tall { max-width: 420px; }
+.carousel.is-tall .slide { aspect-ratio: 3 / 4; }
+
+/* Projects: a scrapbook. Each project is a picture taped to the page, a little
+   crooked, with its title on a label; it straightens and lifts under the pointer.
+   Small scraps, a wide one now and then, so a whole tab fits on one screen. */
+.scrapbook { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); grid-auto-flow: dense; gap: 28px 22px; align-items: start; }
+.scrap { position: relative; transform: rotate(var(--tilt, 0deg)); transition: transform 0.25s; }
+@media (min-width: 621px) {
+  /* A pile: scraps overlap their neighbours a little and sit at scattered angles. */
+  .scrapbook { gap: 0; padding: 14px 20px 30px; }
+  .scrap { margin: 6px -12px; z-index: var(--z, 1); transform: translate(var(--dx, 0px), var(--dy, 0px)) rotate(calc(var(--tilt, 0deg) * 2.2)); }
+  .scrap:hover, .scrap:focus-within { z-index: 99; transform: translate(var(--dx, 0px), calc(var(--dy, 0px) - 6px)) rotate(0deg) scale(1.04); }
+}
+.scrap.is-wide { grid-column: span 2; }
+.scrap a { display: block; position: relative; background: var(--paper); border: 3px solid var(--ink); padding: 8px 8px 0; box-shadow: 5px 5px 0 var(--ink); text-decoration: none; color: var(--ink); }
+.scrap img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transition: filter 0.3s; border: 2px solid var(--ink); box-sizing: border-box; background: var(--paper-2); }
+.scrap.is-wide img { aspect-ratio: 16 / 7; }
+.scrap.is-tall img { object-fit: contain; }
+.scrap-label { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; padding: 8px 2px 10px; }
+.scrap-name { font: 800 14px var(--sans); text-transform: uppercase; letter-spacing: 0.02em; line-height: 1.05; }
+.scrap.is-wide .scrap-name { font-size: 18px; }
+.scrap-when { font: 11px var(--mono); color: var(--ink-2); }
+.scrap-line { flex-basis: 100%; font: 11px var(--mono); color: var(--ink-2); line-height: 1.35; }
+.tape { position: absolute; top: -12px; left: 50%; width: 72px; height: 22px; margin-left: -36px; background: rgba(0, 0, 0, 0.14); border-left: 2px dashed rgba(0, 0, 0, 0.25); border-right: 2px dashed rgba(0, 0, 0, 0.25); transform: rotate(calc(var(--tilt, 0deg) * -2)); }
+.scrap.is-note a { min-height: 170px; background: repeating-linear-gradient(var(--paper) 0 25px, var(--paper-2) 25px 27px); display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; }
+.scrap.is-note .scrap-name { font-size: 18px; }
+.scrap.is-note .scrap-line { font-size: 12px; color: var(--ink); line-height: 1.45; }
+@media (max-width: 620px) { .scrap:hover, .scrap:focus-within { transform: rotate(0deg) translateY(-4px); z-index: 9; } }
+.scrap:hover img, .scrap:focus-within img { filter: none; }
+.scrap a:focus-visible { outline: 3px dashed var(--ink); outline-offset: 6px; }
+@media (max-width: 620px) {
+  .scrapbook { grid-template-columns: minmax(0, 1fr); gap: 30px; padding: 0 6px; }
+  .scrap { --tilt-sm: calc(var(--tilt, 0deg) * 0.5); transform: rotate(var(--tilt-sm)); }
+  .scrap.is-wide { grid-column: auto; }
+  .scrap.is-wide img { aspect-ratio: 16 / 9; }
+  .scrap img { aspect-ratio: 16 / 9; }
+  .scrap.is-tall img { aspect-ratio: 4 / 3; }
+  .scrap.is-note a { min-height: 120px; }
+  .scrap-name, .scrap.is-wide .scrap-name, .scrap.is-note .scrap-name { font-size: 17px; }
+}

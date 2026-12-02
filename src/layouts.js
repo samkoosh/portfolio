@@ -293,21 +293,59 @@ function restRows(parts, id, size, put, rest, vx, vw, y0) {
   return y0 + (rows.length - 1) * STEP + 30;
 }
 
-// One project's page: its glyph stands alone at the top, and every other part
-// lies end to end in a row under it, a rule above the page's text.
-function project(parts, frame, k, view = [10, 0, 640]) {
-  const { id, size, layout, torsoBaseBelow } = kit(parts);
-  const { put, done } = layout();
-  const { gap, limbW } = size;
-  const [vx, , vw] = view;
-  // The glyph sits at the left edge, the wide ones nudged in so they stay whole.
-  const wide = { 0: size.torsoW / 4 + size.gap * 1.5 + size.footLen, 2: size.armSeg + size.gap / 2 };
-  const cx = vx + Math.max(70, (wide[k] || 0) + 12);
-  const half = glyph(k, cx, 80, put, id, size, torsoBaseBelow);
-  const mine = new Set(GLYPH_PARTS(id)[k]);
-  const rest = ALL_PARTS(id).filter((i) => !mine.has(i));
-  const height = restRows(parts, id, size, put, rest, vx, vw, Math.max(180, 80 + half + 45));   // clear of a tall glyph
-  return { poses: done(), labels: [], height };
+// How far a glyph reaches from its centre: { l, r, t, b }, in drawing units.
+export const hasGlyph = (k) => k >= 0 && k < 8;   // the first eight projects have a shape; later ones don't yet
+export function glyphBox(parts, k) {
+  const { id, size, torsoBaseBelow } = kit(parts);
+  const box = { l: 0, r: 0, t: 0, b: 0 };
+  if (!hasGlyph(k)) return box;
+  const put = (i, x, y, a = 0) => {
+    const s = parts[i];
+    let ex, ey;
+    if (s.kind === 'circle') ex = ey = s.r;
+    else if (i === id.torso) { ex = size.torsoW / 2; ey = size.torsoH / 2; }
+    else {
+      const L = Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]);
+      ex = Math.abs(Math.cos(a)) * L / 2 + Math.abs(Math.sin(a)) * size.limbW / 2;
+      ey = Math.abs(Math.sin(a)) * L / 2 + Math.abs(Math.cos(a)) * size.limbW / 2;
+    }
+    box.l = Math.max(box.l, ex - x); box.r = Math.max(box.r, x + ex);
+    box.t = Math.max(box.t, ey - y); box.b = Math.max(box.b, y + ey);
+  };
+  glyph(k, 0, 0, put, id, size, torsoBaseBelow);
+  return box;
 }
 
-export const LAYOUTS = { about, career, projects, project };
+// One project's page: its glyph sits just after the title, top left, and
+// every other part lies end to end in rows under the page's text.
+//
+// `geo` comes from the page, in drawing units: `title` the right end and middle
+// of the title's last line, `left` the text's left edge, `bottom` the end of the text.
+export const PROJECT_STRIP = 6;   // the drawing's own height on a project's page; the parts hang below it
+function project(parts, frame, k, view = [10, 0, 640], geo = null) {
+  const { id, size, layout, torsoBaseBelow } = kit(parts);
+  const { put, done } = layout();
+  const [vx, , vw] = view;
+  const g = geo || { title: { x: vx + 300, y: 60 }, left: vx, bottom: 300 };
+  const box = glyphBox(parts, k);
+  if (hasGlyph(k)) glyph(k, g.title.x + 28 + box.l, g.title.y + (box.t - box.b) / 2, put, id, size, torsoBaseBelow);
+  const mine = new Set(hasGlyph(k) ? GLYPH_PARTS(id)[k] : []);
+  const rest = ALL_PARTS(id).filter((i) => !mine.has(i));
+  const top = g.bottom + 56;
+  const end = restRows(parts, id, size, put, rest, g.left - 12, vw - (g.left - vx), top);
+  return { poses: done(), labels: [], height: PROJECT_STRIP, below: end - g.bottom };
+}
+
+// Projects as a scrapbook: the drawing is a strip again, and every part lies
+// end to end in rows under the scrapbook (`geo` as for a project's page).
+function spare(parts, frame, view = [10, 0, 640], geo = null) {
+  const { id, size, layout } = kit(parts);
+  const { put, done } = layout();
+  const [vx, , vw] = view;
+  const g = geo || { left: vx, bottom: 300 };
+  const top = g.bottom + 56;
+  const end = restRows(parts, id, size, put, ALL_PARTS(id), g.left - 12, vw - (g.left - vx), top);
+  return { poses: done(), labels: [], height: PROJECT_STRIP, below: end - g.bottom };
+}
+
+export const LAYOUTS = { about, career, projects, project, spare };

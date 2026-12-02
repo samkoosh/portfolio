@@ -3,70 +3,208 @@
 # and clicking the shape opens the project's own page at /projects/<slug>.
 #
 # Fields
-#   name   shown under the shape and as the page title (keep it short)
-#   slug   optional, the page's address; made from the name if left out
-#   when   optional, shown under the title ("2024", "2021–2026")
-#   about  a few paragraphs of plain text (blank lines start new paragraphs)
-#   link   optional URL, shown at the end
-#   type   games, products or random: the Projects tab it's listed under
+#   name    shown under the shape and as the page title (keep it short)
+#   slug    optional, the page's address; made from the name if left out
+#   type    games, products or random: the Projects tab it's listed under
+#   when    optional, shown under the title ("2024", "2021–2026")
+#   role    optional, one line on what I did, shown under the dates
+#   about   a few paragraphs (blank lines start new paragraphs,
+#           *stars* make italics, [words](https://...) link out).
+#           A paragraph starting "TODO" shows greyed out, as a note to fill in.
+#   video   optional YouTube video: an id or URL, or { youtube, caption }
+#   images  optional list of pictures: a path under public/ ("/projects/x/a.jpg")
+#           or { src, alt, caption, tall } (tall = a phone screenshot)
+#   link    optional URL, shown at the end
+#   links   optional list of { text, url }, shown at the end
+#   cover   optional picture for the Projects scrapbook (else the first picture, else the video's still)
+#
+# Pictures live in public/projects/<slug>/.
 
 projects:
   - name: We Gotta Go
     type: games
-    link: https://store.steampowered.com/app/3967470/We_Gotta_Go/
+    when: 2025–2026
+    role: Co-Game Director at FuzzyBot
     about: |
-      Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+      A co-op horror comedy about racing to the only bathroom in a haunted mansion before their bowels betray them. Scavenge for items, fend off ghosts, and fight through cursed halls together in a desperate hunt for sweet relief.
 
-      Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+      I co-directed it: setting the creative vision, running design and production for a small, fast-moving team, and still building features myself in Unreal Engine.
+
+      It launched on Steam on April 14, 2026, published by Mad Mushroom.
+
+      TODO(Sam): a favourite moment, mechanic or playtest story from making it.
+    video: { youtube: gOaSZfh9V1E, caption: Launch trailer }
+    images:
+      - { src: /projects/we-gotta-go/shot-1.jpg, alt: We Gotta Go screenshot }
+      - { src: /projects/we-gotta-go/shot-2.jpg, alt: We Gotta Go screenshot }
+      - { src: /projects/we-gotta-go/shot-3.jpg, alt: We Gotta Go screenshot }
+      - { src: /projects/we-gotta-go/shot-4.jpg, alt: We Gotta Go screenshot }
+    links:
+      - { text: Steam page, url: "https://store.steampowered.com/app/3967470/We_Gotta_Go/" }
+      - { text: Release date trailer, url: "https://www.youtube.com/watch?v=mKRVnh1OAvo" }
 
   - name: "Lynked: Banner of the Spark"
     type: games
-    link: https://store.steampowered.com/app/3159570/Lynked_Banner_of_the_Spark/
+    when: 2021–2025
+    role: Gameplay Engineer, then Game Designer, then Lead Gameplay Designer at FuzzyBot
     about: |
-      Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+      A colourful co-op action RPG: battle waves of enemies with a band of rescued robot buddies, then head home and use their parts to build up a thriving town.
 
-      Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+      I joined FuzzyBot as a gameplay engineer, building networked gameplay systems in Unreal Engine 4, and grew into designing and then leading the game's core gameplay, working hands-on in C++ and Blueprints and running daily playtests.
+
+      It went into Early Access on Steam in October 2024, launched on PlayStation 5, Xbox Series X|S and PC on May 22, 2025, and was shadow-dropped on Nintendo Switch 2 and Switch during a Nintendo Direct on September 12, 2025. Published by [Dreamhaven](https://dreamhaven.com/news/lynked-banner-of-the-spark-tm-now-available-on-nintendo-switch-2-tm-and-nintendo-switch-tm).
+
+      TODO(Sam): which systems you owned (combat, buddies, town?) and something you're proud of.
+    video: { youtube: SHyCtTAld6c, caption: Nintendo Switch and Switch 2 launch trailer }
+    images:
+      - { src: /projects/lynked/shot-1.jpg, alt: Lynked screenshot }
+      - { src: /projects/lynked/shot-2.jpg, alt: Lynked screenshot }
+      - { src: /projects/lynked/shot-3.jpg, alt: Lynked screenshot }
+      - { src: /projects/lynked/shot-4.jpg, alt: Lynked screenshot }
+    links:
+      - { text: Steam page, url: "https://store.steampowered.com/app/3159570/Lynked_Banner_of_the_Spark/" }
+      - { text: lynked.gg, url: "https://lynked.gg" }
+      - { text: "FuzzyBot animation & design AMA with Andy and me", url: "https://www.youtube.com/watch?v=SosaClSlSm8" }
 
   - name: Kenta
     type: games
+    when: 2026
+    role: Solo, built with Claude
     about: |
-      Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+      A daily number puzzle of runs and straights: fill every run with a straight, with no repeats in a row or column. There's a new Mini, Classic and Jumbo every day, an archive, puzzle books that ramp up in difficulty, and a Learn tab that teaches the ideas one example at a time.
 
-      Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+      I built most of it in about a week, between late October and early November 2026, across around fifty sessions and more than eighty merged pull requests, a lot of it from my phone. A puzzle generator sits behind its own API; on top are three colour themes, a swipeable number pad, auto-notes, undo and redo, a step-by-step tutorial and hints written in plain language.
+
+      TODO(Sam): how you'd describe Kenta in your own words, and where the idea came from.
+    images:
+      - { src: /projects/kenta/welcome.jpg, alt: "Kenta's welcome screen", tall: true }
+      - { src: /projects/kenta/tutorial.jpg, alt: "The first step of Kenta's tutorial: complete the run", tall: true }
+    links:
+      - { text: Play at playkenta.com, url: "https://playkenta.com" }
 
   - name: looseleaf
     type: products
+    when: 2026
+    role: Solo, built with Claude
     about: |
-      Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+      A solve assistant for *Cain's Jawbone*, the century-old literary puzzle: a hundred pages of a murder mystery, printed out of order, and you have to put them back.
 
-      Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+      Looseleaf is a board of the pages that you drag into sections as you work out where they go, with a lot of care spent on making every drag, drop and gesture feel the same.
+
+      TODO(Sam): screenshots, and whether there's a link people can try.
 
   - name: gogowatchme
     type: products
+    when: 2026
+    role: Solo, built with Claude
     about: |
-      Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+      A live tracker so friends can watch us run the Berkeley Half Marathon: pick who you're here to watch, follow them on the map, and see their pace, splits and finish time as they come in.
 
-      Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+      I finished in 1:56:09, 23 minutes under my goal.
 
-  - name: assorted
+      TODO(Sam): anything about building it, or how it went on race day.
+    images:
+      - { src: /projects/gogowatchme/splits.jpg, alt: "My Berkeley Half splits: 1:56:09 against a 2:20:00 goal" }
+      - { src: /projects/gogowatchme/pick.jpg, alt: "GoGoWatchMe asking who you're here to watch" }
+    links:
+      - { text: gogowatchme.vercel.app, url: "https://gogowatchme.vercel.app" }
+
+  # Random: the smaller things, each with its own page.
+  - name: ChatJevPT
     type: random
+    when: 2026
     about: |
-      Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
-
-      Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+      A deliberately dim chatbot. Jev answers one letter at a time, like a Ouija board, and his intelligence levels are named Doornail, Rock, Stump and Post. Invite-only, with Y2K styling.
+    images:
+      - { src: /projects/random/chatjevpt.jpg, alt: "ChatJevPT asking: what should Jev spell out?" }
+    links:
+      - { text: chatjevpt.vercel.app, url: "https://chatjevpt.vercel.app" }
+      - { text: Code on GitHub, url: "https://github.com/samkoosh/ChatJevPT" }
 
   # Listed last so the other shapes keep their places; its shape is the crosshair.
   - name: Battlefield 2042
     type: games
     when: 2020–2021
+    role: Gameplay Software Engineer at DICE LA (EA)
     about: |
-      At DICE LA, I worked in the Frostbite engine to set up the Team Deathmatch mode in the first iteration of Battlefield Portal, and put in a laundry list of gameplay modifiers.
+      At DICE LA (now [Ripple Effect](https://www.ea.com/ea-studios/ripple-effect)), I worked in EA's [Frostbite Engine](https://www.ea.com/frostbite) to set up the Team Deathmatch mode in the first iteration of Battlefield Portal, the sandbox where players remix eras, weapons and rules into their own game modes, and put in a laundry list of gameplay modifiers that made those custom modes possible.
+
+      Battlefield 2042 launched in November 2021 on PC, PlayStation and Xbox.
 
       TODO(Sam): more about this.
+    video: { youtube: q4qWMcQfOCc, caption: Battlefield Portal official trailer }
+    links:
+      - { text: Battlefield 2042 at EA, url: "https://www.ea.com/games/battlefield/battlefield-2042" }
 
   # Listed last so the other shapes keep their places; its shape is a koala face.
   - name: Koa
     type: games
-    when: 2020
+    when: 2019–2020
+    role: USC Games, Advanced Games Project
     about: |
-      TODO(Sam): what Koa is.
+      A mobile puzzle platformer where you grow the platforms. A magic drought has shrivelled the forest, and you're its last survivor: draw to grow plants, slash to cut them, and tap to move, collecting three orbs in each level to bring the magic back.
+
+      Koa was my Advanced Games Project at USC. I pitched it in spring 2019, recruited a team across art, engineering, design, production, usability and audio, and we built it over the following year in Unity. It premiered at the USC Games Expo 2020 and came out on the iOS App Store as *Koa: Journey into Ekos*.
+
+      TODO(Sam): your role on the team, and anything you'd add. The pitch deck, prototype clips and alpha footage are in your Google Drive (the Koa folders) if you want some on this page.
+    video: { youtube: cp7efLCBDgg, caption: "Trailer, USC Games Expo 2020" }
+    links:
+      - { text: Trailer on YouTube, url: "https://www.youtube.com/watch?v=cp7efLCBDgg" }
+
+  # More random things. These have no shape of their own yet.
+  - name: CrossBlocks
+    type: random
+    when: 2026
+    about: |
+      Reinventing crossword puzzles for people who hate them: tap or drag blocks of letters into the grid to make words that answer the clues.
+    images:
+      - { src: /projects/random/crossblocks.jpg, alt: "CrossBlocks' how-to-play card", tall: true }
+    links:
+      - { text: Play the prototype, url: "https://crossblocks-webproto.vercel.app" }
+
+  - name: Paint the Diamond
+    type: random
+    when: 2026
+    about: |
+      Major League Baseball as a territory-capture game. Every fair ball paints the diamond where it lands, so each game becomes a painting, and the season becomes a map and a leaderboard of who owns the field.
+    images:
+      - { src: /projects/random/paint-the-diamond.jpg, alt: "A day of games on Paint the Diamond, each one a painted ballpark" }
+    links:
+      - { text: paint-the-diamond.vercel.app, url: "https://paint-the-diamond.vercel.app" }
+
+  - name: Time Since Dumb
+    type: random
+    when: 2026
+    about: |
+      Track the days since your last dumb moment. One button. No excuses. Reset the sign.
+    images:
+      - { src: /projects/random/timesincedumb.jpg, alt: "Time Since Dumb: incident tracking system" }
+    links:
+      - { text: timesincedumb.vercel.app, url: "https://timesincedumb.vercel.app" }
+
+  - name: Tycoon Tarot
+    type: random
+    when: 2026
+    about: |
+      A personal tarot deck where every card is a video message from a friend.
+
+  - name: Bonnie
+    type: random
+    about: |
+      Real-time vocals to visuals: it turns your voice into psychedelia.
+
+      TODO(Sam): a link or a clip.
+
+  - name: Play It Again
+    type: random
+    about: |
+      My newsletter on Substack.
+    links:
+      - { text: samkushell.substack.com, url: "https://samkushell.substack.com" }
+
+  - name: Travlr
+    type: random
+    about: |
+      Built at CodeDay LA, my first hackathon. Won Best Application.
+    links:
+      - { text: Code on GitHub, url: "https://github.com/samkoosh/CodeDayLA" }
