@@ -553,6 +553,14 @@ function renderScrap() {
   panel.hidden = false;   // laid out (still transparent) so it can be measured
 }
 let jumpTo = '';
+// In the pile, a scrap higher up sits over the row below it (which only hides that
+// row's tape and picture tops), and along a row each scrap sits over the one before,
+// so every name and date (bottom left of a scrap) stays visible.
+function stackScraps(box) {
+  [...box.querySelectorAll('.scrap')].forEach((li, n) => {
+    li.style.setProperty('--z', String((5000 - Math.round(li.offsetTop)) * 20 + n));
+  });
+}
 function scrapLayout() {
   const panel = panels.projects;
   const before = panel.style.transform;
@@ -566,6 +574,7 @@ function scrapLayout() {
       const lift = sr.height - viewFor('projects')[3] * k;
       const br = box.getBoundingClientRect();
       geo = { left: (br.left - sr.left) / k, bottom: (br.bottom - lift - sr.top) / k };
+      stackScraps(box);
     }
   } finally { panel.style.transform = before; }
   const L = layMod.LAYOUTS.spare(parts, anchors.frame, viewFor('projects'), geo);
