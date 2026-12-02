@@ -459,7 +459,7 @@ function measureCareer(box, ol, k) {
 
 const layoutFor = (p) => (p === 'career'
   ? layMod.LAYOUTS.career(parts, anchors.frame, career.companies, chosen, careerGeo())
-  : p === 'projects' ? layMod.LAYOUTS.projects(parts, anchors.frame, career.projectNames, viewFor('projects'), shownProjects())
+  : p === 'projects' ? (SCRAP ? scrapLayout() : layMod.LAYOUTS.projects(parts, anchors.frame, career.projectNames, viewFor('projects'), shownProjects()))
   : p === 'project' ? projectLayout()
   : layouts[p]);
 
@@ -489,6 +489,45 @@ function carousel(c) {
     if (e.key === 'ArrowLeft') { e.preventDefault(); to(at() - 1); }
     if (e.key === 'ArrowRight') { e.preventDefault(); to(at() + 1); }
   });
+}
+
+// Projects is a scrapbook of pictures and titles (not on the public site yet,
+// where Projects is still under construction); the parts lie under it.
+const SCRAP = !__PUBLIC__;
+function renderScrap() {
+  const panel = panels.projects;
+  let box = panel.querySelector('.scrap-box');
+  if (!box) { box = document.createElement('div'); box.className = 'scrap-box'; panel.append(box); }
+  box.innerHTML = career.scrapbookHTML(ptype, shownProjects());
+  for (const a of box.querySelectorAll('a[data-k]')) {
+    a.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;   // a new tab still works
+      e.preventDefault();
+      jumpTo = a.dataset.hash || '';
+      openProject(Number(a.dataset.k));
+    });
+  }
+  panel.hidden = false;   // laid out (still transparent) so it can be measured
+}
+let jumpTo = '';
+function scrapLayout() {
+  const panel = panels.projects;
+  const before = panel.style.transform;
+  panel.style.transform = 'none';
+  let geo = null;
+  try {
+    const box = panel.querySelector('.scrap-box');
+    if (box) {
+      const k = unit();
+      const sr = svg.getBoundingClientRect();
+      const lift = sr.height - viewFor('projects')[3] * k;
+      const br = box.getBoundingClientRect();
+      geo = { left: (br.left - sr.left) / k, bottom: (br.bottom - lift - sr.top) / k };
+    }
+  } finally { panel.style.transform = before; }
+  const L = layMod.LAYOUTS.spare(parts, anchors.frame, viewFor('projects'), geo);
+  panel.style.paddingBottom = `${(L.below * unit()).toFixed(0)}px`;
+  return L;
 }
 
 // A project's page is laid out on its own text, like Career: the shape just
@@ -538,10 +577,14 @@ function renderProject() {
   markSub();
   for (const a of box.querySelectorAll('.project-back a, .back-button')) a.addEventListener('click', (e) => { e.preventDefault(); openType(ptype); });
   for (const c of box.querySelectorAll('.carousel:not(.is-single)')) carousel(c);
+  // Opened from a scrap on the Random tab: scroll to that entry once the page is in.
+  const hash = jumpTo || decodeURIComponent(location.hash.slice(1));
+  jumpTo = '';
+  if (hash) setTimeout(() => document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 900 * PACE);
   // Room beside the title for the project's shape (the parts never scale).
   const g = layMod.glyphBox(parts, proj), k = unit();
   const h1 = box.querySelector('.project-name');
-  h1.style.paddingRight = `${((g.l + g.r) * k + 28 * k).toFixed(0)}px`;
+  h1.style.paddingRight = layMod.hasGlyph(proj) ? `${((g.l + g.r) * k + 28 * k).toFixed(0)}px` : '';
   h1.style.minHeight = `${((g.t + g.b) * k).toFixed(0)}px`;
   // A video's still turns into its player on a click.
   for (const b of box.querySelectorAll('.yt')) {
@@ -665,6 +708,7 @@ const unit = () => Math.min(1.3, room() / 400);   // pixels per drawing unit
 function viewFor(p) {
   const w = room() / unit();
   if (p === 'career') return [0, 0, Math.min(720, w), layMod.CAREER_STRIP];
+  if (p === 'projects' && SCRAP) return [0, 0, w, layMod.PROJECT_STRIP];
   if (p === 'projects') {
     const v = [0, 0, w];
     return [...v, layMod.LAYOUTS.projects(parts, anchors.frame, career.projectNames, v, shownProjects()).height];
@@ -736,6 +780,7 @@ async function go(next, href, k) {
     panels.career.hidden = false;   // laid out (still transparent) so its points can be measured
   }
   if (prev === 'career') light(null);
+  if (next === 'projects' && SCRAP) renderScrap();
   if (next === 'project') {
     renderProject();
     panels.project.hidden = false;   // laid out (still transparent) so the title can be measured
@@ -794,6 +839,7 @@ async function openType(t, push = true) {
   pageLabels.classList.remove('is-on');
   await ensureLaundry();
   viewBox(viewFor('projects'));
+  if (SCRAP) renderScrap();
   const L = layoutFor('projects');
   laundry.arrange(L.poses);
   settle = setTimeout(() => {

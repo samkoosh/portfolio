@@ -80,9 +80,42 @@ function linksHTML(p) {
   return `<ul class="project-links">${all.map((l) => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.text || linkText(l.url))}</a></li>`).join('')}</ul>`;
 }
 
+// The Projects page: a scrapbook of each project's key picture and title,
+// each one opening that project's page. The Random tab shows the smaller
+// things from "assorted", each opening that page at its entry.
+const ytStill = (v) => { const id = ytId(typeof v === 'object' && v ? v.youtube : v); return id ? `https://i.ytimg.com/vi/${id}/maxresdefault.jpg` : ''; };
+const firstImage = (p) => { const i = (p.images || [])[0]; return typeof i === 'string' ? { src: i } : i || null; };
+export const itemSlug = (name) => slugOf(name);
+export function scrapbookHTML(type, keys) {
+  const scraps = [];
+  for (const k of keys) {
+    const p = projects[k];
+    if (p.items && p.items.length) {
+      for (const it of p.items) scraps.push({ k, hash: itemSlug(it.name), name: it.name, when: it.when, line: '', img: it.image ? { src: it.image } : null });
+    } else {
+      const img = p.cover ? { src: p.cover } : firstImage(p) || (ytStill(p.video) ? { src: ytStill(p.video) } : null);
+      // A scrap with no picture is a note card: it carries the first line of the text instead.
+      const first = String(p.about || '').split(/\n\s*\n/)[0].replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/\*/g, '').trim();
+      scraps.push({ k, name: p.name, when: p.when, line: p.role || (img ? '' : first), img });
+    }
+  }
+  return `<ul class="scrapbook">${scraps.map((s, n) => `<li class="scrap${s.img ? '' : ' is-note'}${s.img && s.img.tall ? ' is-tall' : ''}" style="--tilt: ${TILTS[n % TILTS.length]}deg">
+      <a href="/projects/${esc(projects[s.k].slug)}${s.hash ? `#${esc(s.hash)}` : ''}" data-k="${s.k}"${s.hash ? ` data-hash="${esc(s.hash)}"` : ''}>
+        <span class="tape" aria-hidden="true"></span>
+        ${s.img ? `<img src="${esc(s.img.src)}" alt="" loading="lazy">` : ''}
+        <span class="scrap-label">
+          <span class="scrap-name">${esc(s.name)}</span>
+          ${s.when ? `<span class="scrap-when">${esc(s.when)}</span>` : ''}
+          ${s.line ? `<span class="scrap-line">${esc(s.line)}</span>` : ''}
+        </span>
+      </a>
+    </li>`).join('')}</ul>`;
+}
+const TILTS = [-2.2, 1.6, -0.8, 2.4, -1.6, 0.9, -2.8, 1.2];
+
 // One smaller project in a list (the "assorted" page).
 function itemHTML(it) {
-  return `<li class="project-item">
+  return `<li class="project-item" id="${esc(itemSlug(it.name))}">
       ${it.image ? `<img src="${esc(it.image)}" alt="" loading="lazy">` : ''}
       <div>
         <h2>${it.link ? `<a href="${esc(it.link)}" target="_blank" rel="noopener">${esc(it.name)}</a>` : esc(it.name)}${it.when ? ` <span class="when">${esc(it.when)}</span>` : ''}</h2>

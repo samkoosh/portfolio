@@ -294,9 +294,11 @@ function restRows(parts, id, size, put, rest, vx, vw, y0) {
 }
 
 // How far a glyph reaches from its centre: { l, r, t, b }, in drawing units.
+export const hasGlyph = (k) => k >= 0 && k < 8;   // the first eight projects have a shape; later ones don't yet
 export function glyphBox(parts, k) {
   const { id, size, torsoBaseBelow } = kit(parts);
   const box = { l: 0, r: 0, t: 0, b: 0 };
+  if (!hasGlyph(k)) return box;
   const put = (i, x, y, a = 0) => {
     const s = parts[i];
     let ex, ey;
@@ -326,12 +328,24 @@ function project(parts, frame, k, view = [10, 0, 640], geo = null) {
   const [vx, , vw] = view;
   const g = geo || { title: { x: vx + 300, y: 60 }, left: vx, bottom: 300 };
   const box = glyphBox(parts, k);
-  glyph(k, g.title.x + 28 + box.l, g.title.y + (box.t - box.b) / 2, put, id, size, torsoBaseBelow);
-  const mine = new Set(GLYPH_PARTS(id)[k]);
+  if (hasGlyph(k)) glyph(k, g.title.x + 28 + box.l, g.title.y + (box.t - box.b) / 2, put, id, size, torsoBaseBelow);
+  const mine = new Set(hasGlyph(k) ? GLYPH_PARTS(id)[k] : []);
   const rest = ALL_PARTS(id).filter((i) => !mine.has(i));
   const top = g.bottom + 56;
   const end = restRows(parts, id, size, put, rest, g.left - 12, vw - (g.left - vx), top);
   return { poses: done(), labels: [], height: PROJECT_STRIP, below: end - g.bottom };
 }
 
-export const LAYOUTS = { about, career, projects, project };
+// Projects as a scrapbook: the drawing is a strip again, and every part lies
+// end to end in rows under the scrapbook (`geo` as for a project's page).
+function spare(parts, frame, view = [10, 0, 640], geo = null) {
+  const { id, size, layout } = kit(parts);
+  const { put, done } = layout();
+  const [vx, , vw] = view;
+  const g = geo || { left: vx, bottom: 300 };
+  const top = g.bottom + 56;
+  const end = restRows(parts, id, size, put, ALL_PARTS(id), g.left - 12, vw - (g.left - vx), top);
+  return { poses: done(), labels: [], height: PROJECT_STRIP, below: end - g.bottom };
+}
+
+export const LAYOUTS = { about, career, projects, project, spare };
