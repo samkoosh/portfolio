@@ -24,6 +24,14 @@ The plain page is hand-written in `plain.html` and only lists confirmed facts.
 npm install
 npm run dev      # local preview at http://localhost:5173
 npm run build    # static output in dist/
+npm run dev:public   # the public version (what samkushell.com shows)
 ```
+
+## Two sites
+
+- **samkushell.com** is built from `main` and is public. It hides what isn't ready yet: no image placeholders on Career, and Projects says it's under construction (`__PUBLIC__` in the code).
+- **preview.samkushell.com** is built from the `preview` branch: the whole site, behind the password (`functions/_middleware.js`).
+
+New work goes to `preview` first; promote it with a pull request from `preview` into `main`.
 
 Plain Vite, no framework. Deploys to Vercel or Netlify as a static site with zero config (`vercel.json` turns on clean URLs so `/plain` works).

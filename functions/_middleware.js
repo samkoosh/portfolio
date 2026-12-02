@@ -1,11 +1,18 @@
-// A deliberately simple password gate in front of the whole site while it is
-// under construction. Cloudflare Pages runs this before every request.
+// A deliberately simple password gate. Cloudflare Pages runs this before
+// every request.
+//
+// The public site (samkushell.com, the `main` branch) is open to everyone.
+// Every other address, so the preview (preview.samkushell.com, the `preview`
+// branch) and any *.pages.dev address, stays behind the password.
 //
 // The password is not in the repo: set SITE_PASSWORD in the Cloudflare Pages
-// project (Settings > Variables and Secrets). To open the site to everyone,
-// delete this file (or the variable's check below) and redeploy.
+// project (Settings > Variables and Secrets, Preview environment). With no
+// password set, the gate stays closed.
 
 const COOKIE = 'site_gate';
+
+// Served to everyone, no password.
+const PUBLIC_HOSTS = new Set(['samkushell.com', 'www.samkushell.com']);
 
 // Served without the password, so link previews (iMessage, Slack, X...) can
 // fetch the share image.
@@ -96,15 +103,25 @@ function gate(wrong) {
   });
 }
 
+// Keep the preview out of search engines even once past the gate.
+async function hidden(next) {
+  const res = await next();
+  const out = new Response(res.body, res);
+  out.headers.set('X-Robots-Tag', 'noindex, nofollow');
+  return out;
+}
+
 export async function onRequest(context) {
   const { request, env, next } = context;
-  if (PUBLIC_PATHS.has(new URL(request.url).pathname)) return next();
+  const url = new URL(request.url);
+  if (PUBLIC_HOSTS.has(url.hostname)) return next();
+  if (PUBLIC_PATHS.has(url.pathname)) return next();
   const password = env.SITE_PASSWORD;
   // No password configured: stay closed rather than open.
   if (!password) return gate(false);
 
   const expected = await token(password);
-  if (readCookie(request, COOKIE) === expected) return next();
+  if (readCookie(request, COOKIE) === expected) return hidden(next);
 
   if (request.method === 'POST') {
     const form = await request.formData().catch(() => null);
