@@ -108,7 +108,10 @@ const firstImage = (p) => { const i = (p.images || [])[0]; return typeof i === '
 export const itemSlug = (name) => slugOf(name);
 export function scrapbookHTML(type, keys) {
   const scraps = [];
-  for (const k of keys) {
+  // `pile` (optional) sets where a project sits in the scrapbook; the file's
+  // order can't change, because it picks each project's shape.
+  const pile = (k) => projects[k].pile ?? 100 + k;
+  for (const k of [...keys].sort((a, b) => pile(a) - pile(b))) {
     const p = projects[k];
     if (p.items && p.items.length) {
       for (const it of p.items) scraps.push({ k, hash: itemSlug(it.name), name: it.name, when: it.when, line: '', img: it.image ? { src: it.image } : null });

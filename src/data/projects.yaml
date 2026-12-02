@@ -17,11 +17,13 @@
 #   link    optional URL, shown at the end
 #   links   optional list of { text, url }, shown at the end
 #   cover   optional picture for the Projects scrapbook (else the first picture, else the video's still)
+#   pile    optional place in the Projects scrapbook (lower first); the file order picks shapes, so leave it
 #
 # Pictures live in public/projects/<slug>/.
 
 projects:
   - name: We Gotta Go
+    pile: 1
     type: games
     when: 2025–2026
     role: Co-Game Director at FuzzyBot
@@ -44,6 +46,7 @@ projects:
       - { text: Release date trailer, url: "https://www.youtube.com/watch?v=mKRVnh1OAvo" }
 
   - name: "Lynked: Banner of the Spark"
+    pile: 2
     type: games
     when: 2021–2025
     role: Gameplay Engineer, then Game Designer, then Lead Gameplay Designer at FuzzyBot
@@ -67,6 +70,7 @@ projects:
       - { text: "FuzzyBot animation & design AMA with Andy and me", url: "https://www.youtube.com/watch?v=SosaClSlSm8" }
 
   - name: Kenta
+    pile: 5
     type: games
     when: 2026
     role: Solo, built with Claude
@@ -123,6 +127,7 @@ projects:
 
   # Listed last so the other shapes keep their places; its shape is the crosshair.
   - name: Battlefield 2042
+    pile: 3
     type: games
     when: 2020–2021
     role: Gameplay Software Engineer at DICE LA (EA)
@@ -138,6 +143,7 @@ projects:
 
   # Listed last so the other shapes keep their places; its shape is a koala face.
   - name: Koa
+    pile: 4
     type: games
     when: 2019–2020
     role: USC Games, Advanced Games Project
