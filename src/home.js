@@ -45,7 +45,7 @@ const stillMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matche
 const orbitAt = (now) => (stillMotion ? -Math.PI / 4 : -Math.PI / 2 + ((now * ORBIT_SPEED) % (Math.PI * 2)));
 const placeMoon = (a) => {
   orbitA = a;
-  if (fig3d && document.body.classList.contains('is-3d')) fig3d.setOrbit(a);
+  if (fig3d && (document.body.classList.contains('is-3d') || document.body.classList.contains('is-moving'))) fig3d.setOrbit(a);
   moon.setAttribute('cx', (ox + oR * Math.cos(a)).toFixed(2));
   moon.setAttribute('cy', (oy + oR * Math.sin(a)).toFixed(2));
   placeOuter(-a);
@@ -302,6 +302,7 @@ async function start3D() {
     if (laundry) fig3d.setPose(laundry.poses);
     fig3d.setOrbit(orbitA);
     fig3d.setView(0, 0);
+    if (page !== 'home') fig3d.setCircle(false, true);
     mode = '3d';
     if (page === 'home') document.body.classList.add('is-3d');
   } catch {
@@ -310,13 +311,13 @@ async function start3D() {
 }
 // Any transition (and leaving home): turn the model back to face front, then hand over to the
 // flat drawing (they match exactly from the front, so the swap is invisible).
-function toFront() {
+function toFront(over) {
   return new Promise((done) => {
     cancelAnimationFrame(anim);   // stop any coasting
     trick.later();
     const off = fig3d ? fig3d.offFront() : 0;
     if (off < 1e-4) { done(); return; }
-    const ms = 600 * PACE * Math.min(1, off / 1.2 + 0.4);
+    const ms = over || 600 * PACE * Math.min(1, off / 1.2 + 0.4);
     const at = fig3d.toFrontFrom();
     const t0 = performance.now();
     const step = (now) => {
@@ -366,11 +367,42 @@ async function ensureLaundry() {
   career = car;
   restMod = rest;
   laundry = createLaundry(parts, anchors.frame, applyPoses, orbitAt,
-    () => (fig3d && document.body.classList.contains('is-3d') ? fig3d.down() : [0, 1]));
+    () => (fig3d && document.body.classList.contains('is-3d') ? fig3d.down() : [0, 1]), onGlide);
   nameTargets = name.nameTargets(parts, anchors.frame);
   layouts = {
   };
   window.__laundry = laundry;
+}
+
+// While the parts move from one place to another, the 3D model stands in for
+// the flat drawing, so they can be seen to twist on the way (laundry.js). Once
+// they've settled and he faces front again, the drawing takes back over: from
+// the front, with every part lying flat, the two match exactly.
+let gliding = false;
+let awaitingGlide = false;   // leaving home: the model is up, the parts set off shortly
+function moving(on) {
+  if (!fig3d || document.body.classList.contains('is-moving') === on) return;
+  fig3d.setWide(on);
+  // The swap is instant both ways (no cross-fade, which would dim the lines).
+  document.body.classList.add('is-snap');
+  document.body.classList.toggle('is-moving', on);
+  requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove('is-snap')));
+}
+function onGlide(what) {
+  gliding = what === 'start';
+  awaitingGlide = false;
+  if (mode !== '3d' || !fig3d) return;
+  if (gliding) { lit3d(); moving(true); }
+  else flatAgain();
+}
+function flatAgain() {
+  if (gliding || awaitingGlide || !fig3d) return;
+  if (page !== 'home' && fig3d.offFront() > 1e-4) return;
+  moving(false);
+}
+// The 3D parts take the same red as the drawing's: the heart, and Career's chosen point.
+function lit3d() {
+  fig3d?.setLit(parts.map((s) => s.el.classList.contains('is-lit')), page === 'career');
 }
 
 // Marks the page while the parts are away from the man.
@@ -727,6 +759,7 @@ function choose(k) {
 // The selected company's circle fills in.
 function light(L) {
   parts.forEach((s, i) => s.el.classList.toggle('is-lit', !!L?.lit?.includes(i)));
+  lit3d();
 }
 function renderJobs() {
   const box = document.getElementById('career-detail');
@@ -821,13 +854,22 @@ async function go(next, href, k) {
   if (prev === 'home') {
     // Home's text shares the stage with the figure, so the layout waits for
     // it to finish fading, while the model turns back to face front.
+    // He doesn't stop to face front first (Sam): he turns back to the front
+    // while the parts are already on their way, from wherever he was.
     drag = null;
-    await Promise.all([mode === '3d' ? toFront() : null, new Promise((r) => setTimeout(r, FADE))]);
-    if (page !== next) return;   // another click came in meanwhile
+    if (mode === '3d') {
+      moving(true);
+      awaitingGlide = true;
+      fig3d.setCircle(false);
+      toFront(FADE + 1400 * PACE).then(flatAgain);
+    }
+    await new Promise((r) => setTimeout(r, FADE));
+    if (page !== next) { awaitingGlide = false; return; }   // another click came in meanwhile
     panels.home.hidden = true;
     document.body.classList.remove('is-3d');
   }
   markNav();
+  if (next !== 'home') document.body.classList.remove('is-3d');   // also after a quick hop through home
   await ensureLaundry();
   viewBox(viewFor(next));
   if (next === 'career') {
@@ -841,10 +883,16 @@ async function go(next, href, k) {
     panels.project.hidden = false;   // laid out (still transparent) so the title can be measured
   }
   if (next === 'home') {
+    if (mode === '3d') {
+      // The 3D model carries the parts home, and its circle fades back in round them.
+      fig3d.setCircle(true);
+      moving(true);
+      document.body.classList.add('is-3d');
+      lit3d();
+    }
     if (prev !== 'home') goHome();
+    flatAgain();   // nothing to carry home (they were already there)
     showPanel('home');
-    // Back to 3D once the drawing has its circle again.
-    setTimeout(() => { if (page === 'home' && mode === '3d') document.body.classList.add('is-3d'); }, 900 * PACE);
     return;
   }
   const L = layoutFor(next);
