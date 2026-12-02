@@ -475,6 +475,17 @@ function renderProject() {
   ptype = String(career.projects[proj].type || 'random').toLowerCase();   // its tab, even when opened by its link
   markSub();
   box.querySelector('.project-back a').addEventListener('click', (e) => { e.preventDefault(); openType(ptype); });
+  // A video's still turns into its player on a click.
+  for (const b of box.querySelectorAll('.yt')) {
+    b.addEventListener('click', () => {
+      const f = document.createElement('iframe');
+      f.src = `https://www.youtube-nocookie.com/embed/${b.dataset.yt}?autoplay=1&rel=0`;
+      f.title = b.getAttribute('aria-label') || 'Video';
+      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      f.allowFullscreen = true;
+      b.replaceWith(f);
+    }, { once: true });
+  }
 }
 
 function drawLabels(L) {

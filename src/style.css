@@ -498,3 +498,45 @@ body[data-page="career"] #figure .part-heart:not(.is-lit) { fill: var(--paper); 
 }
 /* Home: the About text sits level with the man (Sam), not hung from the top. */
 @media (min-width: 761px) { body[data-page="home"] .home-stage .home-about { align-self: center; } }
+
+/* A project's page: role, video, pictures, links, and the smaller things on "assorted".
+   Pictures sit in greyscale with the rest of the site and show their colour on hover. */
+.project-role { font: 15px var(--mono); margin: 0 0 18px; }
+.project-page p a { text-decoration-line: underline; }
+.project-video { margin: 24px 0; border: 3px solid var(--ink); aspect-ratio: 16 / 9; background: var(--ink); }
+.project-video .yt, .project-video iframe { display: block; width: 100%; height: 100%; border: 0; padding: 0; background: none; cursor: pointer; position: relative; }
+.project-video figcaption { font: 12px var(--mono); color: var(--ink-2); margin-top: 6px; }
+.project-video:has(figcaption) { aspect-ratio: auto; background: none; border: 0; }
+.project-video:has(figcaption) .yt, .project-video:has(figcaption) iframe { aspect-ratio: 16 / 9; height: auto; border: 3px solid var(--ink); background: var(--ink); }
+.yt img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.yt-play { position: absolute; left: 50%; top: 50%; width: 72px; height: 72px; margin: -36px 0 0 -36px; border-radius: 50%; background: var(--paper); border: 3px solid var(--ink); }
+.yt-play::after { content: ""; position: absolute; left: 27px; top: 20px; border-style: solid; border-width: 13px 0 13px 22px; border-color: transparent transparent transparent var(--ink); }
+.yt:hover .yt-play, .yt:focus-visible .yt-play { background: var(--ink); }
+.yt:hover .yt-play::after, .yt:focus-visible .yt-play::after { border-left-color: var(--paper); }
+.project-images { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 24px 0; }
+.project-images figure { margin: 0; }
+.project-images figure:first-child:not(.tall) { grid-column: 1 / -1; }
+.project-images figure.tall { max-width: 300px; }
+.project-images img, .project-item img, .yt img { filter: grayscale(1); transition: filter 0.3s; }
+.project-images img { display: block; width: 100%; height: auto; border: 3px solid var(--ink); }
+.project-images img:hover, .project-item:hover img, .yt:hover img, .yt:focus-visible img { filter: none; }
+.project-images figcaption { font: 12px var(--mono); color: var(--ink-2); margin-top: 6px; }
+.plain .project-links { list-style: none; padding: 0; margin: 20px 0 0; display: flex; flex-wrap: wrap; gap: 8px 20px; font: 14px var(--mono); }
+.project-links a::after { content: " \2197"; }
+.plain .project-items { list-style: none; padding: 0; margin: 28px 0 0; }
+.project-item { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 20px; padding: 18px 0; border-top: 3px solid var(--ink); }
+.project-item:not(:has(img)) { grid-template-columns: minmax(0, 1fr); }
+.project-item img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: top; border: 3px solid var(--ink); display: block; }
+.project-item h2 { font-size: 20px; text-transform: uppercase; letter-spacing: 0.03em; margin: 0 0 6px; border: 0; padding: 0; }
+.project-item h2 a::after { content: " \2197"; font-size: 14px; }
+.project-item .when { font: 400 13px var(--mono); color: var(--ink-2); text-transform: none; letter-spacing: 0; margin-left: 6px; }
+.project-item p { margin: 0 0 8px; }
+@media (max-width: 560px) {
+  .project-images { grid-template-columns: minmax(0, 1fr); }
+  .project-images figure.tall { max-width: 260px; }
+  .project-item { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .project-item img { max-width: 320px; }
+}
+.project-page p.todo { color: var(--ink-2); font: italic 14px var(--mono); }
+.yt img { aspect-ratio: 16 / 9; height: auto; }   /* crops the letterbox off YouTube's 4:3 stills */
+.project-images:has(.tall) { grid-template-columns: repeat(auto-fill, minmax(0, 260px)); }
