@@ -536,8 +536,15 @@ body[data-page="career"] #figure .part-heart:not(.is-lit) { fill: var(--paper); 
 .yt:hover .yt-play, .yt:focus-visible .yt-play { background: var(--ink); }
 .yt:hover .yt-play::after, .yt:focus-visible .yt-play::after { border-left-color: var(--paper); }
 
-.plain .project-links { list-style: none; padding: 0; margin: 20px 0 0; display: flex; flex-wrap: wrap; gap: 8px 20px; font: 14px var(--mono); }
+.plain .project-links { list-style: none; padding: 0; margin: 20px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; font: 14px var(--mono); }
 .project-links a::after { content: " \2197"; }
+/* A link to a known site (Steam, YouTube...) is a chip with that site's mark. */
+.project-links li.is-brand a { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; border: 3px solid var(--ink); padding: 6px 12px 6px 8px; box-shadow: 3px 3px 0 var(--ink); background: var(--paper); color: var(--ink); }
+.project-links li.is-brand a span { text-decoration: underline; text-underline-offset: 3px; }
+.link-mark { width: 22px; height: 22px; flex: 0 0 auto; fill: var(--brand, currentColor); }
+.project-links li.is-brand a:hover, .project-links li.is-brand a:focus-visible { background: var(--ink); color: var(--paper); }
+.project-links li.is-brand a:hover .link-mark, .project-links li.is-brand a:focus-visible .link-mark { fill: var(--paper); }
+.project-links li.is-brand a:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
 .plain .project-items { list-style: none; padding: 0; margin: 28px 0 0; }
 .project-item { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 20px; padding: 18px 0; border-top: 3px solid var(--ink); }
 .project-item:not(:has(img)) { grid-template-columns: minmax(0, 1fr); }
