@@ -96,7 +96,7 @@ export function scrapbookHTML(type, keys) {
       const img = p.cover ? { src: p.cover } : firstImage(p) || (ytStill(p.video) ? { src: ytStill(p.video) } : null);
       // A scrap with no picture is a note card: it carries the first line of the text instead.
       const first = String(p.about || '').split(/\n\s*\n/)[0].replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/\*/g, '').trim();
-      scraps.push({ k, name: p.name, when: p.when, line: p.role || (img ? '' : first), img });
+      scraps.push({ k, name: p.name, when: p.when, line: img ? '' : first, img });
     }
   }
   // Every few scraps one is wide (pictures only), so the sizes vary but a tab still fits on a screen.
