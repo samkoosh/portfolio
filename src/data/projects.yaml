@@ -208,3 +208,19 @@ projects:
       Built at CodeDay LA, my first hackathon. Won Best Application.
     links:
       - { text: Code on GitHub, url: "https://github.com/samkoosh/CodeDayLA" }
+
+  - name: Cloaked
+    type: products
+    when: 2026–now
+    role: AI Product Engineer (contract) at Cloaked
+    cover: /projects/cloaked/home.jpg
+    about: |
+      [Cloaked](https://www.cloaked.com/) is a consumer privacy app: it finds where your personal data has leaked and helps you clean it up and keep it private.
+
+      I'm helping make those powerful privacy tools feel simple for everyday people, using my game design background to help the product teams focus on onboarding, feedback and feel, including gamified features for the free tier of the app.
+
+      Day to day, I use agentic workflows to design, build and ship user-facing features, data-driven experiments and prototypes across iOS, Android and Web. I'm also helping to shape the Product Engineering agentic development pipeline with skills and tooling.
+
+      TODO(Sam): which features or experiments you can talk about publicly, plus any screenshots.
+    links:
+      - { text: cloaked.com, url: "https://www.cloaked.com/" }
