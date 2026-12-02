@@ -577,6 +577,18 @@ body[data-page="career"] #figure .part-heart:not(.is-lit) { fill: var(--paper); 
 .carousel-count { font: 13px var(--mono); order: 4; min-width: 44px; text-align: right; }
 .project-item:hover img, .yt:hover img, .yt:focus-visible img { filter: none; }
 .carousel.is-tall { max-width: 420px; }
+.slide.is-video { background: var(--ink); }
+.slide .yt, .slide iframe { display: block; width: 100%; height: 100%; border: 0; padding: 0; background: none; cursor: pointer; position: relative; }
+.slide .yt img { height: 100%; aspect-ratio: auto; }
+
+/* A project page: the carousel on the left, the words on the right. */
+@media (min-width: 861px) {
+  .project-body { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 44px; align-items: start; }
+  .project-media { position: sticky; top: 16px; }
+  .project-media .carousel { margin-top: 0; }
+  .project-text > :first-child { margin-top: 0; }
+  .project-media .carousel.is-tall { margin: 0 auto; max-width: 340px; }
+}
 .carousel.is-tall .slide { aspect-ratio: 3 / 4; }
 
 /* Projects: a scrapbook. Each project is a picture taped to the page, a little
