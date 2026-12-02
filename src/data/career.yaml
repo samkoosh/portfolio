@@ -8,7 +8,7 @@
 #   when      shown under the title, any text ("2021–2026", "2018")
 #   role      optional longer line about the role, shown in the details
 #   details   a few sentences (plain text; blank lines start new paragraphs,
-#             *stars* make italics)
+#             *stars* make italics, [words](https://...) link out)
 #   projects  optional list of project slugs (from projects.yaml); shown as
 #             "More specifics here" links to those project pages
 #   link      optional URL, shown as a link in the details
@@ -24,7 +24,7 @@ companies:
 
       At FuseFX, a post-production and VFX house, I built a VR camera system to let directors “physically” film digital environments.
 
-      At USC’s Creative Media & Behavioral Health Center (CMBHC), I built a medical VR application to help train people with Parkinson’s how to walk safely in crowded city streets.
+      At USC’s [Creative Media & Behavioral Health Center](https://cmbhc.usc.edu/) (CMBHC), I built a medical VR application to help train people with Parkinson’s how to walk safely in crowded city streets.
 
       At 20/20 XR (now BabyRage Games), I built a modular enemy AI system in Unity for the studio's first game.
 
@@ -34,7 +34,7 @@ companies:
     title: Gameplay Software Engineer
     when: 2020–2021
     details: |
-      I worked at DICE LA (now Ripple Effect) as a Software Engineer on Battlefield 2042 and a secret incubation project, all in EA’s proprietary Frostbite Engine.
+      I worked at DICE LA (now [Ripple Effect](https://www.ea.com/ea-studios/ripple-effect)) as a Software Engineer on [Battlefield 2042](https://www.ea.com/games/battlefield/battlefield-2042) and a secret incubation project, all in EA’s proprietary [Frostbite Engine](https://www.ea.com/frostbite).
 
       On Battlefield 2042, I set up the Team Deathmatch mode in the first iteration of Battlefield Portal, and implemented a laundry list of gameplay modifiers to enable UGC game modes.
 
@@ -45,7 +45,7 @@ companies:
     title: Co-Game Director
     when: 2021–2026
     details: |
-      I was at FuzzyBot for 5 years and shipped 2 co-op games from zero to one: *Lynked: Banner of the Spark* (PS5, Xbox, NS2, Steam) as Lead Gameplay Designer and *We Gotta Go* (Steam) as Co-Game Director.
+      I was at FuzzyBot for 5 years and shipped 2 co-op games from zero to one: [*Lynked: Banner of the Spark*](https://store.steampowered.com/app/3159570/Lynked_Banner_of_the_Spark/) (PS5, Xbox, NS2, Steam) as Lead Gameplay Designer and [*We Gotta Go*](https://store.steampowered.com/app/3967470/We_Gotta_Go/) (Steam) as Co-Game Director.
 
       I designed and implemented systems, features, and content in Unreal Engine 4 and C++, and coordinated our design, art, animation, engineering, and audio teams to make fun stuff.
     projects: [lynked-banner-of-the-spark, we-gotta-go]
@@ -54,7 +54,7 @@ companies:
     title: AI Product Engineer (contract)
     when: 2026–now
     details: |
-      I'm currently working with Cloaked, making powerful privacy tools feel simple for everyday people, using my game design background to help Cloaked’s product teams focus on onboarding, feedback, and feel.
+      I'm currently working with [Cloaked](https://www.cloaked.com/), making powerful privacy tools feel simple for everyday people, using my game design background to help Cloaked’s product teams focus on onboarding, feedback, and feel.
 
       Day to day, I use agentic workflows to design, build, and ship user-facing features, data-driven experiments, and prototypes across iOS, Android, and Web.
 

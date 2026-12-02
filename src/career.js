@@ -17,15 +17,65 @@ export const projectsOfType = (t) => projects.map((p, k) => (String(p.type || 'r
 // A link's text: "Steam page" for a Steam store link, else the address without https://.
 const linkText = (u) => (/store\.steampowered\.com/.test(u) ? 'Steam page' : u.replace(/^https?:\/\//, '').replace(/\/$/, ''));
 
-// One project's own page: its name, dates, a few paragraphs and a link.
+// One project's own page: name, dates, role, a few paragraphs, a video,
+// pictures, links out, and (for "assorted") a list of smaller things.
 export function projectHTML(p) {
-  const paras = String(p.about || '').split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean);
   return `
     <h1 class="project-name">${esc(p.name)}</h1>
     ${p.when ? `<p class="project-when">${esc(p.when)}</p>` : ''}
-    ${paras.map((t) => `<p${todo(t) ? ' class="todo"' : ''}>${esc(t)}</p>`).join('')}
-    ${p.link ? `<p><a href="${esc(p.link)}">${esc(linkText(p.link))}</a></p>` : ''}
+    ${p.role ? `<p class="project-role">${rich(p.role)}</p>` : ''}
+    ${parasHTML(p.about)}
+    ${videoHTML(p.video, p.name)}
+    ${imagesHTML(p.images)}
+    ${linksHTML(p)}
+    ${(p.items || []).length ? `<ul class="project-items">${p.items.map(itemHTML).join('')}</ul>` : ''}
     <p class="project-back"><a href="/projects">All projects</a></p>`;
+}
+
+const parasHTML = (t) => String(t || '').split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean)
+  .map((x) => `<p${todo(x) ? ' class="todo"' : ''}>${rich(x)}</p>`).join('');
+
+// A YouTube video: its still and a play button; the player only loads on a click.
+const ytId = (v) => String(v || '').match(/(?:v=|youtu\.be\/|embed\/)?([\w-]{11})(?:$|[?&#])/)?.[1];
+function videoHTML(v, name) {
+  const id = ytId(typeof v === 'object' && v ? v.youtube : v);
+  if (!id) return '';
+  const cap = typeof v === 'object' && v.caption ? v.caption : '';
+  return `<figure class="project-video">
+      <button type="button" class="yt" data-yt="${esc(id)}" aria-label="Play video${cap ? `: ${esc(cap)}` : ''}">
+        <img src="https://i.ytimg.com/vi/${esc(id)}/hqdefault.jpg" alt="" loading="lazy">
+        <span class="yt-play" aria-hidden="true"></span>
+      </button>
+      ${cap ? `<figcaption>${rich(cap)}</figcaption>` : ''}
+    </figure>`;
+}
+
+// Pictures: a list of paths (under public/) or { src, alt, caption, tall }.
+function imagesHTML(list) {
+  const imgs = (list || []).map((i) => (typeof i === 'string' ? { src: i } : i)).filter((i) => i && i.src);
+  if (!imgs.length) return '';
+  return `<div class="project-images">${imgs.map((i) => `<figure${i.tall ? ' class="tall"' : ''}>
+      <img src="${esc(i.src)}" alt="${esc(i.alt || '')}" loading="lazy">
+      ${i.caption ? `<figcaption>${rich(i.caption)}</figcaption>` : ''}
+    </figure>`).join('')}</div>`;
+}
+
+// Links out: `link` (one URL) and/or `links` (a list of { text, url }).
+function linksHTML(p) {
+  const all = [...(p.link ? [{ url: p.link }] : []), ...(p.links || [])].filter((l) => l && l.url);
+  if (!all.length) return '';
+  return `<ul class="project-links">${all.map((l) => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.text || linkText(l.url))}</a></li>`).join('')}</ul>`;
+}
+
+// One smaller project in a list (the "assorted" page).
+function itemHTML(it) {
+  return `<li class="project-item">
+      ${it.image ? `<img src="${esc(it.image)}" alt="" loading="lazy">` : ''}
+      <div>
+        <h2>${it.link ? `<a href="${esc(it.link)}" target="_blank" rel="noopener">${esc(it.name)}</a>` : esc(it.name)}${it.when ? ` <span class="when">${esc(it.when)}</span>` : ''}</h2>
+        ${parasHTML(it.about)}
+      </div>
+    </li>`;
 }
 
 const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -62,7 +112,10 @@ export function listHTML(open) {
 }
 
 // Plain text with *stars* for italics.
-const rich = (t) => esc(t).replace(/\*([^*]+)\*/g, '<em>$1</em>');
+// [text](https://...) makes an outside link, opened in a new tab.
+const rich = (t) => esc(t)
+  .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+  .replace(/\*([^*]+)\*/g, '<em>$1</em>');
 
 function contentHTML(c) {
   const paras = String(c.details || '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
