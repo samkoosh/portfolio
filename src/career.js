@@ -52,14 +52,25 @@ function videoHTML(v, name) {
     </figure>`;
 }
 
-// Pictures: a list of paths (under public/) or { src, alt, caption, tall }.
+// Pictures: a list of paths (under public/) or { src, alt, caption, tall },
+// shown one at a time in a carousel (swipe, the arrows, the dots or the arrow keys).
 function imagesHTML(list) {
   const imgs = (list || []).map((i) => (typeof i === 'string' ? { src: i } : i)).filter((i) => i && i.src);
   if (!imgs.length) return '';
-  return `<div class="project-images">${imgs.map((i) => `<figure${i.tall ? ' class="tall"' : ''}>
-      <img src="${esc(i.src)}" alt="${esc(i.alt || '')}" loading="lazy">
-      ${i.caption ? `<figcaption>${rich(i.caption)}</figcaption>` : ''}
-    </figure>`).join('')}</div>`;
+  const many = imgs.length > 1;
+  const tall = imgs.every((i) => i.tall);   // all phone screenshots: a taller window
+  return `<section class="carousel${many ? '' : ' is-single'}${tall ? ' is-tall' : ''}" aria-roledescription="carousel" aria-label="Pictures">
+      <div class="carousel-track" tabindex="0">${imgs.map((i, n) => `<figure class="slide${i.tall ? ' tall' : ''}" aria-roledescription="slide" aria-label="${n + 1} of ${imgs.length}">
+        <img src="${esc(i.src)}" alt="${esc(i.alt || '')}"${n ? ' loading="lazy"' : ''}>
+        ${i.caption ? `<figcaption>${rich(i.caption)}</figcaption>` : ''}
+      </figure>`).join('')}</div>
+      ${many ? `<div class="carousel-bar">
+        <button type="button" class="carousel-prev" aria-label="Previous picture"></button>
+        <span class="carousel-dots">${imgs.map((_, n) => `<button type="button" class="carousel-dot" aria-label="Picture ${n + 1}"${n ? '' : ' aria-current="true"'}></button>`).join('')}</span>
+        <span class="carousel-count" aria-live="polite">1 / ${imgs.length}</span>
+        <button type="button" class="carousel-next" aria-label="Next picture"></button>
+      </div>` : ''}
+    </section>`;
 }
 
 // Links out: `link` (one URL) and/or `links` (a list of { text, url }).
