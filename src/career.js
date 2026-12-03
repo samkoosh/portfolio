@@ -149,7 +149,7 @@ export function scrapbookHTML(type, keys) {
     }
   }
   // Every few scraps one is wide (pictures only), so the sizes vary but a tab still fits on a screen.
-  return `<ul class="scrapbook">${scraps.map((s, n) => `<li class="scrap${s.img ? '' : ' is-note'}${s.img && s.img.tall ? ' is-tall' : ''}" style="--tilt: ${TILTS[n % TILTS.length]}deg; --ox: ${NUDGE[n % NUDGE.length][0]}%; --oy: ${NUDGE[n % NUDGE.length][1]}%; --s: ${SCALES[n % SCALES.length]}">
+  return `<ul class="scrapbook">${scraps.map((s, n) => `<li class="scrap${s.img ? '' : ' is-note'}${s.img && s.img.tall ? ' is-tall' : ''}" style="--tilt: ${TILTS[n % TILTS.length]}deg; --s: ${SCALES[n % SCALES.length]}">
       <a href="/projects/${esc(projects[s.k].slug)}${s.hash ? `#${esc(s.hash)}` : ''}" data-k="${s.k}"${s.hash ? ` data-hash="${esc(s.hash)}"` : ''}>
         <span class="tape" aria-hidden="true"></span>
         ${s.img ? `<img src="${esc(s.img.src)}" alt="" loading="lazy">` : ''}
@@ -165,8 +165,6 @@ const TILTS = [-3.5, 2.5, -1.2, 4.5, -2.6, 1.4, -5, 3.4, -0.8, 5];   // degrees,
 // On desktop the scraps overlap a little, so the page reads as a pile; these scatter them.
 // Every scrap is the same shape; on desktop each is a touch bigger or smaller.
 const SCALES = [1.02, 0.98, 1, 0.99, 1.03, 0.97, 1.01, 0.99, 0.98];
-// Each scrap starts on a regular grid, then moves at most 3% of its size off its spot.
-const NUDGE = [[1.5, 1], [-2.5, 3], [2, -1.5], [-1, 2.5], [3, 0], [-2, 1.5], [0.5, -2.5], [-3, 1], [2.5, 2.5], [-1, -1.5]];
 
 // One smaller project in a list (the "assorted" page).
 function itemHTML(it) {
