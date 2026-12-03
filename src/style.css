@@ -617,21 +617,18 @@ body[data-page="career"] #figure .part-heart:not(.is-lit) { fill: var(--paper); 
 @media (min-width: 621px) {
   /* A pile: scraps overlap their neighbours a little and sit at scattered angles. */
   .scrapbook { gap: 0; padding: 24px 30px 40px; max-width: 860px; margin: 0 auto; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
-  .scrap { margin: -10px -16px; z-index: var(--z, 1); transform: translate(var(--dx, 0px), var(--dy, 0px)) rotate(calc(var(--tilt, 0deg) * 2.2)); }
-  .scrap:hover, .scrap:focus-within { z-index: 999999; transform: translate(var(--dx, 0px), calc(var(--dy, 0px) - 6px)) rotate(0deg) scale(1.04); }
+  .scrap { margin: -10px -8px; z-index: var(--z, 1); transform: translate(var(--dx, 0px), var(--dy, 0px)) rotate(calc(var(--tilt, 0deg) * 2.2)) scale(var(--s, 1)); }
+  .scrap:hover, .scrap:focus-within { z-index: 999999; transform: translate(var(--dx, 0px), calc(var(--dy, 0px) - 6px)) rotate(0deg) scale(calc(var(--s, 1) * 1.04)); }
 }
-.scrap.is-wide { grid-column: span 2; }
-.scrap a { display: block; position: relative; background: var(--paper); border: 3px solid var(--ink); padding: 8px 8px 0; box-shadow: 5px 5px 0 var(--ink); text-decoration: none; color: var(--ink); }
-.scrap img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transition: filter 0.3s; border: 2px solid var(--ink); box-sizing: border-box; background: var(--paper-2); }
-.scrap.is-wide img { aspect-ratio: 16 / 7; }
+.scrap a { display: flex; flex-direction: column; aspect-ratio: 1 / 1; box-sizing: border-box; overflow: hidden; position: relative; background: var(--paper); border: 3px solid var(--ink); padding: 8px 8px 0; box-shadow: 5px 5px 0 var(--ink); text-decoration: none; color: var(--ink); }
+.scrap img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transition: filter 0.3s; border: 2px solid var(--ink); box-sizing: border-box; background: var(--paper-2); flex: none; }
 .scrap.is-tall img { object-fit: contain; }
 .scrap-label { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; padding: 8px 2px 10px; }
 .scrap-name { font: 800 14px var(--sans); text-transform: uppercase; letter-spacing: 0.02em; line-height: 1.05; }
-.scrap.is-wide .scrap-name { font-size: 18px; }
 .scrap-when { font: 11px var(--mono); color: var(--ink-2); }
 .scrap-line { flex-basis: 100%; font: 11px var(--mono); color: var(--ink-2); line-height: 1.35; }
 .tape { position: absolute; top: -12px; left: 50%; width: 72px; height: 22px; margin-left: -36px; background: rgba(0, 0, 0, 0.14); border-left: 2px dashed rgba(0, 0, 0, 0.25); border-right: 2px dashed rgba(0, 0, 0, 0.25); transform: rotate(calc(var(--tilt, 0deg) * -2)); }
-.scrap.is-note a { min-height: 170px; background: repeating-linear-gradient(var(--paper) 0 25px, var(--paper-2) 25px 27px); display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; }
+.scrap.is-note a { background: repeating-linear-gradient(var(--paper) 0 25px, var(--paper-2) 25px 27px); justify-content: flex-end; }
 .scrap.is-note .scrap-name { font-size: 18px; }
 .scrap.is-note .scrap-line { font-size: 12px; color: var(--ink); line-height: 1.45; }
 @media (max-width: 620px) { .scrap:hover, .scrap:focus-within { transform: rotate(0deg) translateY(-4px); z-index: 9; } }
@@ -640,10 +637,7 @@ body[data-page="career"] #figure .part-heart:not(.is-lit) { fill: var(--paper); 
 @media (max-width: 620px) {
   .scrapbook { grid-template-columns: minmax(0, 1fr); gap: 30px; padding: 0 6px; }
   .scrap { --tilt-sm: calc(var(--tilt, 0deg) * 0.5); transform: rotate(var(--tilt-sm)); }
-  .scrap.is-wide { grid-column: auto; }
-  .scrap.is-wide img { aspect-ratio: 16 / 9; }
   .scrap img { aspect-ratio: 16 / 9; }
-  .scrap.is-tall img { aspect-ratio: 4 / 3; }
-  .scrap.is-note a { min-height: 120px; }
-  .scrap-name, .scrap.is-wide .scrap-name, .scrap.is-note .scrap-name { font-size: 17px; }
+  .scrap a { aspect-ratio: 7 / 5; }
+  .scrap-name, .scrap.is-note .scrap-name { font-size: 17px; }
 }
