@@ -28,20 +28,20 @@ projects:
     when: 2025–2026
     role: Co-Game Director at FuzzyBot
     about: |
-      We Gotta Go is a co-op horror comedy about finding the bathroom in a haunted house before ghosts scare the s**t out of you… literally. I pitched, co-directed, and launched WGG at Fuzzybot as a fast follow to our first game, Lynked. WGG went viral organically, getting 10’s of millions of hits across Tiktok, Twitch, and Instagram, and ended up launching with 350k+ wishlists.
+      We Gotta Go is a co-op horror comedy about finding the bathroom in a haunted house before ghosts scare the s**t out of you… literally. I pitched, co-directed, and launched WGG at FuzzyBot as a fast follow to our first game, Lynked. WGG went viral organically, getting tens of millions of hits across TikTok, Twitch, and Instagram, and ended up launching with 350k+ wishlists.
 
       Coming off the launch of Lynked, which took over 4 years to build, I was becoming very interested in building quickly with small teams on low budgets. I broke down the keys to success of games in the space, mainly focusing on:
       1. Starting with a concept that markets itself
       2. Creating a clear, unique fantasy that allows players to play-act
-      3. Designing gameplay to lean into a group’s dynamics instead of trying to shape them ourselves.
+      3. Designing gameplay to lean into a group’s dynamics instead of trying to shape them ourselves
 
-      We Gotta Go was a perfect vessel for all three points from a design perspective. I worked closely with our art director as he hand-crafted an amazing, hilarious visual style reminscent of Courage the Cowardly Dog and Gravity Falls, and passed his assets to early versions of MidJourney to help create animation concepts for our gameplay team to reference.
+      We Gotta Go was a perfect vessel for all three points from a design perspective. I worked closely with our art director as he hand-crafted an amazing, hilarious visual style reminiscent of Courage the Cowardly Dog and Gravity Falls, and passed his assets to early versions of Midjourney to help create animation concepts for our gameplay team to reference.
 
       Outside of creative direction and coordination work, I worked directly on design + networked implementation of:
       * Dungeon and level structure
       * Health & stamina system
-      * Power up systems
-      * Special Items
+      * Power-up systems
+      * Special items
       * Special puzzle rooms
       * Editor optimization
       * Tooling passes for economy and gameplay
