@@ -28,13 +28,23 @@ projects:
     when: 2025–2026
     role: Co-Game Director at FuzzyBot
     about: |
-      A co-op horror comedy about racing to the only bathroom in a haunted mansion before their bowels betray them. Scavenge for items, fend off ghosts, and fight through cursed halls together in a desperate hunt for sweet relief.
+      We Gotta Go is a co-op horror comedy about finding the bathroom in a haunted house before ghosts scare the s**t out of you… literally. I pitched, co-directed, and launched WGG at Fuzzybot as a fast follow to our first game, Lynked. WGG went viral organically, getting 10’s of millions of hits across Tiktok, Twitch, and Instagram, and ended up launching with 350k+ wishlists.
 
-      I co-directed it: setting the creative vision, running design and production for a small, fast-moving team, and still building features myself in Unreal Engine.
+      Coming off the launch of Lynked, which took over 4 years to build, I was becoming very interested in building quickly with small teams on low budgets. I broke down the keys to success of games in the space, mainly focusing on:
+      1. Starting with a concept that markets itself
+      2. Creating a clear, unique fantasy that allows players to play-act
+      3. Designing gameplay to lean into a group’s dynamics instead of trying to shape them ourselves.
 
-      It launched on Steam on April 14, 2026, published by Mad Mushroom.
+      We Gotta Go was a perfect vessel for all three points from a design perspective. I worked closely with our art director as he hand-crafted an amazing, hilarious visual style reminscent of Courage the Cowardly Dog and Gravity Falls, and passed his assets to early versions of MidJourney to help create animation concepts for our gameplay team to reference.
 
-      TODO(Sam): a favourite moment, mechanic or playtest story from making it.
+      Outside of creative direction and coordination work, I worked directly on design + networked implementation of:
+      * Dungeon and level structure
+      * Health & stamina system
+      * Power up systems
+      * Special Items
+      * Special puzzle rooms
+      * Editor optimization
+      * Tooling passes for economy and gameplay
     video: { youtube: gOaSZfh9V1E, caption: Launch trailer }
     images:
       - { src: /projects/we-gotta-go/shot-1.jpg, alt: We Gotta Go screenshot }
