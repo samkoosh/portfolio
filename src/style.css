@@ -617,8 +617,8 @@ body[data-page="career"] #figure .part-heart:not(.is-lit) { fill: var(--paper); 
 @media (min-width: 621px) {
   /* A pile: scraps overlap their neighbours a little and sit at scattered angles. */
   .scrapbook { gap: 0; padding: 24px 30px 40px; max-width: 860px; margin: 0 auto; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
-  .scrap { margin: -10px -8px; z-index: var(--z, 1); transform: translate(var(--dx, 0px), var(--dy, 0px)) rotate(calc(var(--tilt, 0deg) * 2.2)) scale(var(--s, 1)); }
-  .scrap:hover, .scrap:focus-within { z-index: 999999; transform: translate(var(--dx, 0px), calc(var(--dy, 0px) - 6px)) rotate(0deg) scale(calc(var(--s, 1) * 1.04)); }
+  .scrap { --gx: calc(var(--dx, 0px) * 0.25); --gy: calc(var(--dy, 0px) * 0.25); margin: 4px 2px; z-index: var(--z, 1); transform: translate(var(--gx), var(--gy)) rotate(calc(var(--tilt, 0deg) * 1.4)) scale(var(--s, 1)); }
+  .scrap:hover, .scrap:focus-within { z-index: 999999; transform: translate(var(--gx), calc(var(--gy) - 6px)) rotate(0deg) scale(calc(var(--s, 1) * 1.04)); }
 }
 .scrap a { display: flex; flex-direction: column; aspect-ratio: 1 / 1; box-sizing: border-box; overflow: hidden; position: relative; background: var(--paper); border: 3px solid var(--ink); padding: 8px 8px 0; box-shadow: 5px 5px 0 var(--ink); text-decoration: none; color: var(--ink); }
 .scrap img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transition: filter 0.3s; border: 2px solid var(--ink); box-sizing: border-box; background: var(--paper-2); flex: none; }
