@@ -557,6 +557,8 @@ body[data-page="career"] #figure .part-heart:not(.is-lit) { fill: var(--paper); 
   .project-item { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .project-item img { max-width: 320px; }
 }
+.project-list { margin: 0 0 16px; padding-left: 22px; }
+.project-list li { margin: 4px 0; }
 .project-page p.todo { color: var(--ink-2); font: italic 14px var(--mono); }
 .yt img { aspect-ratio: 16 / 9; height: auto; }   /* crops the letterbox off YouTube's 4:3 stills */
 /* A project's page: a clear way back, then the title top left with the

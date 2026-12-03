@@ -39,8 +39,34 @@ export function projectHTML(p) {
     <p class="project-back"><a href="/projects">All ${tab}</a></p>`;
 }
 
-const parasHTML = (t) => String(t || '').split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean)
-  .map((x) => `<p${todo(x) ? ' class="todo"' : ''}>${rich(x)}</p>`).join('');
+// Paragraphs, split by blank lines. Lines starting "* " or "- " make a bulleted
+// list and lines starting "1. " a numbered one; a line of text just above a list
+// stays its own paragraph.
+const ITEM = /^(?:[*-]|\d+\.)\s+/;
+function parasHTML(t) {
+  const out = [];
+  for (const block of String(t || '').split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean)) {
+    let text = [], list = null;
+    const flush = () => {
+      if (text.length) { const x = text.join(' '); out.push(`<p${todo(x) ? ' class="todo"' : ''}>${rich(x)}</p>`); text = []; }
+      if (list) { out.push(`<${list.tag} class="project-list">${list.items.map((i) => `<li>${rich(i)}</li>`).join('')}</${list.tag}>`); list = null; }
+    };
+    for (const line of block.split('\n').map((l) => l.trim()).filter(Boolean)) {
+      const m = line.match(ITEM);
+      if (m) {
+        const tag = /\d/.test(m[0]) ? 'ol' : 'ul';
+        if (text.length || (list && list.tag !== tag)) flush();
+        if (!list) list = { tag, items: [] };
+        list.items.push(line.slice(m[0].length));
+      } else {
+        if (list) flush();
+        text.push(line);
+      }
+    }
+    flush();
+  }
+  return out.join('');
+}
 
 // A YouTube video: its still and a play button; the player only loads on a click.
 const ytId = (v) => String(v || '').match(/(?:v=|youtu\.be\/|embed\/)?([\w-]{11})(?:$|[?&#])/)?.[1];
