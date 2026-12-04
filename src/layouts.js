@@ -186,9 +186,9 @@ function glyph(k, x, y, put, id, size, torsoBaseBelow) {
   switch (k) {
     case 0: {                                                                  // We Gotta Go: the torso with the feet for arms, the hands for eyes
       put(id.torso, x, y + torsoH / 2 - torsoBaseBelow, Math.PI);
-      // Two eyes side by side, perched on the point (two hands don't fit inside it,
-      // and parts never scale); the heart leaves the torso for the rows below (Sam).
-      const ey = y - torsoH / 2 - handR + gap * 0.3, exx = handR + gap * 0.25;
+      // Two eyes side by side over the triangle, just above the arms (Sam): wider
+      // than it there, since parts never scale. The heart leaves the torso for the rows below.
+      const ey = y - handR * 1.2, exx = handR + gap * 0.25;
       put(id.handL, x - exx, ey); put(id.handR, x + exx, ey);
       const { torsoW, footLen } = size, t = 0.45;   // arms tilt down and out
       const ox = torsoW / 4 + gap * 1.5 + (footLen / 2) * Math.cos(t), oy = (footLen / 2) * Math.sin(t) + gap;
@@ -217,12 +217,16 @@ function glyph(k, x, y, put, id, size, torsoBaseBelow) {
       put(id.thighR, x - o, y); put(id.shinR, x + o, y);
       return o + legSeg / 2;
     }
-    case 7: {                                                                  // the head with the hands for ears, a koala
-      const { headR } = size;
-      const e = (headR + handR) * 0.85;
-      put(id.head, x, y + handR / 2);
-      put(id.handL, x - e, y + handR / 2 - e); put(id.handR, x + e, y + handR / 2 - e);
-      return headR + handR / 2;
+    case 7: {                                                                  // Koa, the game's hero (Sam): a wooden hood with a sprout,
+      const { headR, footLen } = size;                                          // its round white face peeking out, two little feet
+      const yb = y + torsoH / 2 - headR;                                       // the hood's base
+      put(id.torso, x, yb - torsoBaseBelow, Math.PI);                          // point up
+      put(id.head, x, yb - headR * 0.35);                                      // the face, over the hood's lower end
+      const fy = yb + headR * 0.65 + handR * 0.7, fx = handR + gap * 0.5;
+      put(id.handL, x - fx, fy); put(id.handR, x + fx, fy);                    // feet, tucked under the face
+      const t = 0.7;                                                           // a foot for the sprout, leaning off the tip
+      put(id.footL, x + (footLen / 2) * Math.cos(t) - limbW * 0.3, yb - torsoH + gap - (footLen / 2) * Math.sin(t), -t);
+      return fy + handR - y;
     }
     default:                                                                   // a square of leg pieces, feet inside
       put(id.thighL, x, y - h); put(id.shinL, x, y + h);
@@ -235,7 +239,7 @@ function glyph(k, x, y, put, id, size, torsoBaseBelow) {
 // legs, the koala the head and hands).
 const GLYPH_PARTS = (id) => [[id.torso, id.footL, id.footR, id.handL, id.handR], [id.head, id.handL, id.handR], [id.upperL, id.foreL, id.upperR, id.foreR], [id.foreL, id.foreR], [id.upperL, id.upperR],
   [id.thighL, id.shinL, id.thighR, id.shinR, id.footL, id.footR], [id.thighL, id.shinL, id.thighR, id.shinR],
-  [id.head, id.handL, id.handR]];
+  [id.torso, id.head, id.handL, id.handR, id.footL]];
 const ALL_PARTS = (id) => [...new Set(GLYPH_PARTS(id).flat())];
 
 function projects(parts, frame, items, view = [10, 0, 640], keys = [0, 1, 2, 3, 4, 5]) {
