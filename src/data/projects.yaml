@@ -140,11 +140,11 @@ projects:
     when: 2026
     cover: /projects/gogowatchme/cover.jpg
     about: |
-      Gogowatchme was a little project I did to let my family in LA watch me and my cousin run our first half marathon (in Berkeley) earlier this year. I vibe coded a mobile site that fed real-time location data to a separate dashboard, so they could watch my goofy avatar run through Google Street View in real time, like riding along in a follow car with a camera.
+      My cousin and I ran our first half marathon in Berkeley this year, and I wanted our family in LA to feel like they were right there with us. So I vibe coded a mobile site that streamed our live location to a dashboard, where my goofy avatar ran through Google Street View in real time. It was like watching from a follow car with a camera, and a huge hit with the parents.
 
       I finished in 1:56:09, 23 minutes under my goal.
 
-      The replay of the race is live at the link below!
+      The full race replay is live at the link.
     images:
       - { src: /projects/gogowatchme/streetview.jpg, alt: "The race replay: my avatar running down a Berkeley street in Street View, with pace and splits beside it" }
       - { src: /projects/gogowatchme/splits.jpg, alt: "My Berkeley Half splits: 1:56:09 against a 2:20:00 goal" }
