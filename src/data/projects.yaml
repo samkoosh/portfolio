@@ -135,19 +135,22 @@ projects:
       TODO(Sam): screenshots, and whether there's a link people can try.
 
   - name: gogowatchme
-    type: products
+    type: games
+    pile: 8
     when: 2026
+    cover: /projects/gogowatchme/cover.jpg
     about: |
-      A live tracker so friends can watch us run the Berkeley Half Marathon: pick who you're here to watch, follow them on the map, and see their pace, splits and finish time as they come in.
+      Gogowatchme was a little project I did to let my family in LA watch me and my cousin run our first half marathon (in Berkeley) earlier this year. I vibe coded a mobile site that fed real-time location data to a separate dashboard, so they could watch my goofy avatar run through Google Street View in real time, like riding along in a follow car with a camera.
 
       I finished in 1:56:09, 23 minutes under my goal.
 
-      TODO(Sam): anything about building it, or how it went on race day.
+      The replay of the race is live at the link below!
     images:
+      - { src: /projects/gogowatchme/streetview.jpg, alt: "The race replay: my avatar running down a Berkeley street in Street View, with pace and splits beside it" }
       - { src: /projects/gogowatchme/splits.jpg, alt: "My Berkeley Half splits: 1:56:09 against a 2:20:00 goal" }
       - { src: /projects/gogowatchme/pick.jpg, alt: "GoGoWatchMe asking who you're here to watch" }
     links:
-      - { text: gogowatchme.vercel.app, url: "https://gogowatchme.vercel.app" }
+      - { text: Watch the race replay, url: "https://gogowatchme.vercel.app/replay?t=35m54s&speed=1" }
 
   # Random: the smaller things, each with its own page.
   - name: ChatJevPT
