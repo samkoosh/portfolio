@@ -17,13 +17,13 @@
 #   link    optional URL, shown at the end
 #   links   optional list of { text, url }, shown at the end
 #   cover   optional picture for the Projects scrapbook (else the first picture, else the video's still)
-#   pile    optional place in the Projects scrapbook (lower first); the file order picks shapes, so leave it
+#   pile    optional place in its tab and the Next button's order (lower first; Games run newest first); the file order picks shapes, so leave it
 #
 # Pictures live in public/projects/<slug>/.
 
 projects:
   - name: We Gotta Go
-    pile: 1
+    pile: 3
     type: games
     cover: /projects/we-gotta-go/key-art.jpg
     when: 2025–2026
@@ -58,7 +58,7 @@ projects:
       - { text: Release date trailer, url: "https://www.youtube.com/watch?v=mKRVnh1OAvo" }
 
   - name: "Lynked: Banner of the Spark"
-    pile: 2
+    pile: 4
     type: games
     cover: /projects/lynked/key-art.jpg
     when: 2021–2025
@@ -102,11 +102,10 @@ projects:
       - { src: /projects/lynked/shot-4.jpg, alt: Lynked screenshot }
     links:
       - { text: Steam page, url: "https://store.steampowered.com/app/3159570/Lynked_Banner_of_the_Spark/" }
-      - { text: lynked.gg, url: "https://lynked.gg" }
       - { text: "FuzzyBot animation & design AMA with Andy and me", url: "https://www.youtube.com/watch?v=SosaClSlSm8" }
 
   - name: Kenta
-    pile: 5
+    pile: 2
     type: games
     cover: /projects/kenta/share.jpg
     when: 2026
@@ -164,7 +163,7 @@ projects:
 
   # Listed last so the other shapes keep their places; its shape is the crosshair.
   - name: Battlefield 2042
-    pile: 3
+    pile: 5
     type: games
     cover: /projects/battlefield-2042/key-art.jpg
     when: 2020–2021
@@ -183,7 +182,7 @@ projects:
 
   # Listed last so the other shapes keep their places; its shape is a koala face.
   - name: Koa
-    pile: 4
+    pile: 6
     type: games
     cover: /projects/koa/key-art.jpg
     when: 2019–2020
@@ -274,7 +273,7 @@ projects:
 
   - name: HabiTap
     type: games
-    pile: 6
+    pile: 1
     when: 2026
     cover: /projects/habitap/og.jpg
     about: |
@@ -285,7 +284,7 @@ projects:
       I play it every day, and I use it to learn about AEO and SEO strategies as I try to scale its user base.
     images:
       - { src: /projects/habitap/og.jpg, alt: "HabiTap: an axolotl photo asking 'Where do I live?' over a globe" }
-      - { src: /projects/habitap/play.jpg, alt: "A HabiTap round: the globe, the five-round track and a clue for the saiga", tall: true }
+      - { src: /projects/habitap/desktop.jpg, alt: "HabiTap on desktop: a guess for the giant water lily, its home in the central Amazon shaded on the globe" }
     links:
       - { text: Play at habitap.io, url: "https://habitap.io/" }
 

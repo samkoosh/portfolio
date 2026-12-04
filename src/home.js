@@ -456,14 +456,18 @@ const PAGES = ['career', 'projects'];   // About is the home page itself
 const TYPES = ['games', 'products', 'random', 'interviews'];
 let ptype = 'games';   // the Projects tab showing
 let lastTab = 'games';   // the last Projects tab, for the Projects link
-const typeUrl = (t) => (t === 'interviews' ? '/interviews' : `/projects/${t}`);
+// For now Projects shows just the games, with no tabs (Sam); Products and Random
+// are kept in the data and code, hidden, to come back later.
+const HIDDEN_TYPES = ['products', 'random'];
+const typeUrl = (t) => (t === 'interviews' ? '/interviews' : t === 'games' ? '/projects' : `/projects/${t}`);
 // On the public site Projects is under construction: no shapes, just every
 // part laid out in rows, like materials waiting on a building site.
 const shownProjects = () => (__PUBLIC__ ? [] : career.projectsOfType(ptype));
 const typeFromPath = (path) => {
   if (/^\/interviews\/?$/.test(path)) return 'interviews';
   const m = path.replace(/\/+$/, '').match(/\/projects\/([^/]+)$/);
-  return m && TYPES.includes(m[1]) ? m[1] : null;
+  if (!m || !TYPES.includes(m[1])) return null;
+  return HIDDEN_TYPES.includes(m[1]) ? 'games' : m[1];   // a hidden tab's address lands on Projects
 };
 const projectFromPath = (path) => {
   if (__PUBLIC__) return null;   // the public site has no project pages yet
@@ -670,7 +674,8 @@ function renderProject() {
   box.innerHTML = career.projectHTML(career.projects[proj]);
   ptype = String(career.projects[proj].type || 'random').toLowerCase();   // its tab, even when opened by its link
   markNav();   // Interviews or Projects, and its tab
-  for (const a of box.querySelectorAll('.project-back a, .back-button')) a.addEventListener('click', (e) => { e.preventDefault(); openType(ptype); });
+  for (const a of box.querySelectorAll('.next-button')) a.addEventListener('click', (e) => { e.preventDefault(); openProject(Number(a.dataset.k)); });
+  for (const a of box.querySelectorAll('.project-back a, .back-button:not(.next-button)')) a.addEventListener('click', (e) => { e.preventDefault(); openType(ptype); });
   for (const c of box.querySelectorAll('.carousel:not(.is-single)')) carousel(c);
   // Opened from a scrap on the Random tab: scroll to that entry once the page is in.
   const hash = jumpTo || decodeURIComponent(location.hash.slice(1));
