@@ -1,5 +1,9 @@
 import { beat, excite } from './heart.js';
 import { createFigure } from './figure.js';
+import { track, trackVisit, trackOutbound } from './track.js';
+// Analytics (src/track.js): a page view each time the address changes.
+let lastViewed = null;
+const viewed = () => { if (location.pathname !== lastViewed) { lastViewed = location.pathname; track('view', { path: lastViewed }); } };
 
 // The main page: one evolving page, no cuts. The nav sits on top and the
 // figure stands in its Vitruvian circle with the About text beside it (home is
@@ -269,7 +273,7 @@ function coast(wa, wb, wc) {
     if (laps > shown) { shown = laps; trick.show(name, laps); }
     excite(Math.max(1, laps));   // the heart races while he spins, faster with each lap
     if (Math.hypot(wa, wb, wc) > 0.000002) anim = requestAnimationFrame(step);
-    else if (shown) { trick.record(name, shown); trick.later(shown); excite(shown); }
+    else if (shown) { trick.record(name, shown); trick.later(shown); excite(shown); track('spin', { trick: name, turns: shown }); }
   };
   anim = requestAnimationFrame(step);
 }
@@ -441,9 +445,9 @@ async function cycle() {
   await ensureLaundry();
   toFront();
   const s = laundry.state;
-  if (s === 'home' || s === 'returning') laundry.arrange(nameTargets);
-  else if (s === 'arranged' || s === 'arranging') { laundry.release(); fig3d?.kick(); }
-  else { goHome(); return; }
+  if (s === 'home' || s === 'returning') { laundry.arrange(nameTargets); track('tap', { to: 'sam' }); }
+  else if (s === 'arranged' || s === 'arranging') { laundry.release(); fig3d?.kick(); track('tap', { to: 'laundry' }); }
+  else { goHome(); track('tap', { to: 'man' }); return; }
   labels();
 }
 
@@ -873,6 +877,7 @@ async function go(next, href, k, instant = false) {
   if (href) { try { history.pushState({ page: next }, '', href); } catch { /* sandboxed preview */ } }
   const prev = page;
   page = next;
+  viewed();
   clearTimeout(settle);
   // The old section's text and labels fade out first...
   const FADE = 340 * PACE;
@@ -977,6 +982,7 @@ function markSub() {
 async function openType(t, push = true) {
   if (push) { try { history.pushState({ page: 'projects' }, '', typeUrl(t)); } catch { /* sandboxed preview */ } }
   if (t !== 'interviews') lastTab = t;
+  viewed();
   if (page !== 'projects') { ptype = t; markNav(); go('projects'); return; }
   if (t === ptype) return;
   ptype = t;
@@ -1021,6 +1027,9 @@ if (ptype !== 'interviews') lastTab = ptype;
 document.body.classList.add('is-landing');
 const landed = () => requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove('is-landing')));
 start3D();
+trackVisit();
+trackOutbound();
+viewed();
 if (first === 'home') { showPanel('home'); landed(); }
 else if (first === 'project') projectIndex(location.pathname).then((k) => go(first, null, k, true)).then(landed);
 else go(first, null, undefined, true).then(landed);
