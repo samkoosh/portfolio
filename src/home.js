@@ -402,7 +402,7 @@ function flatAgain() {
 }
 // The 3D parts take the same red as the drawing's: the heart, and Career's chosen point.
 function lit3d() {
-  fig3d?.setLit(parts.map((s) => s.el.classList.contains('is-lit')), page === 'career');
+  fig3d?.setLit(parts.map((s) => s.el.classList.contains('is-lit')), page !== 'home');
 }
 
 // Marks the page while the parts are away from the man.
@@ -986,8 +986,8 @@ markNav();
   const heart = svg.querySelector('.part-heart');
   const r0 = heart && Number(heart.getAttribute('r'));
   if (heart && r0 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    // On Career the heart is a point on the line, and holds still (Sam).
-    const tick = (now) => { const k = document.body.dataset.page === 'career' ? 1 : beat(now); heart.setAttribute('r', (r0 * k).toFixed(2)); requestAnimationFrame(tick); };
+    // It beats only on the home page; everywhere else it's just a circle, and holds still (Sam).
+    const tick = (now) => { const k = document.body.dataset.page !== 'home' ? 1 : beat(now); heart.setAttribute('r', (r0 * k).toFixed(2)); requestAnimationFrame(tick); };
     requestAnimationFrame(tick);
   }
 }

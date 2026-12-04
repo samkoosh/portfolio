@@ -301,7 +301,7 @@ export function createFigure3D(svg, model) {
     const toCam = new THREE.Vector3().subVectors(camera.position, target).normalize();
     group.updateMatrixWorld(true);
     const centre = new THREE.Vector3();
-    if (heartMesh && !still) heartMesh.scale.setScalar(document.body.dataset.page === 'career' ? 1 : beat(performance.now()));   // held still on Career, like the drawing
+    if (heartMesh && !still) heartMesh.scale.setScalar(document.body.dataset.page !== 'home' ? 1 : beat(performance.now()));   // beats only on the home page, like the drawing
     const co = circleOpacity(performance.now());
     for (const m of circleInks) m.opacity = co;
     circle.visible = co > 0.001;
@@ -356,12 +356,12 @@ export function createFigure3D(svg, model) {
     setCircle,
     setWide(on) { if (wide === on) return; wide = on; resize(); render(); },
     // Which parts are red, as in the drawing: lit[i] for Career's chosen point,
-    // and the heart, except on Career, where it is paper white unless chosen.
-    setLit(lit, career) {
+    // and the heart, but only on the home page: elsewhere it is paper white unless chosen.
+    setLit(lit, plain) {
       pivots.forEach((pv, i) => {
         const mesh = pv?.userData.mesh;
         if (!mesh) return;
-        const red = lit[i] || (mesh === heartMesh && !career);
+        const red = lit[i] || (mesh === heartMesh && !plain);
         mesh.material = red ? heartFill : solid;
       });
       render();
