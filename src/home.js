@@ -982,6 +982,22 @@ for (const a of compactNav.querySelectorAll('a')) {
   });
 }
 homeLink.addEventListener('click', (e) => { e.preventDefault(); go('home', homeHref); });
+// Words in the About text link into the site, and move in place like the nav.
+for (const a of document.querySelectorAll('.home-about a[href^="/"]')) {
+  a.addEventListener('click', async (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;   // a new tab still works
+    const href = a.getAttribute('href');
+    const target = pageOf(href);
+    e.preventDefault();
+    if (target === 'project') {
+      await ensureLaundry();   // the projects list comes with the parts' layouts
+      const k = career.projectSlugs.indexOf(projectFromPath(href));
+      if (k >= 0) { openProject(k); return; }
+    }
+    if (target === 'projects') { openType(lastTab); return; }
+    go(target, href);
+  });
+}
 // The Projects tabs: switching tab re-lays the parts in place.
 const subNav = document.querySelector('.sub-nav');
 if (__PUBLIC__) {
