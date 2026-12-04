@@ -165,8 +165,7 @@ function linksHTML(p) {
   if (!all.length) return '';
   return `<ul class="project-links">${all.map((l) => {
     const b = brandOf(l.url);
-    const inky = b && /^#(000000|171a21|181717)$/i.test(b.color);
-    return `<li${b ? ` class="is-brand${inky ? ' is-inky' : ''}"` : ''}><a href="${esc(l.url)}" target="_blank" rel="noopener"${b ? ` style="--brand: ${b.color}"` : ''}>${b ? brandIcon(b) : ''}<span>${esc(l.text || linkText(l.url))}</span></a></li>`;
+    return `<li${b ? ' class="is-brand"' : ''}><a href="${esc(l.url)}" target="_blank" rel="noopener"${b ? ` style="--brand: ${b.color}"` : ''}>${b ? brandIcon(b) : ''}<span>${esc(l.text || linkText(l.url))}</span></a></li>`;
   }).join('')}</ul>`;
 }
 
