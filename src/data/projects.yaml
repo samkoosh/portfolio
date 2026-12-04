@@ -5,7 +5,7 @@
 # Fields
 #   name    shown under the shape and as the page title (keep it short)
 #   slug    optional, the page's address; made from the name if left out
-#   type    games, products or random: the Projects tab it's listed under
+#   type    games, products, random or interviews: the Projects tab it's listed under
 #   when    optional, shown under the title ("2024", "2021–2026")
 #   role    optional, one line on what I did, shown under the dates
 #   about   a few paragraphs (blank lines start new paragraphs,
@@ -279,3 +279,14 @@ projects:
       - { src: /projects/habitap/play.jpg, alt: "A HabiTap round: the globe, the five-round track and a clue for the saiga", tall: true }
     links:
       - { text: Play at habitap.io, url: "https://habitap.io/" }
+
+  # Interviews: talks, AMAs and press. Listed last so the shapes above keep their places.
+  - name: Animation Design AMA
+    type: interviews
+    video: { youtube: SosaClSlSm8, caption: "FuzzyBot Animation Design AMA with Andy & Sam" }
+    about: |
+      An AMA on FuzzyBot's YouTube channel about animation design, with Andy and me.
+
+      TODO(Sam): when it was, what it covered, and any other interviews, talks or press to add here.
+    links:
+      - { text: Watch on YouTube, url: "https://www.youtube.com/watch?v=SosaClSlSm8" }

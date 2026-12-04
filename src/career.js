@@ -11,7 +11,7 @@ export const projects = (parse(projectsRaw).projects || []).map((p) => ({ ...p, 
 export const projectNames = projects.map((p) => p.name);
 export const projectSlugs = projects.map((p) => p.slug);
 // The Projects tabs, in order, and which projects (by index) sit under each.
-export const projectTypes = ['games', 'products', 'random'];
+export const projectTypes = ['games', 'products', 'random', 'interviews'];
 export const projectsOfType = (t) => projects.map((p, k) => (String(p.type || 'random').toLowerCase() === t ? k : -1)).filter((k) => k >= 0);
 
 // A link's text: "Steam page" for a Steam store link, else the address without https://.
@@ -20,7 +20,7 @@ const linkText = (u) => (/store\.steampowered\.com/.test(u) ? 'Steam page' : u.r
 // One project's own page: name, dates, role, a few paragraphs, a video,
 // pictures, links out, and (for "assorted") a list of smaller things.
 export function projectHTML(p) {
-  const tab = { games: 'games', products: 'products', random: 'random things' }[String(p.type || 'random').toLowerCase()] || 'projects';
+  const tab = { games: 'games', products: 'products', random: 'random things', interviews: 'interviews' }[String(p.type || 'random').toLowerCase()] || 'projects';
   // The trailer and the pictures share one carousel (the trailer first), on the
   // left; the words sit on the right. Phones stack them, pictures first.
   const media = imagesHTML(p.images, p.video);
