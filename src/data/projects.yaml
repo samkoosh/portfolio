@@ -313,11 +313,11 @@ projects:
     type: games
     pile: 9
     when: 2026
-    cover: /projects/handprint-ai/placeholder.jpg
+    cover: /projects/handprint-ai/in-progress.jpg
     about: |
       Handprint AI is a comprehensive agentic workflow suite to keep humans in the loop on all user-facing copy that makes its way into a product. The goal is to make sure every word AI writes that a human might read is surfaced, vetted, and approved. More info coming soon…
     images:
-      - { src: /projects/handprint-ai/placeholder.jpg, alt: "Handprint AI" }
+      - { src: /projects/handprint-ai/in-progress.jpg, alt: "Handprint AI, in progress" }
 
   # Interviews: talks, AMAs and press. Listed last so the shapes above keep their places.
   - name: Animation Design AMA
