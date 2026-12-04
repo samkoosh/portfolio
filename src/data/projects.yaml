@@ -114,7 +114,7 @@ projects:
 
       I found the original in a Greek newspaper. I loved the game, hated its presentation, and couldn't find a good digital version. So I tweaked the rules to lower the barrier to entry and built a stylish daily version, with a deep hint system and assistive controls inspired by Zach Gage and Jack Schlesinger's Knotwords and Good Sudoku.
 
-      Kenta is also my testing ground for AI co-development. I'm building a small software factory around it that runs automated playtests and responds to player and agent feedback.
+      Kenta is also my testing ground for AI co-development. I'm building a small software factory around it that runs agentic playtests and automatically responds and builds off of feedback from players and agents alike.
     images:
       - { src: /projects/kenta/share.jpg, alt: "Kenta: your new favorite daily number puzzle" }
       - { src: /projects/kenta/welcome.jpg, alt: "Kenta's welcome screen", tall: true }
