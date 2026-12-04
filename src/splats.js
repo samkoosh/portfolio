@@ -1,6 +1,9 @@
-// Ink splats around the edges of every page. Each splat is generated, not an
-// image: a lumpy blob with a few thrown spikes, plus droplets flung outward.
-// They are seeded by the page's path, so a page always gets the same splats.
+// Two ink splats, one in each top corner, up beside the name and nav as part
+// of the header, the same on every page (Sam). Each is generated, not an
+// image: a lumpy blob with a few thrown spikes, plus droplets flung outward,
+// from a fixed seed, so they never change. Nothing about them depends on the
+// page's height or section: they don't move between pages, and a resize only
+// re-places them when the header itself moves.
 
 const NS = 'http://www.w3.org/2000/svg';
 
@@ -29,9 +32,8 @@ function smooth(pts) {
   return d + 'Z';
 }
 
-function splat(rand, x, y, r) {
+function splat(rand, r) {
   const g = document.createElementNS(NS, 'g');
-  g.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
 
   // Body: a wobbly circle with a handful of spikes where the paint was thrown.
   const N = 36;
@@ -64,104 +66,44 @@ function splat(rand, x, y, r) {
   return g;
 }
 
-// Only the side margins, clear of the header and footer bands.
-const SPOTS = [
-  [0.02, 0.2], [0.98, 0.15], [0.97, 0.45], [0.02, 0.55],
-  [0.98, 0.78], [0.03, 0.88],
-];
-
-// Project pages keep a splat at the top left and top right, up in the band
-// with the name and nav so they frame the header (Sam); any other splat that
-// would sit over the page's text is hidden.
-const onProject = () => document.body.dataset.page === 'project';
-
-function paint() {
-  document.querySelector('.splats')?.remove();
-  // Sized to the page as it is now (the body, which the splats never stretch:
-  // they sit in it absolutely and are clipped to it), so a short page never
-  // scrolls on into empty paper, and nothing pokes out sideways.
-  const w = document.body.clientWidth;
-  const h = document.body.offsetHeight;
-  lastH = h; lastW = w; lastProject = onProject();
-  // The main page keeps one set of splats whichever section it shows.
-  const rand = rng(document.body.classList.contains('home') ? '/' : location.pathname);
-  const svg = document.createElementNS(NS, 'svg');
-  svg.setAttribute('class', 'splats');
-  svg.setAttribute('aria-hidden', 'true');
-  svg.setAttribute('width', w);
-  svg.setAttribute('height', h);
-  svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
-  const narrow = w < 700;
-  const spots = SPOTS.slice().sort(() => rand() - 0.5).slice(0, narrow ? 3 : 4 + Math.floor(rand() * 2));
-  const unit = Math.min(w, 900);
-  const top = 110, bottom = h - 130;   // keep out of the header and footer
-  // The header pair: the highest splat on each side (one is added where a side has none).
-  const header = new Set();
-  if (lastProject) {
-    for (const left of [true, false]) {
-      const side = spots.filter(([fx]) => (fx < 0.5) === left);
-      if (side.length) header.add(side.reduce((a, b) => (b[1] < a[1] ? b : a)));
-      else { const s = [left ? 0.02 : 0.98, 0]; spots.push(s); header.add(s); }
-    }
-  }
+let kind = '', at = '';
+function layout() {
+  const narrow = document.documentElement.clientWidth < 700;
   const nav = document.querySelector('.home-nav')?.getBoundingClientRect();
-  const headY = nav ? nav.top + window.scrollY : 120;   // the nav row, the header's middle
-  for (const spot of spots) {
-    const [fx, fy] = spot;
-    const r = unit * (narrow ? 0.025 + rand() * 0.02 : 0.03 + rand() * 0.045);
-    const x = fx < 0.5 ? r * 0.2 : w - r * 0.2;      // centre near the very edge
-    const jitter = (rand() - 0.5) * 40;
-    const y = header.has(spot)
-      ? Math.max(r * 1.2, headY - (narrow ? 20 : 40) + jitter)
-      : Math.min(bottom, Math.max(top, fy * h + jitter));
-    const g = splat(rand, x, y, r);
-    if (header.has(spot)) g.dataset.keep = '';
-    svg.appendChild(g);
-  }
-  document.body.prepend(svg);
-  clearText();
-}
-
-// Hide the splats (droplets and all) that would sit over a project page's text.
-function clearText() {
-  const gs = document.querySelectorAll('.splats > g');
-  for (const g of gs) g.style.visibility = '';
-  if (!onProject()) return;
-  const panel = document.querySelector('.panel[data-page="project"]');
-  if (!panel || panel.hidden) return;
-  const lines = [];
-  const walk = document.createTreeWalker(panel, NodeFilter.SHOW_TEXT);
-  const range = document.createRange();
-  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
-    if (!n.textContent.trim()) continue;
-    range.selectNodeContents(n);
-    for (const r of range.getClientRects()) if (r.width && r.height) lines.push(r);
-  }
-  const pad = 6;
-  for (const g of gs) {
-    if ('keep' in g.dataset) continue;
-    const b = g.getBoundingClientRect();
-    if (lines.some((r) => b.left < r.right + pad && b.right > r.left - pad && b.top < r.bottom + pad && b.bottom > r.top - pad)) {
-      g.style.visibility = 'hidden';
+  const headY = Math.round(nav ? nav.top + window.scrollY - (narrow ? 20 : 40) : 80);
+  const k = `${narrow}`, a = `${k}:${headY}`;
+  if (a === at) return;
+  at = a;
+  const rand = rng('/#0');
+  const unit = narrow ? 400 : 900;
+  if (k !== kind || !document.querySelector('.splats')) {
+    kind = k;
+    for (const old of document.querySelectorAll('.splats')) old.remove();
+    for (const left of [true, false]) {
+      const r = unit * (narrow ? 0.035 + rand() * 0.01 : 0.05 + rand() * 0.02);
+      const box = Math.ceil(r * 3.4);   // room for the droplets
+      const svg = document.createElementNS(NS, 'svg');
+      svg.setAttribute('class', `splats ${left ? 'is-left' : 'is-right'}`);
+      svg.setAttribute('aria-hidden', 'true');
+      svg.setAttribute('width', box);
+      svg.dataset.r = r;
+      svg.appendChild(splat(rand, r));
+      document.body.prepend(svg);
     }
   }
+  for (const svg of document.querySelectorAll('.splats')) {
+    const r = Number(svg.dataset.r), box = Number(svg.getAttribute('width'));
+    const left = svg.classList.contains('is-left');
+    const y = Math.max(r * 1.2, headY + (left ? 0 : -12));
+    const h = Math.ceil(y + r * 3.4);
+    svg.setAttribute('height', h);
+    svg.setAttribute('viewBox', `0 0 ${box} ${h}`);
+    // Centre near the very edge; the svg sits against its side of the page.
+    svg.firstChild.setAttribute('transform', `translate(${(left ? r * 0.2 : box - r * 0.2).toFixed(1)} ${y.toFixed(1)})`);
+  }
 }
 
-let lastH = 0, lastW = 0, lastProject = false;
-paint();
-// Repaint when the page changes size: a new window size, or a section of the
-// one evolving page that is taller or shorter than the last; and on going to or
-// from a project page, whose header splats sit higher.
+layout();
 let t;
-const later = () => { clearTimeout(t); t = setTimeout(() => {
-  const w = document.body.clientWidth, h = document.body.offsetHeight;
-  if (Math.abs(h - lastH) > 2 || w !== lastW || onProject() !== lastProject) paint();
-  else clearText();
-}, 150); };
-window.addEventListener('resize', later);
-if (window.ResizeObserver) new ResizeObserver(later).observe(document.body);
-// A project page's text arrives and fades in after the move: check again then.
-const settleLater = () => { later(); setTimeout(later, 600); };
-new MutationObserver(settleLater).observe(document.body, { attributes: true, attributeFilter: ['data-page'] });
-const detail = document.getElementById('project-detail');
-if (detail) new MutationObserver(settleLater).observe(detail, { childList: true });
+window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(layout, 60); });
+document.fonts?.ready.then(layout);   // the header settles once its font is in
