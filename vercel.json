@@ -1,7 +1,7 @@
 {
   "cleanUrls": true,
   "rewrites": [
-    { "source": "/(about|career|projects)", "destination": "/index.html" },
+    { "source": "/(about|career|projects|interviews)", "destination": "/index.html" },
     { "source": "/projects/:slug", "destination": "/index.html" }
   ]
 }
