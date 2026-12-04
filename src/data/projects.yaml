@@ -110,13 +110,11 @@ projects:
     cover: /projects/kenta/share.jpg
     when: 2026
     about: |
-      Kenta is a daily number puzzle game similar to Sudoku, but with a focus on filling the grid with unordered runs of sequential numbers. It's a mouthful, but intuitive (yet challenging) when you start to play.
+      Kenta is a daily number puzzle, like Sudoku, but you fill the grid with unordered runs of sequential numbers. It's a mouthful, but intuitive (yet challenging) once you play.
 
-      Kenta was based on a newspaper game I found on a trip to Greece. I loved the game, but hated its presentation, and couldn't find any good digital versions to keep playing. I tweaked the rules to help lower the barrier to entry, and built out a stylish daily-game version with a deep hint system and assistive controls inspired by the work of Zach Gage and Jack Schlesinger on Knotwords & Good Sudoku.
+      I found the original in a Greek newspaper. I loved the game, hated its presentation, and couldn't find a good digital version. So I tweaked the rules to lower the barrier to entry and built a stylish daily version, with a deep hint system and assistive controls inspired by Zach Gage and Jack Schlesinger's Knotwords and Good Sudoku.
 
-      Kenta has been my experimenting ground for AI co-dev. The project is always in progress, and lets me try out new tools and workflows I find and develop. Right now, I'm building a small software factory around the product, which runs automated playtests and smartly responds to user and agent feedback with quick-turnaround fixes.
-
-      I play it every day.
+      Kenta is also my testing ground for AI co-development. I'm building a small software factory around it that runs automated playtests and responds to player and agent feedback.
     images:
       - { src: /projects/kenta/share.jpg, alt: "Kenta: your new favorite daily number puzzle" }
       - { src: /projects/kenta/welcome.jpg, alt: "Kenta's welcome screen", tall: true }
