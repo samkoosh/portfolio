@@ -995,6 +995,10 @@ else if (first === 'project') projectIndex(location.pathname).then((k) => go(fir
 else go(first);
 markNav();
 
+// The hands are drawn over the torso, so where they're eyes on it (We Gotta Go's
+// shape) they sit on top.
+for (const n of svg.querySelectorAll('.body circle.part-hands')) n.parentNode.appendChild(n);
+
 // The heart beats: lub-dub, about once a second, by its radius (a CSS scale
 // would fight the pose transform it carries). The 3D heart keeps the same time
 // (src/heart.js), and races for a few seconds after a spin.
