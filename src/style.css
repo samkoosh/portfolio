@@ -294,6 +294,7 @@ body.is-released #figure .ghost { opacity: 0; }
 .lead circle { transition: fill 0.3s; }
 .lead[aria-current] circle { fill: var(--ink); }
 .home-name h1 a { color: inherit; text-decoration: none; }
+.home-name h1 a[aria-current] { text-decoration: underline; text-underline-offset: 0.18em; text-decoration-thickness: 0.07em; }
 body.home:not([data-page="home"]) #spell,
 body.home:not([data-page="home"]) #release { visibility: hidden; }   /* hidden but holding their space, so the footer keeps its height */
 

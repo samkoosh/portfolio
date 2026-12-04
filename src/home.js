@@ -500,6 +500,9 @@ function markNav() {
     if (here) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   }
+  // About is the home page: the name itself carries the "you are here" underline.
+  if (page === 'home') homeLink.setAttribute('aria-current', 'page');
+  else homeLink.removeAttribute('aria-current');
   document.body.dataset.page = page;
   document.body.dataset.section = ptype === 'interviews' ? 'interviews' : 'projects';
   markSub?.();
