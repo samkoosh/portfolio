@@ -280,11 +280,9 @@ projects:
     when: 2026
     cover: /projects/habitap/og.jpg
     about: |
-      A free daily geography game about where plants and animals live. Every day everyone gets the same five species, and you tap where you think each one lives on a 3D globe.
+      A free daily geography game about where plants and animals live. Every day, everyone gets the same five species, and you tap where you think each one lives on a 3D globe.
 
-      I built it under the Thanksgiving table with my cousin to show him how vibe coding worked. It was surprisingly fun, so I took the time to keep polishing it up.
-
-      I play it every day, and I use it to learn about AEO and SEO strategies as I try to scale its user base.
+      I built it under the Thanksgiving table to show my cousin how vibe coding works. It turned out to be surprisingly fun, so I kept polishing it. Now it's my lab for AEO and SEO experiments, as I try to grow its player base.
     images:
       - { src: /projects/habitap/og.jpg, alt: "HabiTap: an axolotl photo asking 'Where do I live?' over a globe" }
       - { src: /projects/habitap/desktop.jpg, alt: "HabiTap on desktop: a guess for the giant water lily, its home in the central Amazon shaded on the globe" }
