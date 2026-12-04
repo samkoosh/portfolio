@@ -188,13 +188,13 @@ projects:
     type: games
     cover: /projects/koa/key-art.jpg
     when: 2019–2020
-    role: USC Games, Advanced Games Project
+    role: Director, USC Games Advanced Games Project
     about: |
-      A mobile puzzle platformer where you grow the platforms. A magic drought has shrivelled the forest, and you're its last survivor: draw to grow plants, slash to cut them, and tap to move, collecting three orbs in each level to bring the magic back.
+      Koa is a mobile puzzle platformer where you grow the platforms. An evil blight has plagued the forest of Ekos, and you have to free the spirits it has claimed. Draw to grow branches, slash to cut them, and tap to move, collecting three orbs in each level to help bring the magic back to Ekos.
 
-      Koa was my Advanced Games Project at USC. I pitched it in spring 2019, recruited a team across art, engineering, design, production, usability and audio, and we built it over the following year in Unity. It premiered at the USC Games Expo 2020 and came out on the iOS App Store as *Koa: Journey into Ekos*.
+      Koa was my Advanced Games Project (AGP) at USC. After I pitched it to faculty in spring 2019, I was selected to lead a thesis project team to bring it to life. My goal from the beginning was to actually ship the game on mobile by the end of the year, which was not common in the thesis program at the time. To pull it off, I recruited an amazing team across art, engineering, design, production, usability and audio to build the game in Unity... and it worked! *Koa: Journey into Ekos* launched on the App Store as it premiered at the USC Games Expo 2020.
 
-      TODO(Sam): your role on the team, and anything you'd add. The pitch deck, prototype clips and alpha footage are in your Google Drive (the Koa folders) if you want some on this page.
+      Koa was the first full game I ever released (or directed), and although it definitely has the rough edges of a student project, it still holds a big place in my heart. I still love the handcrafted care we put into it, and it's full of fun, interesting ideas and truly challenging puzzles. I might go replay it now, actually.
     video: { youtube: cp7efLCBDgg, caption: "Trailer, USC Games Expo 2020" }
     links:
       - { text: Trailer on YouTube, url: "https://www.youtube.com/watch?v=cp7efLCBDgg" }
