@@ -300,3 +300,16 @@ projects:
       TODO(Sam): when it was, what it covered, and any other interviews, talks or press to add here.
     links:
       - { text: Watch on YouTube, url: "https://www.youtube.com/watch?v=SosaClSlSm8" }
+
+  - name: Designing a genre-hybrid game
+    type: interviews
+    when: 2025
+    cover: /projects/interviews/gamingcopywriter.jpg
+    about: |
+      A live interview on GamingCopywriter's Twitch channel about designing a genre-hybrid game, from my time as Lead Gameplay Designer at FuzzyBot.
+
+      TODO(Sam): what you talked about, in a line or two.
+    images:
+      - { src: /projects/interviews/gamingcopywriter.jpg, alt: "GamingCopywriter's stream: designing a genre-hybrid game with Sam Kushell" }
+    links:
+      - { text: Watch on Twitch, url: "https://www.twitch.tv/videos/2483211921" }
