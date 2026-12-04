@@ -691,7 +691,7 @@ function renderProject() {
     b.addEventListener('click', () => {
       const f = document.createElement('iframe');
       f.still = b;
-      f.src = `https://www.youtube-nocookie.com/embed/${b.dataset.yt}?autoplay=1&rel=0`;
+      f.src = b.dataset.src || `https://www.youtube-nocookie.com/embed/${b.dataset.yt}?autoplay=1&rel=0`;
       f.title = b.getAttribute('aria-label') || 'Video';
       f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
       f.allowFullscreen = true;
