@@ -661,3 +661,6 @@ body:not([data-page="home"]) #figure .part-heart:not(.is-lit) { fill: var(--pape
 .to-top:hover, .to-top:focus-visible { background: var(--ink); color: var(--paper); outline: none; }
 @media (max-width: 560px) { .to-top { right: 20px; } }
 @media (prefers-reduced-motion: reduce) { .to-top, .to-top.is-shown { transition: none; transform: none; } }
+
+/* A fresh load or reload: everything appears already in place, with nothing fading or gliding in. */
+body.is-landing *, body.is-landing *::before, body.is-landing *::after { transition: none !important; }
