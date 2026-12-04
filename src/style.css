@@ -565,9 +565,11 @@ body:not([data-page="home"]) #figure .part-heart:not(.is-lit) { fill: var(--pape
 .yt img { aspect-ratio: 16 / 9; height: auto; }   /* crops the letterbox off YouTube's 4:3 stills */
 /* A project's page: a clear way back, then the title top left with the
    project's shape just after it (the shape is drawn by the figure). */
-.project-top { margin: 0 0 18px; }
+.project-top { margin: 0 0 18px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .back-button { display: inline-block; font: 700 13px var(--sans); text-transform: uppercase; letter-spacing: 0.06em; text-decoration: none; border: 3px solid var(--ink); padding: 8px 14px 7px; box-shadow: 4px 4px 0 var(--ink); background: var(--paper); }
 .back-button::before { content: "\2190  "; }
+.next-button::before { content: none; }
+.next-button::after { content: "  \2192"; }
 .back-button:hover, .back-button:focus-visible { background: var(--ink); color: var(--paper); }
 .back-button:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
 .project-name { display: flex; align-items: center; box-sizing: border-box; }

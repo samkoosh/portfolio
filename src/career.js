@@ -17,8 +17,25 @@ export const projectsOfType = (t) => projects.map((p, k) => (String(p.type || 'r
 // A link's text: "Steam page" for a Steam store link, else the address without https://.
 const linkText = (u) => (/store\.steampowered\.com/.test(u) ? 'Steam page' : u.replace(/^https?:\/\//, '').replace(/\/$/, ''));
 
+// `pile` (optional) sets where a project sits in its tab; the file's order otherwise.
+const pileOf = (k) => projects[k].pile ?? 100 + k;
+const byPile = (keys) => [...keys].sort((a, b) => pileOf(a) - pileOf(b));
+// The project after this one in its tab, in the scrapbook's order, wrapping round.
+function nextInTab(p) {
+  const list = byPile(projectsOfType(String(p.type || 'random').toLowerCase()));
+  if (list.length < 2) return -1;
+  return list[(list.indexOf(projects.indexOf(p)) + 1) % list.length];
+}
+
 // One project's own page: name, dates, role, a few paragraphs, a video,
 // pictures, links out, and (for "assorted") a list of smaller things.
+const ONE = { games: 'game', products: 'product', random: 'thing', interviews: 'interview' };
+function nextHTML(p) {
+  const k = nextInTab(p);
+  if (k < 0) return '';
+  const one = ONE[String(p.type || 'random').toLowerCase()] || 'project';
+  return `<a class="back-button next-button" href="/projects/${projects[k].slug}" data-k="${k}">Next ${one}</a>`;
+}
 export function projectHTML(p) {
   const tab = { games: 'games', products: 'products', random: 'random things', interviews: 'interviews' }[String(p.type || 'random').toLowerCase()] || 'projects';
   // The trailer and the pictures share one carousel (the trailer first), on the
@@ -30,7 +47,7 @@ export function projectHTML(p) {
     ${linksHTML(p)}
     ${(p.items || []).length ? `<ul class="project-items">${p.items.map(itemHTML).join('')}</ul>` : ''}`;
   return `
-    <p class="project-top"><a class="back-button" href="/projects">All ${tab}</a></p>
+    <p class="project-top"><a class="back-button" href="/projects">All ${tab}</a>${nextHTML(p)}</p>
     <h1 class="project-name">${esc(p.name)}</h1>
     ${media ? `<div class="project-body">
       <div class="project-media">${media}</div>
@@ -154,8 +171,7 @@ export function scrapbookHTML(type, keys) {
   const scraps = [];
   // `pile` (optional) sets where a project sits in the scrapbook; the file's
   // order can't change, because it picks each project's shape.
-  const pile = (k) => projects[k].pile ?? 100 + k;
-  for (const k of [...keys].sort((a, b) => pile(a) - pile(b))) {
+  for (const k of byPile(keys)) {
     const p = projects[k];
     if (p.items && p.items.length) {
       for (const it of p.items) scraps.push({ k, hash: itemSlug(it.name), name: it.name, when: it.when, line: '', img: it.image ? { src: it.image } : null });
