@@ -184,8 +184,12 @@ function glyph(k, x, y, put, id, size, torsoBaseBelow) {
   const pair = limbW / 2 + gap / 2;
   const h = legSeg / 2 + gap / 2 + limbW / 2;
   switch (k) {
-    case 0: {                                                                  // We Gotta Go: the torso with the feet for arms
+    case 0: {                                                                  // We Gotta Go: the torso with the feet for arms, the hands for eyes
       put(id.torso, x, y + torsoH / 2 - torsoBaseBelow, Math.PI);
+      // Two eyes side by side, perched on the point (two hands don't fit inside it,
+      // and parts never scale); the heart leaves the torso for the rows below (Sam).
+      const ey = y - torsoH / 2 - handR + gap * 0.3, exx = handR + gap * 0.25;
+      put(id.handL, x - exx, ey); put(id.handR, x + exx, ey);
       const { torsoW, footLen } = size, t = 0.45;   // arms tilt down and out
       const ox = torsoW / 4 + gap * 1.5 + (footLen / 2) * Math.cos(t), oy = (footLen / 2) * Math.sin(t) + gap;
       put(id.footL, x - ox, y + oy, -t); put(id.footR, x + ox, y + oy, t);
@@ -229,7 +233,7 @@ function glyph(k, x, y, put, id, size, torsoBaseBelow) {
 }
 // Glyphs on different tabs may share parts (the crosshair reuses the square's
 // legs, the koala the head and hands).
-const GLYPH_PARTS = (id) => [[id.torso, id.footL, id.footR], [id.head, id.handL, id.handR], [id.upperL, id.foreL, id.upperR, id.foreR], [id.foreL, id.foreR], [id.upperL, id.upperR],
+const GLYPH_PARTS = (id) => [[id.torso, id.footL, id.footR, id.handL, id.handR], [id.head, id.handL, id.handR], [id.upperL, id.foreL, id.upperR, id.foreR], [id.foreL, id.foreR], [id.upperL, id.upperR],
   [id.thighL, id.shinL, id.thighR, id.shinR, id.footL, id.footR], [id.thighL, id.shinL, id.thighR, id.shinR],
   [id.head, id.handL, id.handR]];
 const ALL_PARTS = (id) => [...new Set(GLYPH_PARTS(id).flat())];
@@ -254,7 +258,9 @@ function projects(parts, frame, items, view = [10, 0, 640], keys = [0, 1, 2, 3, 
   // Every other part lies in rows under them.
   const mine = new Set(keys.flatMap((k) => GLYPH_PARTS(id)[k]));
   const glyphRows = Math.ceil(keys.length / cols);
-  const height = restRows(parts, id, size, put, ALL_PARTS(id).filter((i) => !mine.has(i)), vx, vw, 210 + (glyphRows - 1) * ROW);
+  const rest = ALL_PARTS(id).filter((i) => !mine.has(i));
+  if (mine.has(id.torso)) rest.push(id.heart);   // the heart lies with the rest when the torso is a glyph
+  const height = restRows(parts, id, size, put, rest, vx, vw, 210 + (glyphRows - 1) * ROW);
   return { poses: done(), labels, height };
 }
 
@@ -331,6 +337,7 @@ function project(parts, frame, k, view = [10, 0, 640], geo = null) {
   if (hasGlyph(k)) glyph(k, g.title.x + 28 + box.l, g.title.y + (box.t - box.b) / 2, put, id, size, torsoBaseBelow);
   const mine = new Set(hasGlyph(k) ? GLYPH_PARTS(id)[k] : []);
   const rest = ALL_PARTS(id).filter((i) => !mine.has(i));
+  if (mine.has(id.torso)) rest.push(id.heart);   // the heart rides the torso, unless the torso is a glyph: then it lies with the rest
   const top = g.bottom + 56;
   const end = restRows(parts, id, size, put, rest, g.left - 12, vw - (g.left - vx), top);
   return { poses: done(), labels: [], height: PROJECT_STRIP, below: end - g.bottom };

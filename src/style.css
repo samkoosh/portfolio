@@ -499,8 +499,8 @@ body[data-page="projects"] .sub-nav, body[data-page="project"] .sub-nav { displa
 /* The heart is the one red thing, and it beats: lub-dub, about once a second. */
 :root { --heart: #e0262d; }
 #figure .part-heart { fill: var(--heart); }   /* the beat is in home.js (its radius), so its pose transform stays exact */
-/* On Career the heart is just a point on the line: red only when chosen, like the rest. */
-body[data-page="career"] #figure .part-heart:not(.is-lit) { fill: var(--paper); }
+/* Off the home page the heart is just a circle, like the other parts (Sam): red only when chosen, as on Career. */
+body:not([data-page="home"]) #figure .part-heart:not(.is-lit) { fill: var(--paper); }
 
 
 /* ---------- Phones ---------- */
