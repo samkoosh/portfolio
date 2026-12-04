@@ -303,11 +303,10 @@ projects:
     type: interviews
     when: 2025
     cover: /projects/interviews/gamingcopywriter.jpg
+    video: { twitch: 2483211921, still: /projects/interviews/gamingcopywriter.jpg, caption: "Live on GamingCopywriter's Twitch" }
     about: |
       A live interview on GamingCopywriter's Twitch channel about designing a genre-hybrid game, from my time as Lead Gameplay Designer at FuzzyBot.
 
       TODO(Sam): what you talked about, in a line or two.
-    images:
-      - { src: /projects/interviews/gamingcopywriter.jpg, alt: "GamingCopywriter's stream: designing a genre-hybrid game with Sam Kushell" }
     links:
       - { text: Watch on Twitch, url: "https://www.twitch.tv/videos/2483211921" }
