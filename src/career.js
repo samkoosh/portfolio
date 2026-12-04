@@ -104,10 +104,18 @@ function nestedListHTML(items) {
 
 // A YouTube video: its still and a play button; the player only loads on a click.
 const ytId = (v) => String(v || '').match(/(?:v=|youtu\.be\/|embed\/)?([\w-]{11})(?:$|[?&#])/)?.[1];
+// Twitch videos ({ twitch: <video id>, still: <picture> }) embed too; Twitch
+// needs every domain the player sits on named as a parent.
+const TWITCH_PARENTS = ['samkushell.com', 'www.samkushell.com', 'preview.samkushell.com', 'samkushell.pages.dev', 'localhost'];
 function videoSlide(v) {
+  const caption = typeof v === 'object' && v && v.caption ? v.caption : '';
+  if (typeof v === 'object' && v && v.twitch) {
+    const parents = TWITCH_PARENTS.map((p) => `&parent=${p}`).join('');
+    return { video: String(v.twitch), still: v.still || '', embed: `https://player.twitch.tv/?video=v${String(v.twitch).replace(/^v/, '')}${parents}&autoplay=true`, caption };
+  }
   const id = ytId(typeof v === 'object' && v ? v.youtube : v);
   if (!id) return null;
-  return { video: id, caption: typeof v === 'object' && v.caption ? v.caption : '' };
+  return { video: id, caption };
 }
 
 // Pictures: a list of paths (under public/) or { src, alt, caption, tall },
@@ -119,8 +127,8 @@ function imagesHTML(list, video) {
   const many = imgs.length > 1;
   const tall = imgs.every((i) => i.tall);
   const slide = (i, n) => (i.video
-    ? `<button type="button" class="yt" data-yt="${esc(i.video)}" aria-label="Play video${i.caption ? `: ${esc(i.caption)}` : ''}">
-        <img src="https://i.ytimg.com/vi/${esc(i.video)}/hqdefault.jpg" alt=""${n ? ' loading="lazy"' : ''}>
+    ? `<button type="button" class="yt" data-yt="${esc(i.video)}"${i.embed ? ` data-src="${esc(i.embed)}"` : ''} aria-label="Play video${i.caption ? `: ${esc(i.caption)}` : ''}">
+        <img src="${esc(i.still || `https://i.ytimg.com/vi/${i.video}/hqdefault.jpg`)}" alt=""${n ? ' loading="lazy"' : ''}>
         <span class="yt-play" aria-hidden="true"></span>
       </button>`
     : `<img src="${esc(i.src)}" alt="${esc(i.alt || '')}"${n ? ' loading="lazy"' : ''}>`);   // all phone screenshots: a taller window
