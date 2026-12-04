@@ -450,13 +450,18 @@ async function cycle() {
 // ---------- Sections ----------
 const PAGES = ['career', 'projects'];   // About is the home page itself
 // A project's own page lives at /projects/<slug>.
-// The Projects tabs live at /projects/games, /projects/products, /projects/random and /projects/interviews.
+// The Projects tabs live at /projects/games, /projects/products and /projects/random.
+// Interviews is its own section in the nav, at /interviews (Sam), but it's the
+// same scrapbook state as a Projects tab, with no tabs showing.
 const TYPES = ['games', 'products', 'random', 'interviews'];
 let ptype = 'games';   // the Projects tab showing
+let lastTab = 'games';   // the last Projects tab, for the Projects link
+const typeUrl = (t) => (t === 'interviews' ? '/interviews' : `/projects/${t}`);
 // On the public site Projects is under construction: no shapes, just every
 // part laid out in rows, like materials waiting on a building site.
 const shownProjects = () => (__PUBLIC__ ? [] : career.projectsOfType(ptype));
 const typeFromPath = (path) => {
+  if (/^\/interviews\/?$/.test(path)) return 'interviews';
   const m = path.replace(/\/+$/, '').match(/\/projects\/([^/]+)$/);
   return m && TYPES.includes(m[1]) ? m[1] : null;
 };
@@ -485,10 +490,14 @@ let settle = 0;
 function markNav() {
   for (const a of compactNav.querySelectorAll('a')) {
     const t = pageOf(a.getAttribute('href'));
-    if (t === page || (t === 'projects' && page === 'project')) a.setAttribute('aria-current', 'page');
+    const inProjects = page === 'projects' || page === 'project';
+    const here = a.getAttribute('href') === '/interviews' ? inProjects && ptype === 'interviews'
+      : t === 'projects' ? inProjects && ptype !== 'interviews' : t === page;
+    if (here) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   }
   document.body.dataset.page = page;
+  document.body.dataset.section = ptype === 'interviews' ? 'interviews' : 'projects';
   markSub?.();
 }
 
@@ -916,8 +925,13 @@ function showPanel(p) {
 
 // Section links, in the column and in the compact nav, move in place.
 for (const a of compactNav.querySelectorAll('a')) {
-  const target = pageOf(a.getAttribute('href'));
-  a.addEventListener('click', (e) => { e.preventDefault(); go(target, target === 'home' ? homeHref : a.getAttribute('href')); });
+  const href = a.getAttribute('href');
+  const target = pageOf(href);
+  a.addEventListener('click', (e) => {
+    e.preventDefault();
+    if (__PUBLIC__ || target !== 'projects') { go(target, target === 'home' ? homeHref : href); return; }
+    openType(href === '/interviews' ? 'interviews' : lastTab);   // Projects and Interviews share the scrapbook
+  });
 }
 homeLink.addEventListener('click', (e) => { e.preventDefault(); go('home', homeHref); });
 // The Projects tabs: switching tab re-lays the parts in place.
@@ -933,11 +947,12 @@ function markSub() {
   }
 }
 async function openType(t, push = true) {
-  if (push) { try { history.pushState({ page: 'projects' }, '', `/projects/${t}`); } catch { /* sandboxed preview */ } }
-  if (page !== 'projects') { ptype = t; markSub(); go('projects'); return; }
+  if (push) { try { history.pushState({ page: 'projects' }, '', typeUrl(t)); } catch { /* sandboxed preview */ } }
+  if (t !== 'interviews') lastTab = t;
+  if (page !== 'projects') { ptype = t; markNav(); go('projects'); return; }
   if (t === ptype) return;
   ptype = t;
-  markSub();
+  markNav();
   clearTimeout(settle);
   pageLabels.classList.remove('is-on');
   await ensureLaundry();
@@ -963,7 +978,7 @@ async function projectIndex(path) {
 window.addEventListener('popstate', async () => {
   const p = pageOf(location.pathname);
   const t = typeFromPath(location.pathname);
-  if (p === 'projects' && page === 'projects') { openType(t || 'games', false); return; }
+  if (p === 'projects' && page === 'projects') { openType(t || lastTab, false); return; }
   if (t) ptype = t;
   go(p, null, p === 'project' ? await projectIndex(location.pathname) : undefined);
 });
@@ -973,6 +988,7 @@ if (__PUBLIC__ && first === 'projects' && location.pathname.replace(/\/+$/, '') 
   try { history.replaceState(null, '', '/projects'); } catch { /* sandboxed preview */ }
 }
 if (typeFromPath(location.pathname)) ptype = typeFromPath(location.pathname);
+if (ptype !== 'interviews') lastTab = ptype;
 start3D();
 if (first === 'home') showPanel('home');
 else if (first === 'project') projectIndex(location.pathname).then((k) => go(first, null, k));

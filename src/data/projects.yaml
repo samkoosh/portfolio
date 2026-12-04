@@ -25,6 +25,7 @@ projects:
   - name: We Gotta Go
     pile: 1
     type: games
+    cover: /projects/we-gotta-go/key-art.jpg
     when: 2025–2026
     role: Co-Game Director at FuzzyBot
     about: |
@@ -47,6 +48,7 @@ projects:
       * Tooling passes for economy and gameplay
     video: { youtube: gOaSZfh9V1E, caption: Launch trailer }
     images:
+      - { src: /projects/we-gotta-go/key-art.jpg, alt: "We Gotta Go key art: two panicked blobs flee a ghost toward the bathroom" }
       - { src: /projects/we-gotta-go/shot-1.jpg, alt: We Gotta Go screenshot }
       - { src: /projects/we-gotta-go/shot-2.jpg, alt: We Gotta Go screenshot }
       - { src: /projects/we-gotta-go/shot-3.jpg, alt: We Gotta Go screenshot }
@@ -58,6 +60,7 @@ projects:
   - name: "Lynked: Banner of the Spark"
     pile: 2
     type: games
+    cover: /projects/lynked/key-art.jpg
     when: 2021–2025
     role: Lead Gameplay Designer at FuzzyBot
     about: |
@@ -92,6 +95,7 @@ projects:
       * Assorted tooling
     video: { youtube: SHyCtTAld6c, caption: Nintendo Switch and Switch 2 launch trailer }
     images:
+      - { src: /projects/lynked/key-art.jpg, alt: "Lynked: Banner of the Spark key art" }
       - { src: /projects/lynked/shot-1.jpg, alt: Lynked screenshot }
       - { src: /projects/lynked/shot-2.jpg, alt: Lynked screenshot }
       - { src: /projects/lynked/shot-3.jpg, alt: Lynked screenshot }
@@ -104,6 +108,7 @@ projects:
   - name: Kenta
     pile: 5
     type: games
+    cover: /projects/kenta/share.jpg
     when: 2026
     role: Solo, built with Claude
     about: |
@@ -113,6 +118,7 @@ projects:
 
       TODO(Sam): how you'd describe Kenta in your own words, and where the idea came from.
     images:
+      - { src: /projects/kenta/share.jpg, alt: "Kenta: your new favorite daily number puzzle" }
       - { src: /projects/kenta/welcome.jpg, alt: "Kenta's welcome screen", tall: true }
       - { src: /projects/kenta/tutorial.jpg, alt: "The first step of Kenta's tutorial: complete the run", tall: true }
     links:
@@ -161,6 +167,7 @@ projects:
   - name: Battlefield 2042
     pile: 3
     type: games
+    cover: /projects/battlefield-2042/key-art.jpg
     when: 2020–2021
     role: Gameplay Software Engineer at DICE LA (EA)
     about: |
@@ -170,6 +177,8 @@ projects:
 
       TODO(Sam): more about this.
     video: { youtube: q4qWMcQfOCc, caption: Battlefield Portal official trailer }
+    images:
+      - { src: /projects/battlefield-2042/key-art.jpg, alt: "Battlefield 2042 key art" }
     links:
       - { text: Battlefield 2042 at EA, url: "https://www.ea.com/games/battlefield/battlefield-2042" }
 
@@ -177,6 +186,7 @@ projects:
   - name: Koa
     pile: 4
     type: games
+    cover: /projects/koa/key-art.jpg
     when: 2019–2020
     role: USC Games, Advanced Games Project
     about: |
