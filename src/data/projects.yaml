@@ -138,7 +138,7 @@ projects:
     type: games
     pile: 8
     when: 2026
-    cover: /projects/gogowatchme/cover.jpg
+    cover: /projects/gogowatchme/key-art.jpg
     about: |
       My cousin and I ran our first half marathon in Berkeley this year, and I wanted our family in LA to feel like they were right there with us. So I vibe coded a mobile site that streamed our live location to a dashboard, where my goofy avatar ran through Google Street View in real time. It was like watching from a follow car with a camera, and a huge hit with the parents.
 
@@ -146,6 +146,7 @@ projects:
 
       The full race replay is live at the link.
     images:
+      - { src: /projects/gogowatchme/key-art.jpg, alt: "GoGoWatchMe: watch your friends race, live" }
       - { src: /projects/gogowatchme/streetview.jpg, alt: "The race replay: my avatar running down a Berkeley street in Street View, with pace and splits beside it" }
       - { src: /projects/gogowatchme/splits.jpg, alt: "My Berkeley Half splits: 1:56:09 against a 2:20:00 goal" }
       - { src: /projects/gogowatchme/pick.jpg, alt: "GoGoWatchMe asking who you're here to watch" }
