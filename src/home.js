@@ -456,14 +456,18 @@ const PAGES = ['career', 'projects'];   // About is the home page itself
 const TYPES = ['games', 'products', 'random', 'interviews'];
 let ptype = 'games';   // the Projects tab showing
 let lastTab = 'games';   // the last Projects tab, for the Projects link
-const typeUrl = (t) => (t === 'interviews' ? '/interviews' : `/projects/${t}`);
+// For now Projects shows just the games, with no tabs (Sam); Products and Random
+// are kept in the data and code, hidden, to come back later.
+const HIDDEN_TYPES = ['products', 'random'];
+const typeUrl = (t) => (t === 'interviews' ? '/interviews' : t === 'games' ? '/projects' : `/projects/${t}`);
 // On the public site Projects is under construction: no shapes, just every
 // part laid out in rows, like materials waiting on a building site.
 const shownProjects = () => (__PUBLIC__ ? [] : career.projectsOfType(ptype));
 const typeFromPath = (path) => {
   if (/^\/interviews\/?$/.test(path)) return 'interviews';
   const m = path.replace(/\/+$/, '').match(/\/projects\/([^/]+)$/);
-  return m && TYPES.includes(m[1]) ? m[1] : null;
+  if (!m || !TYPES.includes(m[1])) return null;
+  return HIDDEN_TYPES.includes(m[1]) ? 'games' : m[1];   // a hidden tab's address lands on Projects
 };
 const projectFromPath = (path) => {
   if (__PUBLIC__) return null;   // the public site has no project pages yet

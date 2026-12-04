@@ -102,7 +102,6 @@ projects:
       - { src: /projects/lynked/shot-4.jpg, alt: Lynked screenshot }
     links:
       - { text: Steam page, url: "https://store.steampowered.com/app/3159570/Lynked_Banner_of_the_Spark/" }
-      - { text: lynked.gg, url: "https://lynked.gg" }
       - { text: "FuzzyBot animation & design AMA with Andy and me", url: "https://www.youtube.com/watch?v=SosaClSlSm8" }
 
   - name: Kenta

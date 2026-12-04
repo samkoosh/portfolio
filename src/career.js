@@ -37,7 +37,7 @@ function nextHTML(p) {
   return `<a class="back-button next-button" href="/projects/${projects[k].slug}" data-k="${k}">Next ${one}</a>`;
 }
 export function projectHTML(p) {
-  const tab = { games: 'games', products: 'products', random: 'random things', interviews: 'interviews' }[String(p.type || 'random').toLowerCase()] || 'projects';
+  const tab = { games: 'projects', products: 'products', random: 'random things', interviews: 'interviews' }[String(p.type || 'random').toLowerCase()] || 'projects';
   // The trailer and the pictures share one carousel (the trailer first), on the
   // left; the words sit on the right. Phones stack them, pictures first.
   const media = imagesHTML(p.images, p.video);
