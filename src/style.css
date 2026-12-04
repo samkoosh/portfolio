@@ -618,9 +618,10 @@ body:not([data-page="home"]) #figure .part-heart:not(.is-lit) { fill: var(--pape
 .scrap { position: relative; transform: rotate(var(--tilt, 0deg)); transition: transform 0.25s; }
 @media (min-width: 621px) {
   /* A regular grid; each scrap is tilted -5 to 5 degrees and a touch bigger or smaller. */
-  .scrapbook { gap: 30px 26px; padding: 24px 30px 40px; max-width: 860px; margin: 0 auto; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
-  .scrapbook[data-type="games"] { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 700px; }   /* 3 x 2 for now */
-  .scrap { z-index: var(--z, 1); transform: rotate(var(--tilt, 0deg)) scale(var(--s, 1)); }
+  /* Rows of same-size cards, centred, so a short last row sits in the middle (Sam). */
+  .scrapbook { display: flex; flex-wrap: wrap; justify-content: center; gap: 30px 26px; padding: 24px 30px 40px; max-width: 900px; margin: 0 auto; }
+  .scrapbook[data-type="games"] { max-width: 700px; }   /* 3 x 2 for now */
+  .scrap { flex: none; width: 190px; z-index: var(--z, 1); transform: rotate(var(--tilt, 0deg)) scale(var(--s, 1)); }
   .scrap:hover, .scrap:focus-within { z-index: 999999; transform: translateY(-6px) rotate(0deg) scale(calc(var(--s, 1) * 1.04)); }
 }
 .scrap a { display: flex; flex-direction: column; aspect-ratio: 1 / 1; box-sizing: border-box; overflow: hidden; position: relative; background: var(--paper); border: 3px solid var(--ink); padding: 8px 8px 0; box-shadow: 5px 5px 0 var(--ink); text-decoration: none; color: var(--ink); }
