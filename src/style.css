@@ -380,6 +380,11 @@ body[data-page="career"] .panel[data-page="career"] { max-width: 1100px; }
 @media (max-width: 760px) {
   .career-grid { grid-template-columns: minmax(0, 1fr); }
   .job-content { padding-top: 18px; }
+  /* The title's icon is taller than the title on a phone: room under it so it clears the job title. */
+  .plain .job-content .job-title { margin-bottom: 22px; }
+  /* Dates a touch bigger to read on a phone. */
+  .job-when { font-size: 14px; }
+  .job-content p { line-height: 1.6; }
 }
 
 /* The footer is the page's baseline: pinned to the bottom of the window, so it
@@ -641,3 +646,18 @@ body:not([data-page="home"]) #figure .part-heart:not(.is-lit) { fill: var(--pape
   .scrap a { aspect-ratio: 7 / 5; }
   .scrap-name, .scrap.is-note .scrap-name { font-size: 17px; }
 }
+
+/* "Top": pinned just above the footer's line, on the right, once you've scrolled down (src/top.js). */
+.to-top {
+  position: fixed; right: 32px; bottom: calc(var(--foot, 64px) + 14px); z-index: 6;
+  min-height: 44px; padding: 10px 14px 9px; box-sizing: border-box;
+  font: 700 13px var(--sans); text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink);
+  background: var(--paper); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); cursor: pointer;
+  opacity: 0; visibility: hidden; transform: translateY(8px);
+  transition: opacity 0.2s, transform 0.2s, visibility 0s 0.2s;
+}
+.to-top::before { content: "\2191  "; }
+.to-top.is-shown { opacity: 1; visibility: visible; transform: none; transition: opacity 0.2s, transform 0.2s; }
+.to-top:hover, .to-top:focus-visible { background: var(--ink); color: var(--paper); outline: none; }
+@media (max-width: 560px) { .to-top { right: 20px; } }
+@media (prefers-reduced-motion: reduce) { .to-top, .to-top.is-shown { transition: none; transform: none; } }
