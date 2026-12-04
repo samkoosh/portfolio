@@ -16,7 +16,7 @@ const PUBLIC_HOSTS = new Set(['samkushell.com', 'www.samkushell.com']);
 
 // Served without the password, so link previews (iMessage, Slack, X...) can
 // fetch the share image.
-const PUBLIC_PATHS = new Set(['/og.png', '/favicon.svg', '/favicon-32.png', '/apple-touch-icon.png']);
+const PUBLIC_PATHS = new Set(['/og.png', '/favicon.svg', '/favicon-32.png', '/apple-touch-icon.png', '/favicon.ico']);
 
 async function token(password) {
   const data = new TextEncoder().encode(`samkushell-gate:${password}`);
