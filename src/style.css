@@ -296,6 +296,7 @@ body.is-released #figure .ghost { opacity: 0; }
 .lead circle { transition: fill 0.3s; }
 .lead[aria-current] circle { fill: var(--ink); }
 .home-name h1 a { color: inherit; text-decoration: none; }
+.home-name h1 a[aria-current] { text-decoration: underline; text-underline-offset: 0.18em; text-decoration-thickness: 0.07em; }
 body.home:not([data-page="home"]) #spell,
 body.home:not([data-page="home"]) #release { visibility: hidden; }   /* hidden but holding their space, so the footer keeps its height */
 
@@ -417,7 +418,9 @@ body[data-page="project"] .home-stage { flex: 0 0 auto; }
    everything hangs from its left edge, so nothing re-centres between pages. */
 .home-stage { width: min(1100px, 100% - 32px); box-sizing: border-box; margin: 0 auto; padding: 8px 0; justify-content: stretch; justify-items: start; }
 body[data-page] .home-stage { grid-template-columns: minmax(0, 1fr); }
-body[data-page="home"] .home-stage { grid-template-columns: 520px minmax(0, 440px); }
+/* The second track takes the rest of the column (the text keeps its 440px cap), so the
+   nav spanning both centres on the page like the name above it. */
+body[data-page="home"] .home-stage { grid-template-columns: 520px minmax(0, 1fr); }
 .home-stage .home-nav { justify-self: center; }
 .home-stage #figure, body[data-page="home"] .home-stage #figure { justify-self: start; }
 body.home > .panel { width: min(1100px, 100% - 32px); max-width: none; margin: 0 auto; padding: 24px 0 48px; box-sizing: border-box; }
