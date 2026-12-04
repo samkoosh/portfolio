@@ -862,7 +862,9 @@ window.addEventListener('resize', () => {
   }, 120);
 });
 
-async function go(next, href, k) {
+// instant: a fresh load or reload lands with everything already in place (Sam):
+// no glide, no fade; only moves between pages animate.
+async function go(next, href, k, instant = false) {
   if (next === page && (next !== 'project' || k === undefined || k === proj)) return;
   if (k !== undefined) proj = k;
   if (href) { try { history.pushState({ page: next }, '', href); } catch { /* sandboxed preview */ } }
@@ -889,7 +891,7 @@ async function go(next, href, k) {
       fig3d.setCircle(false);
       toFront(FADE + 1400 * PACE).then(flatAgain);
     }
-    await new Promise((r) => setTimeout(r, FADE));
+    if (!instant) await new Promise((r) => setTimeout(r, FADE));
     if (page !== next) { awaitingGlide = false; return; }   // another click came in meanwhile
     panels.home.hidden = true;
     document.body.classList.remove('is-3d');
@@ -897,7 +899,7 @@ async function go(next, href, k) {
   markNav();
   if (next !== 'home') document.body.classList.remove('is-3d');   // also after a quick hop through home
   await ensureLaundry();
-  viewBox(viewFor(next));
+  viewBox(viewFor(next), instant ? 0 : undefined);
   if (next === 'career') {
     renderJobs();
     panels.career.hidden = false;   // laid out (still transparent) so its points can be measured
@@ -922,9 +924,15 @@ async function go(next, href, k) {
     return;
   }
   const L = layoutFor(next);
-  laundry.arrange(L.poses);
+  laundry.arrange(L.poses, instant ? 0 : undefined);
   if (next === 'career') light(L);
   labels();
+  if (instant) {
+    drawLabels(L);
+    pageLabels.classList.add('is-on');
+    showPanel(next);
+    return;
+  }
   // ...and the new ones arrive as the parts settle.
   settle = setTimeout(() => {
     if (page !== next) return;
@@ -999,17 +1007,20 @@ window.addEventListener('popstate', async () => {
   if (t) ptype = t;
   go(p, null, p === 'project' ? await projectIndex(location.pathname) : undefined);
 });
-// Arriving straight at a section: the man assembles into it.
+// Arriving straight at a section (a load or reload): everything is already in
+// place, with no glide or fade-in (Sam). Transitions are switched off until it's laid out.
 const first = pageOf(location.pathname);
 if (__PUBLIC__ && first === 'projects' && location.pathname.replace(/\/+$/, '') !== '/projects') {
   try { history.replaceState(null, '', '/projects'); } catch { /* sandboxed preview */ }
 }
 if (typeFromPath(location.pathname)) ptype = typeFromPath(location.pathname);
 if (ptype !== 'interviews') lastTab = ptype;
+document.body.classList.add('is-landing');
+const landed = () => requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove('is-landing')));
 start3D();
-if (first === 'home') showPanel('home');
-else if (first === 'project') projectIndex(location.pathname).then((k) => go(first, null, k));
-else go(first);
+if (first === 'home') { showPanel('home'); landed(); }
+else if (first === 'project') projectIndex(location.pathname).then((k) => go(first, null, k, true)).then(landed);
+else go(first, null, undefined, true).then(landed);
 markNav();
 
 // The hands are drawn over the torso, so where they're eyes on it (We Gotta Go's

@@ -215,7 +215,7 @@ export function createLaundry(parts, frame, onPose, moonAngle = null, down = () 
     const soft = (k) => (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
     onGlide('start', ms);
     const step = (now) => {
-      const k = Math.min(1, (now - t0) / ms);
+      const k = ms > 0 ? Math.min(1, Math.max(0, (now - t0) / ms)) : 1;   // 0 ms: straight there
       const e = ease(k), s = soft(k);
       poses = from.map((p, i) => {
         const q = targets[i];
