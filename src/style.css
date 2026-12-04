@@ -618,6 +618,7 @@ body[data-page="career"] #figure .part-heart:not(.is-lit) { fill: var(--paper); 
 @media (min-width: 621px) {
   /* A regular grid; each scrap is tilted -5 to 5 degrees and a touch bigger or smaller. */
   .scrapbook { gap: 30px 26px; padding: 24px 30px 40px; max-width: 860px; margin: 0 auto; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
+  .scrapbook[data-type="games"] { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 700px; }   /* 3 x 2 for now */
   .scrap { z-index: var(--z, 1); transform: rotate(var(--tilt, 0deg)) scale(var(--s, 1)); }
   .scrap:hover, .scrap:focus-within { z-index: 999999; transform: translateY(-6px) rotate(0deg) scale(calc(var(--s, 1) * 1.04)); }
 }

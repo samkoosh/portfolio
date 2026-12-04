@@ -166,7 +166,7 @@ export function scrapbookHTML(type, keys) {
     }
   }
   // Every few scraps one is wide (pictures only), so the sizes vary but a tab still fits on a screen.
-  return `<ul class="scrapbook">${scraps.map((s, n) => `<li class="scrap${s.img ? '' : ' is-note'}${s.img && s.img.tall ? ' is-tall' : ''}" style="--tilt: ${TILTS[n % TILTS.length]}deg; --s: ${SCALES[n % SCALES.length]}">
+  return `<ul class="scrapbook" data-type="${esc(type)}">${scraps.map((s, n) => `<li class="scrap${s.img ? '' : ' is-note'}${s.img && s.img.tall ? ' is-tall' : ''}" style="--tilt: ${TILTS[n % TILTS.length]}deg; --s: ${SCALES[n % SCALES.length]}">
       <a href="/projects/${esc(projects[s.k].slug)}${s.hash ? `#${esc(s.hash)}` : ''}" data-k="${s.k}"${s.hash ? ` data-hash="${esc(s.hash)}"` : ''}>
         <span class="tape" aria-hidden="true"></span>
         ${s.img ? `<img src="${esc(s.img.src)}" alt="" loading="lazy">` : ''}
