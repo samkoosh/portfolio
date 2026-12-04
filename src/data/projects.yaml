@@ -64,9 +64,11 @@ projects:
     when: 2021–2025
     role: Lead Gameplay Designer at FuzzyBot
     about: |
-      In Lynked: Banner of the Spark, you’re one of the last humans on earth, tasked with building up a robot resistance to help take down a rogue AI overlord. It’s a co-op rogue-lite & town-builder, and the first wide-release game I shipped from near-zero to one as Lead Gameplay Designer.
+      You're one of the last humans on Earth, building a robot resistance to take down a rogue AI overlord. Lynked is a co-op roguelite and town-builder, and the first wide-release game I took from near-zero to one, as Lead Gameplay Designer.
 
-      I followed FuzzyBot’s founders, Max Spielberg and Tatyana, from EA, where I had met them on an internal prototyping team. I was excited to work with such an experienced and talented team at the AA/indie scale, and for the next 4 or so years, we created an enormous game full of heart that punched far above our weight. Along the way, I grew from a junior software engineer to a technical gameplay designer, and then the lead gameplay designer (and eventually co-director on our following game, We Gotta Go), and shaped much of the core experience and gameplay content throughout the game, both on paper and in engine. A high-level list of my contribution space:
+      I followed FuzzyBot's founders, Max Spielberg and Tatyana Dyshlova, from EA, where we'd met on an internal prototyping team. Over four years, our small team built an enormous game full of heart, and I grew from junior software engineer to technical gameplay designer to lead gameplay designer (and later co-director on We Gotta Go).
+
+      I shaped much of the core experience and gameplay content throughout the game, both on paper and in engine. A high-level list of my contribution space:
       * Economy design (town, systems, combat)
       * Combat design + implementation
         * Grapple hook
