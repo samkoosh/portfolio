@@ -80,6 +80,23 @@ export function createFigure3D(svg, model) {
   const moon = new THREE.Mesh(new THREE.SphereGeometry(6, 24, 16), new THREE.MeshBasicMaterial({ color: 0x000000 }));
   circle.add(moon);
   // a: the ball's angle in SVG terms (y-down), so flip it for three.
+  // The circle belongs to home: it fades out as the parts head off to a
+  // section, and back in as they come home.
+  const circleInks = [ringInk, arcInk, moon.material];
+  for (const m of circleInks) m.transparent = true;
+  let circleOn = 1, circleFrom = 1, circleT0 = 0;
+  const CIRCLE_MS = 340;
+  function circleOpacity(now) {
+    const k = Math.min(1, (now - circleT0) / CIRCLE_MS);
+    return circleFrom + (circleOn - circleFrom) * k;
+  }
+  function setCircle(on, instant = false) {
+    const now = performance.now();
+    circleFrom = instant ? (on ? 1 : 0) : circleOpacity(now);
+    circleOn = on ? 1 : 0;
+    circleT0 = now;
+    render();
+  }
   function setOrbit(a) {
     moon.position.set(Math.cos(a) * frame.R, -Math.sin(a) * frame.R, 0);
     outer.rotation.z = a;   // SVG turns the arcs by -a; y-flip makes that +a here
@@ -147,7 +164,9 @@ export function createFigure3D(svg, model) {
       const shape = new THREE.Shape(s.pts.map(([x, y]) => new THREE.Vector2(x, -y)));
       const geo = new THREE.ExtrudeGeometry(shape, { depth: torsoDepth, bevelEnabled: false });
       geo.translate(-c0[0], c0[1], -torsoDepth / 2);
-      pivot.add(new THREE.Mesh(geo, solid));
+      const mesh = new THREE.Mesh(geo, solid);
+      pivot.add(mesh);
+      pivot.userData.mesh = mesh;
       edgeLines(geo, pivot);
     } else if (s.kind === 'bar') {
       const [ax, ay] = s.a, [bx, by] = s.b;
@@ -160,11 +179,13 @@ export function createFigure3D(svg, model) {
       const mesh = new THREE.Mesh(geo, solid);
       mesh.applyMatrix4(m);
       pivot.add(mesh);
+      pivot.userData.mesh = mesh;
       edgeLines(geo, pivot, m);
     } else if (s.kind === 'circle') {
       const geo = new THREE.IcosahedronGeometry(s.r, 1);
       const mesh = new THREE.Mesh(geo, s.onTorso ? heartFill : solid);
       if (s.onTorso) heartMesh = mesh;
+      pivot.userData.mesh = mesh;
       // The heart sits on the torso's front face; it has its own pivot, so it
       // can leave the torso (on Career it's a point on the timeline).
       if (s.onTorso) mesh.position.z = torsoDepth / 2 + s.r * 0.7;
@@ -184,7 +205,7 @@ export function createFigure3D(svg, model) {
   const qz = new THREE.Quaternion(), qr = new THREE.Quaternion(), zAxis = new THREE.Vector3(0, 0, 1);
   function orient(pv) {
     qz.setFromAxisAngle(zAxis, pv.userData.da || 0);
-    qr.setFromAxisAngle(pv.userData.axis, pv.userData.roll);
+    qr.setFromAxisAngle(pv.userData.axis, pv.userData.roll + (pv.userData.tw || 0));
     pv.quaternion.copy(qz).multiply(qr);
   }
   function setPose(poses) {
@@ -193,6 +214,7 @@ export function createFigure3D(svg, model) {
       if (!pv) return;
       pv.position.set(pv.userData.rest.x + p.dx, pv.userData.rest.y - p.dy, 0);
       pv.userData.da = -p.da;
+      pv.userData.tw = p.tw || 0;   // a twist on the way somewhere (laundry.js)
       orient(pv);
     });
     render();
@@ -227,27 +249,41 @@ export function createFigure3D(svg, model) {
     if (!rollRaf) { rollT = performance.now(); rollRaf = requestAnimationFrame(rollStep); }
   }
 
+  // Normally the canvas covers just the drawing's own box. While the parts
+  // travel between pages it covers the whole window instead ("wide"), since
+  // a section lays them out well beyond that box (the drawing overflows it).
+  let wide = false;
   function resize() {
     const r = svg.getBoundingClientRect();
     const host = svg.parentElement.getBoundingClientRect();
-    canvas.style.left = `${r.left - host.left}px`;
-    canvas.style.top = `${r.top - host.top}px`;
-    renderer.setSize(r.width, r.height, true);
-    ink.resolution.set(r.width, r.height);
-    ink.linewidth = STROKE * (r.width / vb.width);
-    ringInk.resolution.set(r.width, r.height);
-    arcInk.resolution.set(r.width, r.height);
-    ringInk.linewidth = 1.2 * (r.width / vb.width);
-    arcInk.linewidth = 1.6 * (r.width / vb.width);
+    const de = document.documentElement;
+    const a = wide ? { left: 0, top: 0, width: de.clientWidth, height: de.clientHeight } : r;
+    canvas.style.left = `${a.left - host.left}px`;
+    canvas.style.top = `${a.top - host.top}px`;
+    renderer.setSize(a.width, a.height, true);
+    // Where the drawing's units land on screen, exactly as the browser places them.
+    const m = svg.getScreenCTM();
+    const k = m ? m.a : r.width / vb.width;   // screen px per drawing unit
+    ink.resolution.set(a.width, a.height);
+    ink.linewidth = STROKE * k;
+    ringInk.resolution.set(a.width, a.height);
+    arcInk.resolution.set(a.width, a.height);
+    ringInk.linewidth = 1.2 * k;
+    arcInk.linewidth = 1.6 * k;
     // The drawing's viewBox can change (Career shrinks it to a strip), so the
-    // camera's frame follows it, turning about the middle of what's on show.
+    // camera turns about the middle of what's on show, and its frame is the
+    // canvas's own box measured from there.
     target.set(vb.x + vb.width / 2, -(vb.y + vb.height / 2), 0);
-    camera.left = vb.x - target.x;
-    camera.right = vb.x + vb.width - target.x;
-    camera.top = -vb.y - target.y;
-    camera.bottom = -(vb.y + vb.height) - target.y;
+    const tx = m ? m.e + target.x * k : r.left + r.width / 2;
+    const ty = m ? m.f - target.y * k : r.top + r.height / 2;
+    camera.left = (a.left - tx) / k;
+    camera.right = (a.left + a.width - tx) / k;
+    camera.top = (ty - a.top) / k;
+    camera.bottom = (ty - a.top - a.height) / k;
     camera.updateProjectionMatrix();
   }
+  window.addEventListener('scroll', () => { if (wide) { resize(); render(); } }, { passive: true });
+
 
   // The camera orbits the middle of the drawing on a free trackball: its
   // orientation is a quaternion, so it can turn any way, over the top too.
@@ -265,7 +301,10 @@ export function createFigure3D(svg, model) {
     const toCam = new THREE.Vector3().subVectors(camera.position, target).normalize();
     group.updateMatrixWorld(true);
     const centre = new THREE.Vector3();
-    if (heartMesh && !still) heartMesh.scale.setScalar(beat(performance.now()));
+    if (heartMesh && !still) heartMesh.scale.setScalar(document.body.dataset.page !== 'home' ? 1 : beat(performance.now()));   // beats only on the home page, like the drawing
+    const co = circleOpacity(performance.now());
+    for (const m of circleInks) m.opacity = co;
+    circle.visible = co > 0.001;
     for (const ring of silhouettes) {
       const sc = ring.userData.mesh.scale.x;
       ring.scale.setScalar(sc);
@@ -314,6 +353,19 @@ export function createFigure3D(svg, model) {
     setView(y, p) { viewQ.setFromEuler(new THREE.Euler(-p, y, 0, 'YXZ')); render(); },
     setPose,
     setOrbit,
+    setCircle,
+    setWide(on) { if (wide === on) return; wide = on; resize(); render(); },
+    // Which parts are red, as in the drawing: lit[i] for Career's chosen point,
+    // and the heart, but only on the home page: elsewhere it is paper white unless chosen.
+    setLit(lit, plain) {
+      pivots.forEach((pv, i) => {
+        const mesh = pv?.userData.mesh;
+        if (!mesh) return;
+        const red = lit[i] || (mesh === heartMesh && !plain);
+        mesh.material = red ? heartFill : solid;
+      });
+      render();
+    },
     kick,
     render,
     resize() { resize(); render(); },

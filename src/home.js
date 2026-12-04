@@ -45,7 +45,7 @@ const stillMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matche
 const orbitAt = (now) => (stillMotion ? -Math.PI / 4 : -Math.PI / 2 + ((now * ORBIT_SPEED) % (Math.PI * 2)));
 const placeMoon = (a) => {
   orbitA = a;
-  if (fig3d && document.body.classList.contains('is-3d')) fig3d.setOrbit(a);
+  if (fig3d && (document.body.classList.contains('is-3d') || document.body.classList.contains('is-moving'))) fig3d.setOrbit(a);
   moon.setAttribute('cx', (ox + oR * Math.cos(a)).toFixed(2));
   moon.setAttribute('cy', (oy + oR * Math.sin(a)).toFixed(2));
   placeOuter(-a);
@@ -186,6 +186,48 @@ const trick = {
     this.hideT = setTimeout(() => trickEl.classList.remove('is-on'), ms);
   },
 };
+// Hints: little speech bubbles by his head, shown on home only (see style.css).
+// "spin me!" fades in once you've been on the site for five seconds and goes
+// the first time he's spun; then "tap me!" follows, unless you've already
+// tapped him (which cycles him into SAM and the laundry). Each goes for good,
+// this visit, once it's been done.
+const hints = (() => {
+  const seen = (k) => { try { return sessionStorage.getItem(k) === '1'; } catch { return false; } };
+  const mark = (k) => { try { sessionStorage.setItem(k, '1'); } catch {} };
+  const done = { spun: seen('spun'), tapped: seen('tapped') };
+  const el = document.createElement('div');
+  el.className = 'spin-me';
+  svg.parentElement.appendChild(el);
+  const place = () => {
+    const r = svg.getBoundingClientRect(), host = svg.parentElement.getBoundingClientRect();
+    const k = r.width / svg.viewBox.baseVal.width;
+    const [cx, cy, R] = anchors.ring;
+    el.style.left = `${r.left - host.left + (cx + R * 0.2) * k}px`;
+    el.style.top = `${r.top - host.top + (cy - R * 0.86) * k}px`;
+  };
+  window.addEventListener('resize', place);
+  let t = 0;
+  // The next hint still to do, if any, shown after a pause.
+  const next = (ms) => {
+    clearTimeout(t);
+    const text = !done.spun ? 'spin me!' : !done.tapped ? 'tap me!' : '';
+    if (!text) return;
+    t = setTimeout(() => { el.textContent = text; place(); el.classList.add('is-on'); }, ms);
+  };
+  const did = (k) => {
+    if (done[k]) return;
+    done[k] = true;
+    mark(k);
+    if (k === 'tapped' && !done.spun) return;   // "spin me!" is still the one to show
+    clearTimeout(t);
+    const was = el.classList.contains('is-on');
+    el.classList.remove('is-on');
+    next(was ? 3000 : 5000);   // the next one follows a little after this one fades
+  };
+  next(5000);
+  return { spun: () => did('spun'), tapped: () => did('tapped') };
+})();
+
 // Best count per kind of spin, kept in a cookie for a year.
 function readRecords() {
   try {
@@ -234,6 +276,7 @@ function coast(wa, wb, wc) {
 window.addEventListener('pointerup', () => {
   // A toss (still moving when let go) coasts; a pause before letting go doesn't.
   if (drag?.moved && performance.now() - drag.t < 80) {
+    hints.spun();   // he's been spun: no need to ask again
     coast(drag.wa, drag.wb, drag.wc);
     // In the drum, the parts take the toss's momentum too.
     if (laundry?.state === 'released') {
@@ -259,6 +302,7 @@ async function start3D() {
     if (laundry) fig3d.setPose(laundry.poses);
     fig3d.setOrbit(orbitA);
     fig3d.setView(0, 0);
+    if (page !== 'home') fig3d.setCircle(false, true);
     mode = '3d';
     if (page === 'home') document.body.classList.add('is-3d');
   } catch {
@@ -267,13 +311,13 @@ async function start3D() {
 }
 // Any transition (and leaving home): turn the model back to face front, then hand over to the
 // flat drawing (they match exactly from the front, so the swap is invisible).
-function toFront() {
+function toFront(over) {
   return new Promise((done) => {
     cancelAnimationFrame(anim);   // stop any coasting
     trick.later();
     const off = fig3d ? fig3d.offFront() : 0;
     if (off < 1e-4) { done(); return; }
-    const ms = 600 * PACE * Math.min(1, off / 1.2 + 0.4);
+    const ms = over || 600 * PACE * Math.min(1, off / 1.2 + 0.4);
     const at = fig3d.toFrontFrom();
     const t0 = performance.now();
     const step = (now) => {
@@ -323,11 +367,42 @@ async function ensureLaundry() {
   career = car;
   restMod = rest;
   laundry = createLaundry(parts, anchors.frame, applyPoses, orbitAt,
-    () => (fig3d && document.body.classList.contains('is-3d') ? fig3d.down() : [0, 1]));
+    () => (fig3d && document.body.classList.contains('is-3d') ? fig3d.down() : [0, 1]), onGlide);
   nameTargets = name.nameTargets(parts, anchors.frame);
   layouts = {
   };
   window.__laundry = laundry;
+}
+
+// While the parts move from one place to another, the 3D model stands in for
+// the flat drawing, so they can be seen to twist on the way (laundry.js). Once
+// they've settled and he faces front again, the drawing takes back over: from
+// the front, with every part lying flat, the two match exactly.
+let gliding = false;
+let awaitingGlide = false;   // leaving home: the model is up, the parts set off shortly
+function moving(on) {
+  if (!fig3d || document.body.classList.contains('is-moving') === on) return;
+  fig3d.setWide(on);
+  // The swap is instant both ways (no cross-fade, which would dim the lines).
+  document.body.classList.add('is-snap');
+  document.body.classList.toggle('is-moving', on);
+  requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove('is-snap')));
+}
+function onGlide(what) {
+  gliding = what === 'start';
+  awaitingGlide = false;
+  if (mode !== '3d' || !fig3d) return;
+  if (gliding) { lit3d(); moving(true); }
+  else flatAgain();
+}
+function flatAgain() {
+  if (gliding || awaitingGlide || !fig3d) return;
+  if (page !== 'home' && fig3d.offFront() > 1e-4) return;
+  moving(false);
+}
+// The 3D parts take the same red as the drawing's: the heart, and Career's chosen point.
+function lit3d() {
+  fig3d?.setLit(parts.map((s) => s.el.classList.contains('is-lit')), page !== 'home');
 }
 
 // Marks the page while the parts are away from the man.
@@ -356,7 +431,7 @@ function onAreaClick(e) {
   if (e.target.closest?.('a') || !inArea(e)) return;
   // In a section, a click on the circle brings the man back.
   if (page !== 'home') go('home', homeHref);
-  else cycle();
+  else { hints.tapped(); cycle(); }
 }
 function onAreaMove(e) { e.currentTarget.style.cursor = inArea(e) ? 'pointer' : ''; }
 svg.addEventListener('click', onAreaClick);
@@ -376,14 +451,23 @@ async function cycle() {
 const PAGES = ['career', 'projects'];   // About is the home page itself
 // A project's own page lives at /projects/<slug>.
 // The Projects tabs live at /projects/games, /projects/products and /projects/random.
-const TYPES = ['games', 'products', 'random'];
+// Interviews is its own section in the nav, at /interviews (Sam), but it's the
+// same scrapbook state as a Projects tab, with no tabs showing.
+const TYPES = ['games', 'products', 'random', 'interviews'];
 let ptype = 'games';   // the Projects tab showing
+let lastTab = 'games';   // the last Projects tab, for the Projects link
+// For now Projects shows just the games, with no tabs (Sam); Products and Random
+// are kept in the data and code, hidden, to come back later.
+const HIDDEN_TYPES = ['products', 'random'];
+const typeUrl = (t) => (t === 'interviews' ? '/interviews' : t === 'games' ? '/projects' : `/projects/${t}`);
 // On the public site Projects is under construction: no shapes, just every
 // part laid out in rows, like materials waiting on a building site.
 const shownProjects = () => (__PUBLIC__ ? [] : career.projectsOfType(ptype));
 const typeFromPath = (path) => {
+  if (/^\/interviews\/?$/.test(path)) return 'interviews';
   const m = path.replace(/\/+$/, '').match(/\/projects\/([^/]+)$/);
-  return m && TYPES.includes(m[1]) ? m[1] : null;
+  if (!m || !TYPES.includes(m[1])) return null;
+  return HIDDEN_TYPES.includes(m[1]) ? 'games' : m[1];   // a hidden tab's address lands on Projects
 };
 const projectFromPath = (path) => {
   if (__PUBLIC__) return null;   // the public site has no project pages yet
@@ -410,10 +494,14 @@ let settle = 0;
 function markNav() {
   for (const a of compactNav.querySelectorAll('a')) {
     const t = pageOf(a.getAttribute('href'));
-    if (t === page || (t === 'projects' && page === 'project')) a.setAttribute('aria-current', 'page');
+    const inProjects = page === 'projects' || page === 'project';
+    const here = a.getAttribute('href') === '/interviews' ? inProjects && ptype === 'interviews'
+      : t === 'projects' ? inProjects && ptype !== 'interviews' : t === page;
+    if (here) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   }
   document.body.dataset.page = page;
+  document.body.dataset.section = ptype === 'interviews' ? 'interviews' : 'projects';
   markSub?.();
 }
 
@@ -459,9 +547,121 @@ function measureCareer(box, ol, k) {
 
 const layoutFor = (p) => (p === 'career'
   ? layMod.LAYOUTS.career(parts, anchors.frame, career.companies, chosen, careerGeo())
-  : p === 'projects' ? layMod.LAYOUTS.projects(parts, anchors.frame, career.projectNames, viewFor('projects'), shownProjects())
-  : p === 'project' ? layMod.LAYOUTS.project(parts, anchors.frame, proj, viewFor('project'))
+  : p === 'projects' ? (SCRAP ? scrapLayout() : layMod.LAYOUTS.projects(parts, anchors.frame, career.projectNames, viewFor('projects'), shownProjects()))
+  : p === 'project' ? projectLayout()
   : layouts[p]);
+
+// A carousel of pictures: the track scrolls sideways (so a swipe works), and
+// the arrows, dots and arrow keys move it one picture at a time.
+function carousel(c) {
+  const track = c.querySelector('.carousel-track');
+  const slides = [...track.children];
+  const dots = [...c.querySelectorAll('.carousel-dot')];
+  const count = c.querySelector('.carousel-count');
+  const prev = c.querySelector('.carousel-prev'), next = c.querySelector('.carousel-next');
+  const at = () => Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+  const to = (n) => {
+    const k = (n + slides.length) % slides.length;   // wraps around at either end
+    track.scrollTo({ left: k * track.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  };
+  const mark = () => {
+    const k = at();
+    dots.forEach((d, n) => (n === k ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current')));
+    count.textContent = `${k + 1} / ${slides.length}`;
+    // A trailer stops when you move off it: its player goes back to the still.
+    slides.forEach((sl, n) => { const f = sl.querySelector('iframe'); if (n !== k && f && f.still) f.replaceWith(f.still); });
+  };
+  prev.addEventListener('click', () => to(at() - 1));
+  next.addEventListener('click', () => to(at() + 1));
+  dots.forEach((d, n) => d.addEventListener('click', () => to(n)));
+  track.addEventListener('scroll', () => requestAnimationFrame(mark), { passive: true });
+  track.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); to(at() - 1); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); to(at() + 1); }
+  });
+}
+
+// Projects is a scrapbook of pictures and titles (not on the public site yet,
+// where Projects is still under construction); the parts lie under it.
+const SCRAP = !__PUBLIC__;
+function renderScrap() {
+  const panel = panels.projects;
+  let box = panel.querySelector('.scrap-box');
+  if (!box) { box = document.createElement('div'); box.className = 'scrap-box'; panel.append(box); }
+  box.innerHTML = career.scrapbookHTML(ptype, shownProjects());
+  for (const a of box.querySelectorAll('a[data-k]')) {
+    a.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;   // a new tab still works
+      e.preventDefault();
+      jumpTo = a.dataset.hash || '';
+      openProject(Number(a.dataset.k));
+    });
+  }
+  panel.hidden = false;   // laid out (still transparent) so it can be measured
+}
+let jumpTo = '';
+// In the pile, a scrap higher up sits over the row below it (which only hides that
+// row's tape and picture tops), and along a row each scrap sits over the one before,
+// so every name and date (bottom left of a scrap) stays visible.
+function stackScraps(box) {
+  [...box.querySelectorAll('.scrap')].forEach((li, n) => {
+    li.style.setProperty('--z', String((5000 - Math.round(li.offsetTop)) * 20 + n));
+  });
+}
+function scrapLayout() {
+  const panel = panels.projects;
+  const before = panel.style.transform;
+  panel.style.transform = 'none';
+  let geo = null;
+  try {
+    const box = panel.querySelector('.scrap-box');
+    if (box) {
+      const k = unit();
+      const sr = svg.getBoundingClientRect();
+      const lift = sr.height - viewFor('projects')[3] * k;
+      const br = box.getBoundingClientRect();
+      geo = { left: (br.left - sr.left) / k, bottom: (br.bottom - lift - sr.top) / k };
+      stackScraps(box);
+    }
+  } finally { panel.style.transform = before; }
+  const L = layMod.LAYOUTS.spare(parts, anchors.frame, viewFor('projects'), geo);
+  panel.style.paddingBottom = `${(L.below * unit()).toFixed(0)}px`;
+  return L;
+}
+
+// A project's page is laid out on its own text, like Career: the shape just
+// after the title, and the spare parts in rows under the text, with room
+// left under the text for them.
+function projectLayout() {
+  const panel = panels.project;
+  const before = panel.style.transform;
+  panel.style.transform = 'none';   // measure where the text will settle, not mid-fade
+  let geo = null;
+  try { geo = measureProject(document.getElementById('project-detail')); } finally { panel.style.transform = before; }
+  const L = layMod.LAYOUTS.project(parts, anchors.frame, proj, viewFor('project'), geo);
+  panel.style.paddingBottom = `${(L.below * unit()).toFixed(0)}px`;
+  return L;
+}
+function measureProject(box) {
+  const title = box.querySelector('.project-name');
+  if (!title) return null;
+  const k = unit();
+  const sr = svg.getBoundingClientRect();
+  const lift = sr.height - viewFor('project')[3] * k;   // how far the text will move up as the drawing shrinks
+  const toX = (x) => (x - sr.left) / k;
+  const toY = (y) => (y - lift - sr.top) / k;
+  const range = document.createRange();
+  range.selectNodeContents(title);
+  const tr = title.getBoundingClientRect();
+  // The shape goes after the title's longest line, so it never sits on a word.
+  const right = Math.max(...[...range.getClientRects()].map((r) => r.right), tr.left);
+  const br = box.getBoundingClientRect();
+  return {
+    title: { x: toX(right), y: toY(tr.top + tr.height / 2) },
+    left: toX(br.left),
+    bottom: toY(br.bottom),
+  };
+}
 
 // Projects: each shape (and its name) opens that project's page.
 function openProject(k) {
@@ -473,8 +673,31 @@ function renderProject() {
   const box = document.getElementById('project-detail');
   box.innerHTML = career.projectHTML(career.projects[proj]);
   ptype = String(career.projects[proj].type || 'random').toLowerCase();   // its tab, even when opened by its link
-  markSub();
-  box.querySelector('.project-back a').addEventListener('click', (e) => { e.preventDefault(); openType(ptype); });
+  markNav();   // Interviews or Projects, and its tab
+  for (const a of box.querySelectorAll('.next-button')) a.addEventListener('click', (e) => { e.preventDefault(); openProject(Number(a.dataset.k)); });
+  for (const a of box.querySelectorAll('.project-back a, .back-button:not(.next-button)')) a.addEventListener('click', (e) => { e.preventDefault(); openType(ptype); });
+  for (const c of box.querySelectorAll('.carousel:not(.is-single)')) carousel(c);
+  // Opened from a scrap on the Random tab: scroll to that entry once the page is in.
+  const hash = jumpTo || decodeURIComponent(location.hash.slice(1));
+  jumpTo = '';
+  if (hash) setTimeout(() => document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 900 * PACE);
+  // Room beside the title for the project's shape (the parts never scale).
+  const g = layMod.glyphBox(parts, proj), k = unit();
+  const h1 = box.querySelector('.project-name');
+  h1.style.paddingRight = layMod.hasGlyph(proj) ? `${((g.l + g.r) * k + 28 * k).toFixed(0)}px` : '';
+  h1.style.minHeight = `${((g.t + g.b) * k).toFixed(0)}px`;
+  // A video's still turns into its player on a click.
+  for (const b of box.querySelectorAll('.yt')) {
+    b.addEventListener('click', () => {
+      const f = document.createElement('iframe');
+      f.still = b;
+      f.src = `https://www.youtube-nocookie.com/embed/${b.dataset.yt}?autoplay=1&rel=0`;
+      f.title = b.getAttribute('aria-label') || 'Video';
+      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      f.allowFullscreen = true;
+      b.replaceWith(f);
+    });
+  }
 }
 
 function drawLabels(L) {
@@ -550,6 +773,7 @@ function choose(k) {
 // The selected company's circle fills in.
 function light(L) {
   parts.forEach((s, i) => s.el.classList.toggle('is-lit', !!L?.lit?.includes(i)));
+  lit3d();
 }
 function renderJobs() {
   const box = document.getElementById('career-detail');
@@ -586,14 +810,12 @@ const unit = () => Math.min(1.3, room() / 400);   // pixels per drawing unit
 function viewFor(p) {
   const w = room() / unit();
   if (p === 'career') return [0, 0, Math.min(720, w), layMod.CAREER_STRIP];
+  if (p === 'projects' && SCRAP) return [0, 0, w, layMod.PROJECT_STRIP];
   if (p === 'projects') {
     const v = [0, 0, w];
     return [...v, layMod.LAYOUTS.projects(parts, anchors.frame, career.projectNames, v, shownProjects()).height];
   }
-  if (p === 'project') {
-    const v = [0, 0, w];
-    return [...v, layMod.LAYOUTS.project(parts, anchors.frame, proj, v).height];
-  }
+  if (p === 'project') return [0, 0, w, layMod.PROJECT_STRIP];
   return VIEW.circle;
 }
 let vbAnim = 0;
@@ -646,13 +868,22 @@ async function go(next, href, k) {
   if (prev === 'home') {
     // Home's text shares the stage with the figure, so the layout waits for
     // it to finish fading, while the model turns back to face front.
+    // He doesn't stop to face front first (Sam): he turns back to the front
+    // while the parts are already on their way, from wherever he was.
     drag = null;
-    await Promise.all([mode === '3d' ? toFront() : null, new Promise((r) => setTimeout(r, FADE))]);
-    if (page !== next) return;   // another click came in meanwhile
+    if (mode === '3d') {
+      moving(true);
+      awaitingGlide = true;
+      fig3d.setCircle(false);
+      toFront(FADE + 1400 * PACE).then(flatAgain);
+    }
+    await new Promise((r) => setTimeout(r, FADE));
+    if (page !== next) { awaitingGlide = false; return; }   // another click came in meanwhile
     panels.home.hidden = true;
     document.body.classList.remove('is-3d');
   }
   markNav();
+  if (next !== 'home') document.body.classList.remove('is-3d');   // also after a quick hop through home
   await ensureLaundry();
   viewBox(viewFor(next));
   if (next === 'career') {
@@ -660,12 +891,22 @@ async function go(next, href, k) {
     panels.career.hidden = false;   // laid out (still transparent) so its points can be measured
   }
   if (prev === 'career') light(null);
-  if (next === 'project') renderProject();
+  if (next === 'projects' && SCRAP) renderScrap();
+  if (next === 'project') {
+    renderProject();
+    panels.project.hidden = false;   // laid out (still transparent) so the title can be measured
+  }
   if (next === 'home') {
+    if (mode === '3d') {
+      // The 3D model carries the parts home, and its circle fades back in round them.
+      fig3d.setCircle(true);
+      moving(true);
+      document.body.classList.add('is-3d');
+      lit3d();
+    }
     if (prev !== 'home') goHome();
+    flatAgain();   // nothing to carry home (they were already there)
     showPanel('home');
-    // Back to 3D once the drawing has its circle again.
-    setTimeout(() => { if (page === 'home' && mode === '3d') document.body.classList.add('is-3d'); }, 900 * PACE);
     return;
   }
   const L = layoutFor(next);
@@ -689,8 +930,13 @@ function showPanel(p) {
 
 // Section links, in the column and in the compact nav, move in place.
 for (const a of compactNav.querySelectorAll('a')) {
-  const target = pageOf(a.getAttribute('href'));
-  a.addEventListener('click', (e) => { e.preventDefault(); go(target, target === 'home' ? homeHref : a.getAttribute('href')); });
+  const href = a.getAttribute('href');
+  const target = pageOf(href);
+  a.addEventListener('click', (e) => {
+    e.preventDefault();
+    if (__PUBLIC__ || target !== 'projects') { go(target, target === 'home' ? homeHref : href); return; }
+    openType(href === '/interviews' ? 'interviews' : lastTab);   // Projects and Interviews share the scrapbook
+  });
 }
 homeLink.addEventListener('click', (e) => { e.preventDefault(); go('home', homeHref); });
 // The Projects tabs: switching tab re-lays the parts in place.
@@ -706,15 +952,17 @@ function markSub() {
   }
 }
 async function openType(t, push = true) {
-  if (push) { try { history.pushState({ page: 'projects' }, '', `/projects/${t}`); } catch { /* sandboxed preview */ } }
-  if (page !== 'projects') { ptype = t; markSub(); go('projects'); return; }
+  if (push) { try { history.pushState({ page: 'projects' }, '', typeUrl(t)); } catch { /* sandboxed preview */ } }
+  if (t !== 'interviews') lastTab = t;
+  if (page !== 'projects') { ptype = t; markNav(); go('projects'); return; }
   if (t === ptype) return;
   ptype = t;
-  markSub();
+  markNav();
   clearTimeout(settle);
   pageLabels.classList.remove('is-on');
   await ensureLaundry();
   viewBox(viewFor('projects'));
+  if (SCRAP) renderScrap();
   const L = layoutFor('projects');
   laundry.arrange(L.poses);
   settle = setTimeout(() => {
@@ -735,7 +983,7 @@ async function projectIndex(path) {
 window.addEventListener('popstate', async () => {
   const p = pageOf(location.pathname);
   const t = typeFromPath(location.pathname);
-  if (p === 'projects' && page === 'projects') { openType(t || 'games', false); return; }
+  if (p === 'projects' && page === 'projects') { openType(t || lastTab, false); return; }
   if (t) ptype = t;
   go(p, null, p === 'project' ? await projectIndex(location.pathname) : undefined);
 });
@@ -745,11 +993,16 @@ if (__PUBLIC__ && first === 'projects' && location.pathname.replace(/\/+$/, '') 
   try { history.replaceState(null, '', '/projects'); } catch { /* sandboxed preview */ }
 }
 if (typeFromPath(location.pathname)) ptype = typeFromPath(location.pathname);
+if (ptype !== 'interviews') lastTab = ptype;
 start3D();
 if (first === 'home') showPanel('home');
 else if (first === 'project') projectIndex(location.pathname).then((k) => go(first, null, k));
 else go(first);
 markNav();
+
+// The hands are drawn over the torso, so where they're eyes on it (We Gotta Go's
+// shape) they sit on top.
+for (const n of svg.querySelectorAll('.body circle.part-hands')) n.parentNode.appendChild(n);
 
 // The heart beats: lub-dub, about once a second, by its radius (a CSS scale
 // would fight the pose transform it carries). The 3D heart keeps the same time
@@ -758,8 +1011,8 @@ markNav();
   const heart = svg.querySelector('.part-heart');
   const r0 = heart && Number(heart.getAttribute('r'));
   if (heart && r0 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    // On Career the heart is a point on the line, and holds still (Sam).
-    const tick = (now) => { const k = document.body.dataset.page === 'career' ? 1 : beat(now); heart.setAttribute('r', (r0 * k).toFixed(2)); requestAnimationFrame(tick); };
+    // It beats only on the home page; everywhere else it's just a circle, and holds still (Sam).
+    const tick = (now) => { const k = document.body.dataset.page !== 'home' ? 1 : beat(now); heart.setAttribute('r', (r0 * k).toFixed(2)); requestAnimationFrame(tick); };
     requestAnimationFrame(tick);
   }
 }

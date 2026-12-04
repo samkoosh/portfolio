@@ -3,70 +3,311 @@
 # and clicking the shape opens the project's own page at /projects/<slug>.
 #
 # Fields
-#   name   shown under the shape and as the page title (keep it short)
-#   slug   optional, the page's address; made from the name if left out
-#   when   optional, shown under the title ("2024", "2021–2026")
-#   about  a few paragraphs of plain text (blank lines start new paragraphs)
-#   link   optional URL, shown at the end
-#   type   games, products or random: the Projects tab it's listed under
+#   name    shown under the shape and as the page title (keep it short)
+#   slug    optional, the page's address; made from the name if left out
+#   type    games, products, random or interviews: the Projects tab it's listed under
+#   when    optional, shown under the title ("2024", "2021–2026")
+#   role    optional, one line on what I did, shown under the dates
+#   about   a few paragraphs (blank lines start new paragraphs,
+#           *stars* make italics, [words](https://...) link out).
+#           A paragraph starting "TODO" shows greyed out, as a note to fill in.
+#   video   optional YouTube video: an id or URL, or { youtube, caption }
+#   images  optional list of pictures: a path under public/ ("/projects/x/a.jpg")
+#           or { src, alt, caption, tall } (tall = a phone screenshot)
+#   link    optional URL, shown at the end
+#   links   optional list of { text, url }, shown at the end
+#   cover   optional picture for the Projects scrapbook (else the first picture, else the video's still)
+#   pile    optional place in its tab and the Next button's order (lower first; Games run newest first); the file order picks shapes, so leave it
+#
+# Pictures live in public/projects/<slug>/.
 
 projects:
   - name: We Gotta Go
+    pile: 3
     type: games
-    link: https://store.steampowered.com/app/3967470/We_Gotta_Go/
+    cover: /projects/we-gotta-go/key-art.jpg
+    when: 2025–2026
+    role: Co-Game Director at FuzzyBot
     about: |
-      Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+      We Gotta Go is a co-op horror comedy about finding the bathroom in a haunted house before ghosts scare the s**t out of you… literally. I pitched, co-directed, and launched WGG at FuzzyBot as a fast follow to our first game, Lynked. WGG went viral organically, getting tens of millions of hits across TikTok, Twitch, and Instagram, and ended up launching with 350k+ wishlists.
 
-      Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+      Coming off the launch of Lynked, which took over 4 years to build, I was becoming very interested in building quickly with small teams on low budgets. I broke down the keys to success of games in the space, mainly focusing on:
+      1. Starting with a concept that markets itself
+      2. Creating a clear, unique fantasy that allows players to play-act
+      3. Designing gameplay to lean into a group’s dynamics instead of trying to shape them ourselves
+
+      We Gotta Go was a perfect vessel for all three points from a design perspective. I worked closely with our art director as he hand-crafted an amazing, hilarious visual style reminiscent of Courage the Cowardly Dog and Gravity Falls, and passed his assets to early versions of Midjourney to help create animation concepts for our gameplay team to reference.
+
+      Outside of creative direction and coordination work, I worked directly on design + networked implementation of:
+      * Dungeon and level structure
+      * Health & stamina system
+      * Power-up systems
+      * Special items
+      * Special puzzle rooms
+      * Editor optimization
+      * Tooling passes for economy and gameplay
+    video: { youtube: gOaSZfh9V1E, caption: Launch trailer }
+    images:
+      - { src: /projects/we-gotta-go/key-art.jpg, alt: "We Gotta Go key art: two panicked blobs flee a ghost toward the bathroom" }
+      - { src: /projects/we-gotta-go/shot-1.jpg, alt: We Gotta Go screenshot }
+      - { src: /projects/we-gotta-go/shot-2.jpg, alt: We Gotta Go screenshot }
+      - { src: /projects/we-gotta-go/shot-3.jpg, alt: We Gotta Go screenshot }
+      - { src: /projects/we-gotta-go/shot-4.jpg, alt: We Gotta Go screenshot }
+    links:
+      - { text: Steam page, url: "https://store.steampowered.com/app/3967470/We_Gotta_Go/" }
+      - { text: Release date trailer, url: "https://www.youtube.com/watch?v=mKRVnh1OAvo" }
 
   - name: "Lynked: Banner of the Spark"
+    pile: 4
     type: games
-    link: https://store.steampowered.com/app/3159570/Lynked_Banner_of_the_Spark/
+    cover: /projects/lynked/key-art.jpg
+    when: 2021–2025
+    role: Lead Gameplay Designer at FuzzyBot
     about: |
-      Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+      In Lynked: Banner of the Spark, you’re one of the last humans on earth, tasked with building up a robot resistance to help take down a rogue AI overlord. It’s a co-op rogue-lite & town-builder, and the first wide-release game I shipped from near-zero to one as Lead Gameplay Designer.
 
-      Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+      I followed FuzzyBot’s founders, Max Spielberg and Tatyana, from EA, where I had met them on an internal prototyping team. I was excited to work with such an experienced and talented team at the AA/indie scale, and for the next 4 or so years, we created an enormous game full of heart that punched far above our weight. Along the way, I grew from a junior software engineer to a technical gameplay designer, and then the lead gameplay designer (and eventually co-director on our following game, We Gotta Go), and shaped much of the core experience and gameplay content throughout the game, both on paper and in engine. A high-level list of my contribution space:
+      * Economy design (town, systems, combat)
+      * Combat design + implementation
+        * Grapple hook
+        * Enemies
+        * Weapons
+        * Encounters
+      * Rogue-lite design
+        * Power-ups
+        * Rogue progression system
+        * Permanent progression systems
+        * Weapon design
+      * Town activities
+        * Fishing (fan favorite)
+        * Cooking
+        * Villager quests
+        * Villager loyalty
+      * Companion system
+        * Combat
+        * Abilities + progression
+      * Events
+        * Quests
+        * Seasonal events + content
+      * Narrative design + tooling
+        * Character personalities + bios
+        * Questline arcs
+      * Assorted tooling
+    video: { youtube: SHyCtTAld6c, caption: Nintendo Switch and Switch 2 launch trailer }
+    images:
+      - { src: /projects/lynked/key-art.jpg, alt: "Lynked: Banner of the Spark key art" }
+      - { src: /projects/lynked/shot-1.jpg, alt: Lynked screenshot }
+      - { src: /projects/lynked/shot-2.jpg, alt: Lynked screenshot }
+      - { src: /projects/lynked/shot-3.jpg, alt: Lynked screenshot }
+      - { src: /projects/lynked/shot-4.jpg, alt: Lynked screenshot }
+    links:
+      - { text: Steam page, url: "https://store.steampowered.com/app/3159570/Lynked_Banner_of_the_Spark/" }
+      - { text: "FuzzyBot animation & design AMA with Andy and me", url: "https://www.youtube.com/watch?v=SosaClSlSm8" }
 
   - name: Kenta
+    pile: 2
     type: games
+    cover: /projects/kenta/share.jpg
+    when: 2026
     about: |
-      Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+      Kenta is a daily number puzzle game similar to Sudoku, but with a focus on filling the grid with unordered runs of sequential numbers. It's a mouthful, but intuitive (yet challenging) when you start to play.
 
-      Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+      Kenta was based on a newspaper game I found on a trip to Greece. I loved the game, but hated its presentation, and couldn't find any good digital versions to keep playing. I tweaked the rules to help lower the barrier to entry, and built out a stylish daily-game version with a deep hint system and assistive controls inspired by the work of Zach Gage and Jack Schlesinger on Knotwords & Good Sudoku.
+
+      Kenta has been my experimenting ground for AI co-dev. The project is always in progress, and lets me try out new tools and workflows I find and develop. Right now, I'm building a small software factory around the product, which runs automated playtests and smartly responds to user and agent feedback with quick-turnaround fixes.
+
+      I play it every day.
+    images:
+      - { src: /projects/kenta/share.jpg, alt: "Kenta: your new favorite daily number puzzle" }
+      - { src: /projects/kenta/welcome.jpg, alt: "Kenta's welcome screen", tall: true }
+      - { src: /projects/kenta/tutorial.jpg, alt: "The first step of Kenta's tutorial: complete the run", tall: true }
+    links:
+      - { text: Play at playkenta.com, url: "https://playkenta.com" }
 
   - name: looseleaf
     type: products
+    when: 2026
     about: |
-      Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+      A solve assistant for *Cain's Jawbone*, the century-old literary puzzle: a hundred pages of a murder mystery, printed out of order, and you have to put them back.
 
-      Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+      Looseleaf is a board of the pages that you drag into sections as you work out where they go, with a lot of care spent on making every drag, drop and gesture feel the same.
+
+      TODO(Sam): screenshots, and whether there's a link people can try.
 
   - name: gogowatchme
     type: products
+    when: 2026
     about: |
-      Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+      A live tracker so friends can watch us run the Berkeley Half Marathon: pick who you're here to watch, follow them on the map, and see their pace, splits and finish time as they come in.
 
-      Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+      I finished in 1:56:09, 23 minutes under my goal.
 
-  - name: assorted
+      TODO(Sam): anything about building it, or how it went on race day.
+    images:
+      - { src: /projects/gogowatchme/splits.jpg, alt: "My Berkeley Half splits: 1:56:09 against a 2:20:00 goal" }
+      - { src: /projects/gogowatchme/pick.jpg, alt: "GoGoWatchMe asking who you're here to watch" }
+    links:
+      - { text: gogowatchme.vercel.app, url: "https://gogowatchme.vercel.app" }
+
+  # Random: the smaller things, each with its own page.
+  - name: ChatJevPT
     type: random
+    when: 2026
     about: |
-      Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
-
-      Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+      A deliberately dim chatbot. Jev answers one letter at a time, like a Ouija board, and his intelligence levels are named Doornail, Rock, Stump and Post. Invite-only, with Y2K styling.
+    images:
+      - { src: /projects/random/chatjevpt.jpg, alt: "ChatJevPT asking: what should Jev spell out?" }
+    links:
+      - { text: chatjevpt.vercel.app, url: "https://chatjevpt.vercel.app" }
+      - { text: Code on GitHub, url: "https://github.com/samkoosh/ChatJevPT" }
 
   # Listed last so the other shapes keep their places; its shape is the crosshair.
   - name: Battlefield 2042
+    pile: 5
     type: games
+    cover: /projects/battlefield-2042/key-art.jpg
     when: 2020–2021
+    role: Gameplay Software Engineer at DICE LA (EA)
     about: |
-      At DICE LA, I worked in the Frostbite engine to set up the Team Deathmatch mode in the first iteration of Battlefield Portal, and put in a laundry list of gameplay modifiers.
+      At DICE LA (now [Ripple Effect](https://www.ea.com/ea-studios/ripple-effect)), I worked in EA's [Frostbite Engine](https://www.ea.com/frostbite) to set up the Team Deathmatch mode in the first iteration of Battlefield Portal, the sandbox where players remix eras, weapons and rules into their own game modes, and put in a laundry list of gameplay modifiers that made those custom modes possible.
+
+      Battlefield 2042 launched in November 2021 on PC, PlayStation and Xbox.
 
       TODO(Sam): more about this.
+    video: { youtube: q4qWMcQfOCc, caption: Battlefield Portal official trailer }
+    images:
+      - { src: /projects/battlefield-2042/key-art.jpg, alt: "Battlefield 2042 key art" }
+    links:
+      - { text: Battlefield 2042 at EA, url: "https://www.ea.com/games/battlefield/battlefield-2042" }
 
   # Listed last so the other shapes keep their places; its shape is a koala face.
   - name: Koa
-    type: products
-    when: 2020
+    pile: 6
+    type: games
+    cover: /projects/koa/key-art.jpg
+    when: 2019–2020
+    role: Director, USC Games Advanced Games Project
     about: |
-      TODO(Sam): what Koa is.
+      Koa is a mobile puzzle platformer where you grow the platforms. An evil blight has plagued the forest of Ekos, and you have to free the spirits it has claimed. Draw to grow branches, slash to cut them, and tap to move, collecting three orbs in each level to help bring the magic back to Ekos.
+
+      Koa was my Advanced Games Project (AGP) at USC. After I pitched it to faculty in spring 2019, I was selected to lead a thesis project team to bring it to life. My goal from the beginning was to actually ship the game on mobile by the end of the year, which was not common in the thesis program at the time. To pull it off, I recruited an amazing team across art, engineering, design, production, usability and audio to build the game in Unity... and it worked! *Koa: Journey into Ekos* launched on the App Store as it premiered at the USC Games Expo 2020.
+
+      Koa was the first full game I ever released (or directed), and although it definitely has the rough edges of a student project, it still holds a big place in my heart. I still love the handcrafted care we put into it, and it's full of fun, interesting ideas and truly challenging puzzles. I might go replay it now, actually.
+    video: { youtube: cp7efLCBDgg, caption: "Trailer, USC Games Expo 2020" }
+    links:
+      - { text: Trailer on YouTube, url: "https://www.youtube.com/watch?v=cp7efLCBDgg" }
+
+  # More random things. These have no shape of their own yet.
+  - name: CrossBlocks
+    type: random
+    when: 2026
+    about: |
+      Reinventing crossword puzzles for people who hate them: tap or drag blocks of letters into the grid to make words that answer the clues.
+    images:
+      - { src: /projects/random/crossblocks.jpg, alt: "CrossBlocks' how-to-play card", tall: true }
+    links:
+      - { text: Play the prototype, url: "https://crossblocks-webproto.vercel.app" }
+
+  - name: Paint the Diamond
+    type: random
+    when: 2026
+    about: |
+      Major League Baseball as a territory-capture game. Every fair ball paints the diamond where it lands, so each game becomes a painting, and the season becomes a map and a leaderboard of who owns the field.
+    images:
+      - { src: /projects/random/paint-the-diamond.jpg, alt: "A day of games on Paint the Diamond, each one a painted ballpark" }
+    links:
+      - { text: paint-the-diamond.vercel.app, url: "https://paint-the-diamond.vercel.app" }
+
+  - name: Time Since Dumb
+    type: random
+    when: 2026
+    about: |
+      Track the days since your last dumb moment. One button. No excuses. Reset the sign.
+    images:
+      - { src: /projects/random/timesincedumb.jpg, alt: "Time Since Dumb: incident tracking system" }
+    links:
+      - { text: timesincedumb.vercel.app, url: "https://timesincedumb.vercel.app" }
+
+  - name: Tycoon Tarot
+    type: random
+    when: 2026
+    about: |
+      A personal tarot deck where every card is a video message from a friend.
+
+  - name: Bonnie
+    type: random
+    about: |
+      Real-time vocals to visuals: it turns your voice into psychedelia.
+
+      TODO(Sam): a link or a clip.
+
+  - name: Play It Again
+    type: random
+    about: |
+      My newsletter on Substack.
+    links:
+      - { text: samkushell.substack.com, url: "https://samkushell.substack.com" }
+
+  - name: Travlr
+    type: random
+    about: |
+      Built at CodeDay LA, my first hackathon. Won Best Application.
+    links:
+      - { text: Code on GitHub, url: "https://github.com/samkoosh/CodeDayLA" }
+
+  - name: Cloaked
+    type: products
+    when: 2026–now
+    role: AI Product Engineer (contract) at Cloaked
+    cover: /projects/cloaked/home.jpg
+    about: |
+      [Cloaked](https://www.cloaked.com/) is a consumer privacy app: it finds where your personal data has leaked and helps you clean it up and keep it private.
+
+      I'm helping make those powerful privacy tools feel simple for everyday people, using my game design background to help the product teams focus on onboarding, feedback and feel, including gamified features for the free tier of the app.
+
+      Day to day, I use agentic workflows to design, build and ship user-facing features, data-driven experiments and prototypes across iOS, Android and Web. I'm also helping to shape the Product Engineering agentic development pipeline with skills and tooling.
+
+      TODO(Sam): which features or experiments you can talk about publicly, plus any screenshots.
+    links:
+      - { text: cloaked.com, url: "https://www.cloaked.com/" }
+
+  - name: HabiTap
+    type: games
+    pile: 1
+    when: 2026
+    cover: /projects/habitap/og.jpg
+    about: |
+      A free daily geography game about where plants and animals live. Every day everyone gets the same five species, and you tap where you think each one lives on a 3D globe.
+
+      I built it under the Thanksgiving table with my cousin to show him how vibe coding worked. It was surprisingly fun, so I took the time to keep polishing it up.
+
+      I play it every day, and I use it to learn about AEO and SEO strategies as I try to scale its user base.
+    images:
+      - { src: /projects/habitap/og.jpg, alt: "HabiTap: an axolotl photo asking 'Where do I live?' over a globe" }
+      - { src: /projects/habitap/desktop.jpg, alt: "HabiTap on desktop: a guess for the giant water lily, its home in the central Amazon shaded on the globe" }
+    links:
+      - { text: Play at habitap.io, url: "https://habitap.io/" }
+
+  # Interviews: talks, AMAs and press. Listed last so the shapes above keep their places.
+  - name: Animation Design AMA
+    type: interviews
+    video: { youtube: SosaClSlSm8, caption: "FuzzyBot Animation Design AMA with Andy & Sam" }
+    about: |
+      An AMA on FuzzyBot's YouTube channel about animation design, with Andy and me.
+
+      TODO(Sam): when it was, what it covered, and any other interviews, talks or press to add here.
+    links:
+      - { text: Watch on YouTube, url: "https://www.youtube.com/watch?v=SosaClSlSm8" }
+
+  - name: Designing a genre-hybrid game
+    type: interviews
+    when: 2025
+    cover: /projects/interviews/gamingcopywriter.jpg
+    about: |
+      A live interview on GamingCopywriter's Twitch channel about designing a genre-hybrid game, from my time as Lead Gameplay Designer at FuzzyBot.
+
+      TODO(Sam): what you talked about, in a line or two.
+    images:
+      - { src: /projects/interviews/gamingcopywriter.jpg, alt: "GamingCopywriter's stream: designing a genre-hybrid game with Sam Kushell" }
+    links:
+      - { text: Watch on Twitch, url: "https://www.twitch.tv/videos/2483211921" }

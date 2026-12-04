@@ -18,7 +18,7 @@ const { Engine, Bodies, Body, Composite } = Matter;
 // Every glide runs at this fraction of its listed time (Sam: 25% faster).
 export const PACE = 0.75;
 
-export function createLaundry(parts, frame, onPose, moonAngle = null, down = () => [0, 1]) {
+export function createLaundry(parts, frame, onPose, moonAngle = null, down = () => [0, 1], onGlide = () => {}) {
   const rests = parts.map(restOf);
   const still = () => parts.map(() => ({ dx: 0, dy: 0, da: 0 }));
   let poses = still();
@@ -184,25 +184,50 @@ export function createLaundry(parts, frame, onPose, moonAngle = null, down = () 
 
   // Ease every part from where it is now to a set of target poses, turning
   // each the short way round.
+  //
+  // Every part that moves also twists a little about one of its own axes on
+  // the way (Sam: "to show that they're 3D"), as pose.tw, an angle the 3D
+  // model rolls it by: a bar turns a quarter of the way round its own length,
+  // which leaves its square section looking just as it started; the torso
+  // turns a little about its height and back. The flat drawing ignores tw.
+  const TWIST_TORSO = 0.35;
+  function twistOf(i, from, to) {
+    const moved = Math.hypot(to.dx - from.dx, to.dy - from.dy) > 2 || Math.abs(to.da - from.da) > 0.02;
+    if (!moved) return () => 0;
+    // Which way round follows the way it travels, so neighbours don't all turn alike.
+    const sign = (to.dx - from.dx) + (to.dy - from.dy) >= 0 ? 1 : -1;
+    if (parts[i].kind === 'bar') return (e) => sign * (Math.PI / 2) * e;
+    if (parts[i].kind === 'tri') return (e) => sign * TWIST_TORSO * Math.sin(Math.PI * e);
+    return () => 0;   // a ball looks the same however it turns
+  }
   function glide(targets, ms, endState) {
     ms *= PACE;
     cancelAnimationFrame(raf);
     const from = poses.map((p, i) => {
       const turn = Math.atan2(Math.sin(targets[i].da - p.da), Math.cos(targets[i].da - p.da));
-      return { ...p, da: targets[i].da - turn };
+      return { ...p, da: targets[i].da - turn, tw: p.tw || 0 };
     });
+    const twists = from.map((p, i) => twistOf(i, p, targets[i]));
     const t0 = performance.now();
     const ease = (k) => 1 - Math.pow(1 - k, 3);
+    // The twist runs on a gentler curve than the move, so it is still turning
+    // as the part slows into place rather than all over at the start.
+    const soft = (k) => (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
+    onGlide('start', ms);
     const step = (now) => {
       const k = Math.min(1, (now - t0) / ms);
-      const e = ease(k);
+      const e = ease(k), s = soft(k);
       poses = from.map((p, i) => {
         const q = targets[i];
-        return { dx: p.dx + (q.dx - p.dx) * e, dy: p.dy + (q.dy - p.dy) * e, da: p.da + (q.da - p.da) * e };
+        return {
+          dx: p.dx + (q.dx - p.dx) * e, dy: p.dy + (q.dy - p.dy) * e, da: p.da + (q.da - p.da) * e,
+          // A twist cut short by a new move eases out as the new one begins.
+          tw: p.tw * (1 - s) + twists[i](s),
+        };
       });
       onPose(poses);
       if (k < 1) raf = requestAnimationFrame(step);
-      else { state = endState; poses = targets.map((q) => ({ ...q })); onPose(poses); }
+      else { state = endState; poses = targets.map((q) => ({ ...q, tw: 0 })); onPose(poses); onGlide('end'); }
     };
     raf = requestAnimationFrame(step);
   }

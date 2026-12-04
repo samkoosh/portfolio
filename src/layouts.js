@@ -184,8 +184,12 @@ function glyph(k, x, y, put, id, size, torsoBaseBelow) {
   const pair = limbW / 2 + gap / 2;
   const h = legSeg / 2 + gap / 2 + limbW / 2;
   switch (k) {
-    case 0: {                                                                  // We Gotta Go: the torso with the feet for arms
+    case 0: {                                                                  // We Gotta Go: the torso with the feet for arms, the hands for eyes
       put(id.torso, x, y + torsoH / 2 - torsoBaseBelow, Math.PI);
+      // Two eyes side by side over the triangle, just above the arms (Sam): wider
+      // than it there, since parts never scale. The heart leaves the torso for the rows below.
+      const ey = y - handR * 1.2, exx = handR + gap * 0.25;
+      put(id.handL, x - exx, ey); put(id.handR, x + exx, ey);
       const { torsoW, footLen } = size, t = 0.45;   // arms tilt down and out
       const ox = torsoW / 4 + gap * 1.5 + (footLen / 2) * Math.cos(t), oy = (footLen / 2) * Math.sin(t) + gap;
       put(id.footL, x - ox, y + oy, -t); put(id.footR, x + ox, y + oy, t);
@@ -213,12 +217,16 @@ function glyph(k, x, y, put, id, size, torsoBaseBelow) {
       put(id.thighR, x - o, y); put(id.shinR, x + o, y);
       return o + legSeg / 2;
     }
-    case 7: {                                                                  // the head with the hands for ears, a koala
-      const { headR } = size;
-      const e = (headR + handR) * 0.85;
-      put(id.head, x, y + handR / 2);
-      put(id.handL, x - e, y + handR / 2 - e); put(id.handR, x + e, y + handR / 2 - e);
-      return headR + handR / 2;
+    case 7: {                                                                  // Koa, the game's hero (Sam): a wooden hood with a sprout,
+      const { headR, footLen } = size;                                          // its round white face peeking out, two little feet
+      const yb = y + torsoH / 2 - headR;                                       // the hood's base
+      put(id.torso, x, yb - torsoBaseBelow, Math.PI);                          // point up
+      put(id.head, x, yb - headR * 0.35);                                      // the face, over the hood's lower end
+      const fy = yb + headR * 0.65 + handR * 0.7, fx = handR + gap * 0.5;
+      put(id.handL, x - fx, fy); put(id.handR, x + fx, fy);                    // feet, tucked under the face
+      const t = 0.7;                                                           // a foot for the sprout, leaning off the tip
+      put(id.footL, x + (footLen / 2) * Math.cos(t) - limbW * 0.3, yb - torsoH + gap - (footLen / 2) * Math.sin(t), -t);
+      return fy + handR - y;
     }
     default:                                                                   // a square of leg pieces, feet inside
       put(id.thighL, x, y - h); put(id.shinL, x, y + h);
@@ -229,9 +237,9 @@ function glyph(k, x, y, put, id, size, torsoBaseBelow) {
 }
 // Glyphs on different tabs may share parts (the crosshair reuses the square's
 // legs, the koala the head and hands).
-const GLYPH_PARTS = (id) => [[id.torso, id.footL, id.footR], [id.head, id.handL, id.handR], [id.upperL, id.foreL, id.upperR, id.foreR], [id.foreL, id.foreR], [id.upperL, id.upperR],
+const GLYPH_PARTS = (id) => [[id.torso, id.footL, id.footR, id.handL, id.handR], [id.head, id.handL, id.handR], [id.upperL, id.foreL, id.upperR, id.foreR], [id.foreL, id.foreR], [id.upperL, id.upperR],
   [id.thighL, id.shinL, id.thighR, id.shinR, id.footL, id.footR], [id.thighL, id.shinL, id.thighR, id.shinR],
-  [id.head, id.handL, id.handR]];
+  [id.torso, id.head, id.handL, id.handR, id.footL]];
 const ALL_PARTS = (id) => [...new Set(GLYPH_PARTS(id).flat())];
 
 function projects(parts, frame, items, view = [10, 0, 640], keys = [0, 1, 2, 3, 4, 5]) {
@@ -254,7 +262,9 @@ function projects(parts, frame, items, view = [10, 0, 640], keys = [0, 1, 2, 3, 
   // Every other part lies in rows under them.
   const mine = new Set(keys.flatMap((k) => GLYPH_PARTS(id)[k]));
   const glyphRows = Math.ceil(keys.length / cols);
-  const height = restRows(parts, id, size, put, ALL_PARTS(id).filter((i) => !mine.has(i)), vx, vw, 210 + (glyphRows - 1) * ROW);
+  const rest = ALL_PARTS(id).filter((i) => !mine.has(i));
+  if (mine.has(id.torso)) rest.push(id.heart);   // the heart lies with the rest when the torso is a glyph
+  const height = restRows(parts, id, size, put, rest, vx, vw, 210 + (glyphRows - 1) * ROW);
   return { poses: done(), labels, height };
 }
 
@@ -293,21 +303,60 @@ function restRows(parts, id, size, put, rest, vx, vw, y0) {
   return y0 + (rows.length - 1) * STEP + 30;
 }
 
-// One project's page: its glyph stands alone at the top, and every other part
-// lies end to end in a row under it, a rule above the page's text.
-function project(parts, frame, k, view = [10, 0, 640]) {
-  const { id, size, layout, torsoBaseBelow } = kit(parts);
-  const { put, done } = layout();
-  const { gap, limbW } = size;
-  const [vx, , vw] = view;
-  // The glyph sits at the left edge, the wide ones nudged in so they stay whole.
-  const wide = { 0: size.torsoW / 4 + size.gap * 1.5 + size.footLen, 2: size.armSeg + size.gap / 2 };
-  const cx = vx + Math.max(70, (wide[k] || 0) + 12);
-  const half = glyph(k, cx, 80, put, id, size, torsoBaseBelow);
-  const mine = new Set(GLYPH_PARTS(id)[k]);
-  const rest = ALL_PARTS(id).filter((i) => !mine.has(i));
-  const height = restRows(parts, id, size, put, rest, vx, vw, Math.max(180, 80 + half + 45));   // clear of a tall glyph
-  return { poses: done(), labels: [], height };
+// How far a glyph reaches from its centre: { l, r, t, b }, in drawing units.
+export const hasGlyph = (k) => k >= 0 && k < 8;   // the first eight projects have a shape; later ones don't yet
+export function glyphBox(parts, k) {
+  const { id, size, torsoBaseBelow } = kit(parts);
+  const box = { l: 0, r: 0, t: 0, b: 0 };
+  if (!hasGlyph(k)) return box;
+  const put = (i, x, y, a = 0) => {
+    const s = parts[i];
+    let ex, ey;
+    if (s.kind === 'circle') ex = ey = s.r;
+    else if (i === id.torso) { ex = size.torsoW / 2; ey = size.torsoH / 2; }
+    else {
+      const L = Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]);
+      ex = Math.abs(Math.cos(a)) * L / 2 + Math.abs(Math.sin(a)) * size.limbW / 2;
+      ey = Math.abs(Math.sin(a)) * L / 2 + Math.abs(Math.cos(a)) * size.limbW / 2;
+    }
+    box.l = Math.max(box.l, ex - x); box.r = Math.max(box.r, x + ex);
+    box.t = Math.max(box.t, ey - y); box.b = Math.max(box.b, y + ey);
+  };
+  glyph(k, 0, 0, put, id, size, torsoBaseBelow);
+  return box;
 }
 
-export const LAYOUTS = { about, career, projects, project };
+// One project's page: its glyph sits just after the title, top left, and
+// every other part lies end to end in rows under the page's text.
+//
+// `geo` comes from the page, in drawing units: `title` the right end and middle
+// of the title's last line, `left` the text's left edge, `bottom` the end of the text.
+export const PROJECT_STRIP = 6;   // the drawing's own height on a project's page; the parts hang below it
+function project(parts, frame, k, view = [10, 0, 640], geo = null) {
+  const { id, size, layout, torsoBaseBelow } = kit(parts);
+  const { put, done } = layout();
+  const [vx, , vw] = view;
+  const g = geo || { title: { x: vx + 300, y: 60 }, left: vx, bottom: 300 };
+  const box = glyphBox(parts, k);
+  if (hasGlyph(k)) glyph(k, g.title.x + 28 + box.l, g.title.y + (box.t - box.b) / 2, put, id, size, torsoBaseBelow);
+  const mine = new Set(hasGlyph(k) ? GLYPH_PARTS(id)[k] : []);
+  const rest = ALL_PARTS(id).filter((i) => !mine.has(i));
+  if (mine.has(id.torso)) rest.push(id.heart);   // the heart rides the torso, unless the torso is a glyph: then it lies with the rest
+  const top = g.bottom + 56;
+  const end = restRows(parts, id, size, put, rest, g.left - 12, vw - (g.left - vx), top);
+  return { poses: done(), labels: [], height: PROJECT_STRIP, below: end - g.bottom };
+}
+
+// Projects as a scrapbook: the drawing is a strip again, and every part lies
+// end to end in rows under the scrapbook (`geo` as for a project's page).
+function spare(parts, frame, view = [10, 0, 640], geo = null) {
+  const { id, size, layout } = kit(parts);
+  const { put, done } = layout();
+  const [vx, , vw] = view;
+  const g = geo || { left: vx, bottom: 300 };
+  const top = g.bottom + 56;
+  const end = restRows(parts, id, size, put, ALL_PARTS(id), g.left - 12, vw - (g.left - vx), top);
+  return { poses: done(), labels: [], height: PROJECT_STRIP, below: end - g.bottom };
+}
+
+export const LAYOUTS = { about, career, projects, project, spare };
