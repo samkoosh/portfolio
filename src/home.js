@@ -450,8 +450,8 @@ async function cycle() {
 // ---------- Sections ----------
 const PAGES = ['career', 'projects'];   // About is the home page itself
 // A project's own page lives at /projects/<slug>.
-// The Projects tabs live at /projects/games, /projects/products and /projects/random.
-const TYPES = ['games', 'products', 'random'];
+// The Projects tabs live at /projects/games, /projects/products, /projects/random and /projects/interviews.
+const TYPES = ['games', 'products', 'random', 'interviews'];
 let ptype = 'games';   // the Projects tab showing
 // On the public site Projects is under construction: no shapes, just every
 // part laid out in rows, like materials waiting on a building site.
