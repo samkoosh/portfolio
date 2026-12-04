@@ -298,13 +298,13 @@ projects:
     when: 2025–2026
     cover: /projects/texas-spellem/placeholder.jpg
     about: |
-      Texas Spell'em is a poker variant mixing Texas Hold 'Em and Scrabble. The linked site is an in-progress, single-player prototype I used to personally playtest dozens of rule variants.
+      Poker, but with Scrabble tiles. Texas Spell'em mixes Hold 'Em and Scrabble, and the question was whether a word game could keep poker's swings, tension and bluffing.
 
-      The idea of "Poker with Scrabble tiles" came to me about a year ago, and I recently revisited it as a way to test Claude's ability to explore and evaluate game rule mutations. After explaining the version I had in my head, I had Claude fan out to test rule variants ranging from letter availability, base poker rulesets, hand sizes, consonant/vowel splits, and beyond.
+      I had the idea about a year ago and recently revisited it to test how well Claude could explore and evaluate rule mutations. After I explained the version in my head, Claude fanned out across dozens of variants: letter availability, base poker rulesets, hand sizes, consonant/vowel splits and more. I scored each one on "poker-similarity": swings, excitement, cognitive load and bluffing potential.
 
-      I evaluated the variants across a set of metrics that established "poker-similarity", seeking to find a ruleset with the same swings, excitement, cognitive load, and bluffing potential as a normal game of Hold 'Em. Along the way, I playtested with the quick prototype linked here, feeding it the new-best rulesets and having the AI hill-climb against itself to become reasonably difficult to play against, then proposing new changes or tunings.
+      Along the way, I playtested with this quick single-player prototype, feeding it each new best ruleset and having the AI hill-climb against itself until it was a tough opponent.
 
-      Now that I've found a ruleset I think is fun enough, I'm playtesting it with friends around real tables!
+      Funnily enough, after all that investigation, the rules I settled on were not far from the original set I pitched. Mostly small tweaks to bag size to make sure players had a low number of words to keep in their heads at any given time. Now I'm playtesting the winning ruleset with friends at real tables, and making changes as I go.
     images:
       - { src: /projects/texas-spellem/placeholder.jpg, alt: "Scrabble-style tiles spelling SPELLEM" }
     links:
