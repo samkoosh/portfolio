@@ -20,8 +20,10 @@
 }
 
 * { box-sizing: border-box; }
-html { background: var(--paper); }
+/* Nothing scrolls sideways: whatever pokes past the window's edge is cut there. */
+html { background: var(--paper); overflow-x: clip; }
 body {
+  position: relative;   /* the splats layer is sized to the body, not the window */
   margin: 0;
   color: var(--ink);
   background: transparent;   /* html carries the paper, so splats can sit between */
@@ -277,7 +279,7 @@ body.is-snap .figure3d, body.is-snap #figure .body .part { transition: none; }
 .text-button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 
 /* Ink splats (src/splats.js): behind everything, around the page edges. */
-.splats { position: absolute; top: 0; left: 0; z-index: -1; pointer-events: none; fill: var(--ink); }
+.splats { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: hidden; z-index: -1; pointer-events: none; fill: var(--ink); }
 
 /* While the parts are tumbling or spelling, the ghost pose steps aside. */
 .ghost { transition: opacity 0.375s; }

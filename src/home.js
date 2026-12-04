@@ -637,10 +637,30 @@ function projectLayout() {
   const before = panel.style.transform;
   panel.style.transform = 'none';   // measure where the text will settle, not mid-fade
   let geo = null;
+  fitTitle(document.querySelector('#project-detail .project-name'));
   try { geo = measureProject(document.getElementById('project-detail')); } finally { panel.style.transform = before; }
   const L = layMod.LAYOUTS.project(parts, anchors.frame, proj, viewFor('project'), geo);
   panel.style.paddingBottom = `${(L.below * unit()).toFixed(0)}px`;
   return L;
+}
+// A long one-word title (BATTLEFIELD) can't wrap, so on a small phone it
+// would push the shape past the screen's edge. Step its size down until it
+// fits beside the shape's room; the shape itself never scales.
+function fitTitle(h1) {
+  if (!h1) return;
+  h1.style.fontSize = '';
+  const range = document.createRange();
+  range.selectNodeContents(h1);
+  const over = () => {
+    const r = h1.getBoundingClientRect();
+    const room = r.right - parseFloat(getComputedStyle(h1).paddingRight);
+    return Math.max(...[...range.getClientRects()].map((c) => c.right), r.left) > room + 1;
+  };
+  let fs = parseFloat(getComputedStyle(h1).fontSize);
+  while (fs > 20 && over()) {
+    fs -= 1;
+    h1.style.fontSize = `${fs}px`;
+  }
 }
 function measureProject(box) {
   const title = box.querySelector('.project-name');

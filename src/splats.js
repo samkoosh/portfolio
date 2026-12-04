@@ -72,8 +72,12 @@ const SPOTS = [
 
 function paint() {
   document.querySelector('.splats')?.remove();
-  const w = document.documentElement.clientWidth;
-  const h = Math.max(document.documentElement.scrollHeight, window.innerHeight);
+  // Sized to the page as it is now (the body, which the splats never stretch:
+  // they sit in it absolutely and are clipped to it), so a short page never
+  // scrolls on into empty paper, and nothing pokes out sideways.
+  const w = document.body.clientWidth;
+  const h = document.body.offsetHeight;
+  lastH = h; lastW = w;
   // The main page keeps one set of splats whichever section it shows.
   const rand = rng(document.body.classList.contains('home') ? '/' : location.pathname);
   const svg = document.createElementNS(NS, 'svg');
@@ -95,6 +99,14 @@ function paint() {
   document.body.prepend(svg);
 }
 
+let lastH = 0, lastW = 0;
 paint();
+// Repaint when the page changes size: a new window size, or a section of the
+// one evolving page that is taller or shorter than the last.
 let t;
-window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(paint, 150); });
+const later = () => { clearTimeout(t); t = setTimeout(() => {
+  const w = document.body.clientWidth, h = document.body.offsetHeight;
+  if (Math.abs(h - lastH) > 2 || w !== lastW) paint();
+}, 150); };
+window.addEventListener('resize', later);
+if (window.ResizeObserver) new ResizeObserver(later).observe(document.body);
