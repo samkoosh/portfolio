@@ -79,6 +79,16 @@ export function createFigure3D(svg, model) {
   circle.add(outer);
   const moon = new THREE.Mesh(new THREE.SphereGeometry(6, 24, 16), new THREE.MeshBasicMaterial({ color: 0x000000 }));
   circle.add(moon);
+  // Paper and ink come from the page's colours, so dark mode (src/theme.js) inverts the model too.
+  function applyTheme() {
+    const css = getComputedStyle(document.documentElement);
+    const paper = css.getPropertyValue('--paper').trim() || '#ffffff';
+    const inkC = css.getPropertyValue('--ink').trim() || '#000000';
+    solid.color.set(paper);
+    for (const m of [ink, ringInk, arcInk, moon.material]) m.color.set(inkC);
+  }
+  applyTheme();
+  window.addEventListener('themechange', () => { applyTheme(); render(); });
   // a: the ball's angle in SVG terms (y-down), so flip it for three.
   // The circle belongs to home: it fades out as the parts head off to a
   // section, and back in as they come home.
