@@ -48,7 +48,7 @@ function parasHTML(t) {
   for (const block of String(t || '').split(/\n\s*\n/).filter((x) => x.trim())) {
     let text = [], items = [];
     const flush = () => {
-      if (text.length) { const x = text.join(' '); out.push(`<p${todo(x) ? ' class="todo"' : ''}>${rich(x)}</p>`); text = []; }
+      if (text.length) { const x = text.join(' '); if (!todo(x)) out.push(`<p>${rich(x)}</p>`); text = []; }   // TODO notes stay in the data, off the page (Sam)
       if (items.length) { out.push(nestedListHTML(items)); items = []; }
     };
     for (const raw of block.split('\n')) {
@@ -204,7 +204,7 @@ export function detailsHTML(c) {
   return `
     <h2>${esc(c.name)}${c.when && !todo(c.when) ? ` <span class="when">${esc(c.when)}</span>` : ''}</h2>
     ${c.role && !todo(c.role) ? `<p class="lede">${esc(c.role)}</p>` : ''}
-    ${paras.map((p) => `<p${todo(p) ? ' class="todo"' : ''}>${esc(p)}</p>`).join('')}
+    ${paras.filter((p) => !todo(p)).map((p) => `<p>${esc(p)}</p>`).join('')}
     ${c.link ? `<p><a href="${esc(c.link)}">${esc(linkText(c.link))}</a></p>` : ''}`;
 }
 
@@ -241,7 +241,7 @@ function contentHTML(c) {
     ${c.title && !todo(c.title) ? `<p class="job-role">${esc(c.title)}</p>` : ''}
     ${c.when && !todo(c.when) ? `<p class="job-when">${esc(c.when)}</p>` : ''}
     ${c.role && !todo(c.role) && c.role !== c.title ? `<p>${esc(c.role)}</p>` : ''}
-    ${paras.map((p) => `<p${todo(p) ? ' class="todo"' : ''}>${rich(p)}</p>`).join('')}
+    ${paras.filter((p) => !todo(p)).map((p) => `<p>${rich(p)}</p>`).join('')}
     ${moreHTML(c)}
     ${c.link ? `<p><a href="${esc(c.link)}">${esc(linkText(c.link))}</a></p>` : ''}
     ${__PUBLIC__ ? '' : `<div class="job-images">${[1, 2, 3].map((n) => `<div class="img-ph" role="img" aria-label="Image placeholder ${n}"><span>image</span></div>`).join('')}</div>`}`;
