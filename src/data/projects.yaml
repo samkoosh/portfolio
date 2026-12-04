@@ -288,6 +288,25 @@ projects:
     links:
       - { text: Play at habitap.io, url: "https://habitap.io/" }
 
+  - name: Texas Spell'em
+    slug: texas-spellem
+    type: games
+    pile: 7
+    when: 2025–2026
+    cover: /projects/texas-spellem/placeholder.jpg
+    about: |
+      Texas Spell'em is a poker variant mixing Texas Hold 'Em and Scrabble. The linked site is an in-progress, single-player prototype I used to personally playtest dozens of rule variants.
+
+      The idea of "Poker with Scrabble tiles" came to me about a year ago, and I recently revisited it as a way to test Claude's ability to explore and evaluate game rule mutations. After explaining the version I had in my head, I had Claude fan out to test rule variants ranging from letter availability, base poker rulesets, hand sizes, consonant/vowel splits, and beyond.
+
+      I evaluated the variants across a set of metrics that established "poker-similarity", seeking to find a ruleset with the same swings, excitement, cognitive load, and bluffing potential as a normal game of Hold 'Em. Along the way, I playtested with the quick prototype linked here, feeding it the new-best rulesets and having the AI hill-climb against itself to become reasonably difficult to play against, then proposing new changes or tunings.
+
+      Now that I've found a ruleset I think is fun enough, I'm playtesting it with friends around real tables!
+    images:
+      - { src: /projects/texas-spellem/placeholder.jpg, alt: "Scrabble-style tiles spelling SPELLEM" }
+    links:
+      - { text: Play the prototype at spellem.koosh.games, url: "https://spellem.koosh.games" }
+
   # Interviews: talks, AMAs and press. Listed last so the shapes above keep their places.
   - name: Animation Design AMA
     type: interviews
