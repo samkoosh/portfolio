@@ -669,7 +669,7 @@ function renderProject() {
   const box = document.getElementById('project-detail');
   box.innerHTML = career.projectHTML(career.projects[proj]);
   ptype = String(career.projects[proj].type || 'random').toLowerCase();   // its tab, even when opened by its link
-  markSub();
+  markNav();   // Interviews or Projects, and its tab
   for (const a of box.querySelectorAll('.project-back a, .back-button')) a.addEventListener('click', (e) => { e.preventDefault(); openType(ptype); });
   for (const c of box.querySelectorAll('.carousel:not(.is-single)')) carousel(c);
   // Opened from a scrap on the Random tab: scroll to that entry once the page is in.
