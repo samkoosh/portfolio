@@ -17,13 +17,13 @@
 #   link    optional URL, shown at the end
 #   links   optional list of { text, url }, shown at the end
 #   cover   optional picture for the Projects scrapbook (else the first picture, else the video's still)
-#   pile    optional place in its tab and the Next button's order (lower first; Games run newest first); the file order picks shapes, so leave it
+#   pile    optional place in its tab and the Next button's order (lower first; Games in Sam's order); the file order picks shapes, so leave it
 #
 # Pictures live in public/projects/<slug>/.
 
 projects:
   - name: We Gotta Go
-    pile: 3
+    pile: 2
     type: games
     cover: /projects/we-gotta-go/key-art.jpg
     when: 2025–2026
@@ -58,7 +58,7 @@ projects:
       - { text: Release date trailer, url: "https://www.youtube.com/watch?v=mKRVnh1OAvo" }
 
   - name: "Lynked: Banner of the Spark"
-    pile: 4
+    pile: 1
     type: games
     cover: /projects/lynked/key-art.jpg
     when: 2021–2025
@@ -105,7 +105,7 @@ projects:
       - { text: "FuzzyBot animation & design AMA with Andy and me", url: "https://www.youtube.com/watch?v=SosaClSlSm8" }
 
   - name: Kenta
-    pile: 2
+    pile: 4
     type: games
     cover: /projects/kenta/share.jpg
     when: 2026
@@ -163,7 +163,7 @@ projects:
 
   # Listed last so the other shapes keep their places; its shape is the crosshair.
   - name: Battlefield 2042
-    pile: 5
+    pile: 3
     type: games
     cover: /projects/battlefield-2042/key-art.jpg
     when: 2020–2021
@@ -273,7 +273,7 @@ projects:
 
   - name: HabiTap
     type: games
-    pile: 1
+    pile: 5
     when: 2026
     cover: /projects/habitap/og.jpg
     about: |
