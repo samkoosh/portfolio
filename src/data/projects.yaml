@@ -294,7 +294,7 @@ projects:
     type: games
     pile: 7
     when: 2025–2026
-    cover: /projects/texas-spellem/placeholder.jpg
+    cover: /projects/texas-spellem/key-art.jpg
     about: |
       Poker, but with Scrabble tiles. Texas Spell'em mixes Hold 'Em and Scrabble, and the question was whether a word game could keep poker's swings, tension and bluffing.
 
@@ -304,7 +304,7 @@ projects:
 
       Funnily enough, after all that investigation, the rules I settled on were not far from the original set I pitched. Mostly small tweaks to bag size to make sure players had a low number of words to keep in their heads at any given time. Now I'm playtesting the winning ruleset with friends at real tables, and making changes as I go.
     images:
-      - { src: /projects/texas-spellem/placeholder.jpg, alt: "Scrabble-style tiles spelling SPELLEM" }
+      - { src: /projects/texas-spellem/key-art.jpg, alt: "Texas Spell'em: Hold'em, played with letters. Tiles spelling BLUFF on a poker table" }
     links:
       - { text: Play the prototype at spellem.koosh.games, url: "https://spellem.koosh.games" }
 
