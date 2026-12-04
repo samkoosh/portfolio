@@ -380,6 +380,11 @@ body[data-page="career"] .panel[data-page="career"] { max-width: 1100px; }
 @media (max-width: 760px) {
   .career-grid { grid-template-columns: minmax(0, 1fr); }
   .job-content { padding-top: 18px; }
+  /* The title's icon is taller than the title on a phone: room under it so it clears the job title. */
+  .plain .job-content .job-title { margin-bottom: 22px; }
+  /* Dates a touch bigger to read on a phone. */
+  .job-when { font-size: 14px; }
+  .job-content p { line-height: 1.6; }
 }
 
 /* The footer is the page's baseline: pinned to the bottom of the window, so it

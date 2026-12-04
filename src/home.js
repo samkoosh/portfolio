@@ -769,6 +769,18 @@ function choose(k) {
   const L = layoutFor('career');
   laundry.arrange(L.poses, 500);
   light(L);
+  showDetails();
+}
+// On a phone the details sit under the timeline, out of sight, so a tap there
+// would seem to do nothing: bring the details up into view (room left above
+// the title for its icon).
+function showDetails() {
+  if (!matchMedia('(max-width: 760px)').matches) return;
+  const title = document.querySelector('#career-detail .job-title');
+  if (!title) return;
+  const top = title.getBoundingClientRect().top + scrollY - 56;
+  const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  scrollTo({ top: Math.max(0, top), behavior: smooth ? 'smooth' : 'auto' });
 }
 // The selected company's circle fills in.
 function light(L) {
