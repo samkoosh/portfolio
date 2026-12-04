@@ -377,13 +377,8 @@ body[data-page="career"] .panel[data-page="career"] { max-width: 1100px; }
 .job-content .job-when { margin: 0 0 14px; }
 .job-content .job-role { margin: 0 0 2px; }
 .job-content .job-role { font-size: 18px; font-weight: 500; }
-.job-images { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 22px; }
-.img-ph { aspect-ratio: 4 / 3; border: 2px solid var(--ink); display: grid; place-items: center; background:
-  linear-gradient(to top right, transparent calc(50% - 1px), var(--ink) 50%, transparent calc(50% + 1px)); }
-.img-ph span { font: 12px var(--mono); background: var(--paper); padding: 2px 6px; }
 @media (max-width: 760px) {
   .career-grid { grid-template-columns: minmax(0, 1fr); }
-  .job-images { gap: 8px; }
   .job-content { padding-top: 18px; }
 }
 
@@ -420,7 +415,6 @@ body[data-page="home"] .home-stage { grid-template-columns: 520px minmax(0, 440p
 .home-stage #figure, body[data-page="home"] .home-stage #figure { justify-self: start; }
 body.home > .panel { width: min(1100px, 100% - 32px); max-width: none; margin: 0 auto; padding: 24px 0 48px; box-sizing: border-box; }
 @media (max-width: 760px) { body[data-page="home"] .home-stage { grid-template-columns: minmax(0, 1fr); } }
-.job-images { max-width: 720px; }
 
 /* Career: the man's circles are the points and his limbs the line, so the
    drawn line and dots stand down (a company past the fourth keeps a dot). */
@@ -433,7 +427,6 @@ body.home > .panel { width: min(1100px, 100% - 32px); max-width: none; margin: 0
 #figure .part.is-lit { fill: var(--heart); }   /* the chosen Career point is red (Sam) */
 /* Career: the details keep to a reading width instead of running to the edge. */
 .job-content { max-width: 600px; }
-.job-content .job-images { max-width: none; }
 /* Home: the figure is 3D; drag it to turn it. */
 body.is-3d[data-page="home"] #figure { cursor: grab; touch-action: pinch-zoom; }
 
