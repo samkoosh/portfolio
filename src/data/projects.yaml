@@ -59,15 +59,37 @@ projects:
     pile: 2
     type: games
     when: 2021–2025
-    role: Gameplay Engineer, then Game Designer, then Lead Gameplay Designer at FuzzyBot
+    role: Lead Gameplay Designer at FuzzyBot
     about: |
-      A colourful co-op action RPG: battle waves of enemies with a band of rescued robot buddies, then head home and use their parts to build up a thriving town.
+      In Lynked: Banner of the Spark, you’re one of the last humans on earth, tasked with building up a robot resistance to help take down a rogue AI overlord. It’s a co-op rogue-lite & town-builder, and the first wide-release game I shipped from near-zero to one as Lead Gameplay Designer.
 
-      I joined FuzzyBot as a gameplay engineer, building networked gameplay systems in Unreal Engine 4, and grew into designing and then leading the game's core gameplay, working hands-on in C++ and Blueprints and running daily playtests.
-
-      It went into Early Access on Steam in October 2024, launched on PlayStation 5, Xbox Series X|S and PC on May 22, 2025, and was shadow-dropped on Nintendo Switch 2 and Switch during a Nintendo Direct on September 12, 2025. Published by [Dreamhaven](https://dreamhaven.com/news/lynked-banner-of-the-spark-tm-now-available-on-nintendo-switch-2-tm-and-nintendo-switch-tm).
-
-      TODO(Sam): which systems you owned (combat, buddies, town?) and something you're proud of.
+      I followed FuzzyBot’s founders, Max Spielberg and Tatyana, from EA, where I had met them on an internal prototyping team. I was excited to work with such an experienced and talented team at the AA/indie scale, and for the next 4 or so years, we created an enormous game full of heart that punched far above our weight. Along the way, I grew from a junior software engineer to a technical gameplay designer, and then the lead gameplay designer (and eventually co-director on our following game, We Gotta Go), and shaped much of the core experience and gameplay content throughout the game, both on paper and in engine. A high-level list of my contribution space:
+      * Economy design (town, systems, combat)
+      * Combat design + implementation
+        * Grapple hook
+        * Enemies
+        * Weapons
+        * Encounters
+      * Rogue-lite design
+        * Power-ups
+        * Rogue progression system
+        * Permanent progression systems
+        * Weapon design
+      * Town activities
+        * Fishing (fan favorite)
+        * Cooking
+        * Villager quests
+        * Villager loyalty
+      * Companion system
+        * Combat
+        * Abilities + progression
+      * Events
+        * Quests
+        * Seasonal events + content
+      * Narrative design + tooling
+        * Character personalities + bios
+        * Questline arcs
+      * Assorted tooling
     video: { youtube: SHyCtTAld6c, caption: Nintendo Switch and Switch 2 launch trailer }
     images:
       - { src: /projects/lynked/shot-1.jpg, alt: Lynked screenshot }

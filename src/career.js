@@ -45,27 +45,44 @@ export function projectHTML(p) {
 const ITEM = /^(?:[*-]|\d+\.)\s+/;
 function parasHTML(t) {
   const out = [];
-  for (const block of String(t || '').split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean)) {
-    let text = [], list = null;
+  for (const block of String(t || '').split(/\n\s*\n/).filter((x) => x.trim())) {
+    let text = [], items = [];
     const flush = () => {
       if (text.length) { const x = text.join(' '); out.push(`<p${todo(x) ? ' class="todo"' : ''}>${rich(x)}</p>`); text = []; }
-      if (list) { out.push(`<${list.tag} class="project-list">${list.items.map((i) => `<li>${rich(i)}</li>`).join('')}</${list.tag}>`); list = null; }
+      if (items.length) { out.push(nestedListHTML(items)); items = []; }
     };
-    for (const line of block.split('\n').map((l) => l.trim()).filter(Boolean)) {
+    for (const raw of block.split('\n')) {
+      if (!raw.trim()) continue;
+      const indent = raw.match(/^\s*/)[0].length, line = raw.trim();
       const m = line.match(ITEM);
       if (m) {
-        const tag = /\d/.test(m[0]) ? 'ol' : 'ul';
-        if (text.length || (list && list.tag !== tag)) flush();
-        if (!list) list = { tag, items: [] };
-        list.items.push(line.slice(m[0].length));
+        if (text.length) flush();
+        items.push({ indent, tag: /\d/.test(m[0]) ? 'ol' : 'ul', text: line.slice(m[0].length) });
       } else {
-        if (list) flush();
+        if (items.length) flush();
         text.push(line);
       }
     }
     flush();
   }
   return out.join('');
+}
+// Indented items nest under the item above them.
+function nestedListHTML(items) {
+  const base = Math.min(...items.map((i) => i.indent));
+  let html = '', n = 0;
+  while (n < items.length) {
+    const tag = items[n].tag;
+    html += `<${tag} class="project-list">`;
+    while (n < items.length && items[n].tag === tag && items[n].indent === base) {
+      const it = items[n++], kids = [];
+      while (n < items.length && items[n].indent > base) kids.push(items[n++]);
+      html += `<li>${rich(it.text)}${kids.length ? nestedListHTML(kids) : ''}</li>`;
+    }
+    html += `</${tag}>`;
+    if (n < items.length && items[n].indent > base) n++;   // stray deeper item with no parent
+  }
+  return html;
 }
 
 // A YouTube video: its still and a play button; the player only loads on a click.
