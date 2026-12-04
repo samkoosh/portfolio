@@ -208,8 +208,7 @@ export function detailsHTML(c) {
 }
 
 // Career: the timeline on the left (newest first, a point per company, each
-// one clickable) and the open company's details on the right, with
-// placeholders where its images will go.
+// one clickable) and the open company's details on the right.
 export function listHTML(open) {
   const items = companies.map((c, k) => ({ c, k })).reverse();
   return `<div class="career-grid">
@@ -242,8 +241,7 @@ function contentHTML(c) {
     ${c.role && !todo(c.role) && c.role !== c.title ? `<p>${esc(c.role)}</p>` : ''}
     ${paras.map((p) => `<p${todo(p) ? ' class="todo"' : ''}>${rich(p)}</p>`).join('')}
     ${moreHTML(c)}
-    ${c.link ? `<p><a href="${esc(c.link)}">${esc(linkText(c.link))}</a></p>` : ''}
-    ${__PUBLIC__ ? '' : `<div class="job-images">${[1, 2, 3].map((n) => `<div class="img-ph" role="img" aria-label="Image placeholder ${n}"><span>image</span></div>`).join('')}</div>`}`;
+    ${c.link ? `<p><a href="${esc(c.link)}">${esc(linkText(c.link))}</a></p>` : ''}`;
 }
 
 // "More specifics here": links to this company's project pages.
