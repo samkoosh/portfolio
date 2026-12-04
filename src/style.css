@@ -621,7 +621,7 @@ body:not([data-page="home"]) #figure .part-heart:not(.is-lit) { fill: var(--pape
   /* A regular grid; each scrap is tilted -5 to 5 degrees and a touch bigger or smaller. */
   /* Rows of same-size cards, centred, so a short last row sits in the middle (Sam). */
   .scrapbook { display: flex; flex-wrap: wrap; justify-content: center; gap: 30px 26px; padding: 24px 30px 40px; max-width: 900px; margin: 0 auto; }
-  .scrapbook[data-type="games"] { max-width: 900px; }   /* 4 + 3 for now, so it stays two rows */
+  .scrapbook[data-type="games"] { max-width: 1100px; padding-left: 16px; padding-right: 16px; }   /* 5 + 4 for now, so it stays two rows on a wide screen */
   .scrap { flex: none; width: 190px; z-index: var(--z, 1); transform: rotate(var(--tilt, 0deg)) scale(var(--s, 1)); }
   .scrap:hover, .scrap:focus-within { z-index: 999999; transform: translateY(-6px) rotate(0deg) scale(calc(var(--s, 1) * 1.04)); }
 }
