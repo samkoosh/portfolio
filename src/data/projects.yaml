@@ -110,13 +110,14 @@ projects:
     type: games
     cover: /projects/kenta/share.jpg
     when: 2026
-    role: Solo, built with Claude
     about: |
-      A daily number puzzle of runs and straights: fill every run with a straight, with no repeats in a row or column. There's a new Mini, Classic and Jumbo every day, an archive, puzzle books that ramp up in difficulty, and a Learn tab that teaches the ideas one example at a time.
+      Kenta is a daily number puzzle game similar to Sudoku, but with a focus on filling the grid with unordered runs of sequential numbers. It's a mouthful, but intuitive (yet challenging) when you start to play.
 
-      I built most of it in about a week, between late October and early November 2026, across around fifty sessions and more than eighty merged pull requests, a lot of it from my phone. A puzzle generator sits behind its own API; on top are three colour themes, a swipeable number pad, auto-notes, undo and redo, a step-by-step tutorial and hints written in plain language.
+      Kenta was based on a newspaper game I found on a trip to Greece. I loved the game, but hated its presentation, and couldn't find any good digital versions to keep playing. I tweaked the rules to help lower the barrier to entry, and built out a stylish daily-game version with a deep hint system and assistive controls inspired by the work of Zach Gage and Jack Schlesinger on Knotwords & Good Sudoku.
 
-      TODO(Sam): how you'd describe Kenta in your own words, and where the idea came from.
+      Kenta has been my experimenting ground for AI co-dev. The project is always in progress, and lets me try out new tools and workflows I find and develop. Right now, I'm building a small software factory around the product, which runs automated playtests and smartly responds to user and agent feedback with quick-turnaround fixes.
+
+      I play it every day.
     images:
       - { src: /projects/kenta/share.jpg, alt: "Kenta: your new favorite daily number puzzle" }
       - { src: /projects/kenta/welcome.jpg, alt: "Kenta's welcome screen", tall: true }
@@ -127,7 +128,6 @@ projects:
   - name: looseleaf
     type: products
     when: 2026
-    role: Solo, built with Claude
     about: |
       A solve assistant for *Cain's Jawbone*, the century-old literary puzzle: a hundred pages of a murder mystery, printed out of order, and you have to put them back.
 
@@ -138,7 +138,6 @@ projects:
   - name: gogowatchme
     type: products
     when: 2026
-    role: Solo, built with Claude
     about: |
       A live tracker so friends can watch us run the Berkeley Half Marathon: pick who you're here to watch, follow them on the map, and see their pace, splits and finish time as they come in.
 
