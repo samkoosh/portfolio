@@ -1,6 +1,9 @@
-// Ink splats around the edges of every page. Each splat is generated, not an
-// image: a lumpy blob with a few thrown spikes, plus droplets flung outward.
-// They are seeded by the page's path, so a page always gets the same splats.
+// Two ink splats, one in each top corner, up beside the name and nav as part
+// of the header, the same on every page (Sam). Each is generated, not an
+// image: a lumpy blob with a few thrown spikes, plus droplets flung outward,
+// from a fixed seed, so they never change. Nothing about them depends on the
+// page's height or section: they don't move between pages, and a resize only
+// re-places them when the header itself moves.
 
 const NS = 'http://www.w3.org/2000/svg';
 
@@ -29,9 +32,8 @@ function smooth(pts) {
   return d + 'Z';
 }
 
-function splat(rand, x, y, r) {
+function splat(rand, r) {
   const g = document.createElementNS(NS, 'g');
-  g.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
 
   // Body: a wobbly circle with a handful of spikes where the paint was thrown.
   const N = 36;
@@ -64,37 +66,44 @@ function splat(rand, x, y, r) {
   return g;
 }
 
-// Only the side margins, clear of the header and footer bands.
-const SPOTS = [
-  [0.02, 0.2], [0.98, 0.15], [0.97, 0.45], [0.02, 0.55],
-  [0.98, 0.78], [0.03, 0.88],
-];
-
-function paint() {
-  document.querySelector('.splats')?.remove();
-  const w = document.documentElement.clientWidth;
-  const h = Math.max(document.documentElement.scrollHeight, window.innerHeight);
-  // The main page keeps one set of splats whichever section it shows.
-  const rand = rng(document.body.classList.contains('home') ? '/' : location.pathname);
-  const svg = document.createElementNS(NS, 'svg');
-  svg.setAttribute('class', 'splats');
-  svg.setAttribute('aria-hidden', 'true');
-  svg.setAttribute('width', w);
-  svg.setAttribute('height', h);
-  svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
-  const narrow = w < 700;
-  const spots = SPOTS.slice().sort(() => rand() - 0.5).slice(0, narrow ? 3 : 4 + Math.floor(rand() * 2));
-  const unit = Math.min(w, 900);
-  const top = 110, bottom = h - 130;   // keep out of the header and footer
-  for (const [fx, fy] of spots) {
-    const r = unit * (narrow ? 0.025 + rand() * 0.02 : 0.03 + rand() * 0.045);
-    const x = fx < 0.5 ? r * 0.2 : w - r * 0.2;      // centre near the very edge
-    const y = Math.min(bottom, Math.max(top, fy * h + (rand() - 0.5) * 40));
-    svg.appendChild(splat(rand, x, y, r));
+let kind = '', at = '';
+function layout() {
+  const narrow = document.documentElement.clientWidth < 700;
+  const nav = document.querySelector('.home-nav')?.getBoundingClientRect();
+  const headY = Math.round(nav ? nav.top + window.scrollY - (narrow ? 20 : 40) : 80);
+  const k = `${narrow}`, a = `${k}:${headY}`;
+  if (a === at) return;
+  at = a;
+  const rand = rng('/#0');
+  const unit = narrow ? 400 : 900;
+  if (k !== kind || !document.querySelector('.splats')) {
+    kind = k;
+    for (const old of document.querySelectorAll('.splats')) old.remove();
+    for (const left of [true, false]) {
+      const r = unit * (narrow ? 0.035 + rand() * 0.01 : 0.05 + rand() * 0.02);
+      const box = Math.ceil(r * 3.4);   // room for the droplets
+      const svg = document.createElementNS(NS, 'svg');
+      svg.setAttribute('class', `splats ${left ? 'is-left' : 'is-right'}`);
+      svg.setAttribute('aria-hidden', 'true');
+      svg.setAttribute('width', box);
+      svg.dataset.r = r;
+      svg.appendChild(splat(rand, r));
+      document.body.prepend(svg);
+    }
   }
-  document.body.prepend(svg);
+  for (const svg of document.querySelectorAll('.splats')) {
+    const r = Number(svg.dataset.r), box = Number(svg.getAttribute('width'));
+    const left = svg.classList.contains('is-left');
+    const y = Math.max(r * 1.2, headY + (left ? 0 : -12));
+    const h = Math.ceil(y + r * 3.4);
+    svg.setAttribute('height', h);
+    svg.setAttribute('viewBox', `0 0 ${box} ${h}`);
+    // Centre near the very edge; the svg sits against its side of the page.
+    svg.firstChild.setAttribute('transform', `translate(${(left ? r * 0.2 : box - r * 0.2).toFixed(1)} ${y.toFixed(1)})`);
+  }
 }
 
-paint();
+layout();
 let t;
-window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(paint, 150); });
+window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(layout, 60); });
+document.fonts?.ready.then(layout);   // the header settles once its font is in
