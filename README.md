@@ -35,3 +35,11 @@ npm run dev:public   # the public version (what samkushell.com shows)
 New work goes to `preview` first; promote it with a pull request from `preview` into `main`.
 
 Plain Vite, no framework. Deploys to Vercel or Netlify as a static site with zero config (`vercel.json` turns on clean URLs so `/plain` works).
+
+## Analytics
+
+Set up like HabiTap's:
+
+- **Visits**: Cloudflare Web Analytics (no cookies), switched on for the Pages project in the Cloudflare dashboard.
+- **Events**: `src/track.js` sends small anonymous events with `navigator.sendBeacon` to `/e` (`functions/e.js`, `server/events.js`), which keeps them in the D1 database `samkushell-events` (bound to the Pages project as `DB`; schema in `server/schema.sql`). Events: `visit` (one per page load, for new vs returning), `view` (every page shown), `outbound` (links that leave the site), `spin` (the 3D man's tricks), `tap` (the circle cycling man, SAM, laundry). Only samkushell.com counts; the preview and localhost send nothing.
+- **Stats page**: `/stats`, private. Set the `STATS_KEY` secret on the Pages project (Production), open `/stats?key=<STATS_KEY>` once, and a cookie keeps you signed in for a year.
