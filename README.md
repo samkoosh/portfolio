@@ -36,6 +36,14 @@ New work goes to `preview` first; promote it with a pull request from `preview` 
 
 Plain Vite, no framework. Deploys to Vercel or Netlify as a static site with zero config (`vercel.json` turns on clean URLs so `/plain` works).
 
+## Speed
+
+- **3D**: `src/figure3d.js` draws the man with a few small shaders of its own (`src/gl.js`) instead of a 3D library. Everything that moves shares one clock (`src/frame.js`), so the picture is drawn once a frame, and nothing runs on pages where nothing moves.
+- **Pictures**: put the original in `public/projects/` as always. The build makes smaller WebP copies in a few widths and the browser picks one (`vite.config.js`).
+- **Data**: the YAML files are turned into plain data at build time.
+- **Fonts**: served from `src/fonts/`, not Google Fonts.
+- **Caching**: files in `/assets/` have a fingerprint in their name and are kept by browsers for good (`public/_headers`).
+
 ## Analytics
 
 Set up like HabiTap's:
