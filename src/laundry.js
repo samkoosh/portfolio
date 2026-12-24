@@ -1,4 +1,4 @@
-import Matter from 'matter-js';
+import { frame as nextFrame, cancelFrame } from './frame.js';
 
 // "Release": the figure's parts fall into the Vitruvian circle and get tumbled
 // like clothes in a washing machine drum. "Put back" eases every part home.
@@ -13,7 +13,18 @@ import { restOf } from './rest.js';
 // How fast the drum turns, in radians per millisecond (a lap in about 3.9 s).
 const DRUM_SPEED = 0.0016;
 
-const { Engine, Bodies, Body, Composite } = Matter;
+// The physics only matters once the parts tumble, so it is fetched on its own
+// (loadPhysics), and has to be in before release() is called.
+let Matter, Engine, Bodies, Body, Composite;
+let loading = null;
+export function loadPhysics() {
+  loading ??= import('matter-js').then((m) => {
+    Matter = m.default;
+    ({ Engine, Bodies, Body, Composite } = Matter);
+  }).catch((e) => { loading = null; throw e; });
+  loading.catch(() => {});   // whoever waits on it hears about it; nobody else needs to
+  return loading;
+}
 
 // Every glide runs at this fraction of its listed time (Sam: 25% faster).
 export const PACE = 0.75;
@@ -123,7 +134,7 @@ export function createLaundry(parts, frame, onPose, moonAngle = null, down = () 
 
   function release() {
     if (state === 'released') return;
-    cancelAnimationFrame(raf);
+    cancelFrame(raf);
     // Start from wherever the parts are now (they may be mid-way home).
     build();
     bodies.forEach((b, i) => {
@@ -177,9 +188,9 @@ export function createLaundry(parts, frame, onPose, moonAngle = null, down = () 
       }
       readPoses();
       onPose(poses);
-      raf = requestAnimationFrame(step);
+      raf = nextFrame(step);
     };
-    raf = requestAnimationFrame(step);
+    raf = nextFrame(step);
   }
 
   // Ease every part from where it is now to a set of target poses, turning
@@ -202,7 +213,7 @@ export function createLaundry(parts, frame, onPose, moonAngle = null, down = () 
   }
   function glide(targets, ms, endState) {
     ms *= PACE;
-    cancelAnimationFrame(raf);
+    cancelFrame(raf);
     const from = poses.map((p, i) => {
       const turn = Math.atan2(Math.sin(targets[i].da - p.da), Math.cos(targets[i].da - p.da));
       return { ...p, da: targets[i].da - turn, tw: p.tw || 0 };
@@ -226,10 +237,10 @@ export function createLaundry(parts, frame, onPose, moonAngle = null, down = () 
         };
       });
       onPose(poses);
-      if (k < 1) raf = requestAnimationFrame(step);
+      if (k < 1) raf = nextFrame(step);
       else { state = endState; poses = targets.map((q) => ({ ...q, tw: 0 })); onPose(poses); onGlide('end'); }
     };
-    raf = requestAnimationFrame(step);
+    raf = nextFrame(step);
   }
 
   function putBack() {
