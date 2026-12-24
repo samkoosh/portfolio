@@ -1,13 +1,14 @@
-import { parse } from 'yaml';
-import raw from './data/career.yaml?raw';
+// Both files are turned into plain data when the site is built (vite.config.js).
+import careerData from './data/career.yaml';
+import projectsData from './data/projects.yaml';
+import pictures from 'virtual:pictures';
 
 // The companies on the Career timeline, from src/data/career.yaml.
-export const companies = parse(raw).companies || [];
+export const companies = careerData.companies || [];
 
 // The projects under the shapes on Projects, from src/data/projects.yaml.
-import projectsRaw from './data/projects.yaml?raw';
 const slugOf = (t) => String(t).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-export const projects = (parse(projectsRaw).projects || []).map((p) => ({ ...p, name: String(p.name ?? ''), slug: p.slug || slugOf(p.name ?? '') }));
+export const projects = (projectsData.projects || []).map((p) => ({ ...p, name: String(p.name ?? ''), slug: p.slug || slugOf(p.name ?? '') }));
 export const projectNames = projects.map((p) => p.name);
 export const projectSlugs = projects.map((p) => p.slug);
 // The Projects tabs, in order, and which projects (by index) sit under each.
@@ -128,10 +129,10 @@ function imagesHTML(list, video) {
   const tall = imgs.every((i) => i.tall);
   const slide = (i, n) => (i.video
     ? `<button type="button" class="yt" data-yt="${esc(i.video)}"${i.embed ? ` data-src="${esc(i.embed)}"` : ''} aria-label="Play video${i.caption ? `: ${esc(i.caption)}` : ''}">
-        <img src="${esc(i.still || `https://i.ytimg.com/vi/${i.video}/hqdefault.jpg`)}" alt=""${n ? ' loading="lazy"' : ''}>
+        <img ${srcAttrs(i.still || `https://i.ytimg.com/vi/${i.video}/hqdefault.jpg`, SLIDE_SIZES)} alt=""${n ? ' loading="lazy"' : ''}>
         <span class="yt-play" aria-hidden="true"></span>
       </button>`
-    : `<img src="${esc(i.src)}" alt="${esc(i.alt || '')}"${n ? ' loading="lazy"' : ''}>`);   // all phone screenshots: a taller window
+    : `<img ${srcAttrs(i.src, SLIDE_SIZES)} alt="${esc(i.alt || '')}"${n ? ' loading="lazy"' : ''}>`);   // all phone screenshots: a taller window
   return `<section class="carousel${many ? '' : ' is-single'}${tall ? ' is-tall' : ''}" aria-roledescription="carousel" aria-label="Pictures">
       <div class="carousel-track" tabindex="0">${imgs.map((i, n) => `<figure class="slide${i.tall ? ' tall' : ''}${i.video ? ' is-video' : ''}" aria-roledescription="slide" aria-label="${n + 1} of ${imgs.length}">
         ${slide(i, n)}
@@ -145,6 +146,17 @@ function imagesHTML(list, video) {
       </div>` : ''}
     </section>`;
 }
+
+// The built site serves each picture under public/projects as smaller WebP copies
+// in a few widths (vite.config.js), and the browser takes the one that fits.
+// `sizes` is how wide it's shown. In development, or for a picture from elsewhere,
+// it's just the file itself.
+function srcAttrs(src, sizes) {
+  const p = pictures[src];
+  return p ? `src="${esc(p.src)}" srcset="${esc(p.srcset)}" sizes="${sizes}"` : `src="${esc(src)}"`;
+}
+const SLIDE_SIZES = '(min-width: 1140px) 640px, (min-width: 861px) 56vw, 100vw';
+const SCRAP_SIZES = '(min-width: 621px) 190px, 100vw';
 
 // Brand marks for links out (paths from Simple Icons, CC0), matched by host.
 const BRANDS = [
@@ -194,7 +206,7 @@ export function scrapbookHTML(type, keys) {
   return `<ul class="scrapbook" data-type="${esc(type)}">${scraps.map((s, n) => `<li class="scrap${s.img ? '' : ' is-note'}${s.img && s.img.tall ? ' is-tall' : ''}" style="--tilt: ${TILTS[n % TILTS.length]}deg; --s: ${SCALES[n % SCALES.length]}">
       <a href="/projects/${esc(projects[s.k].slug)}${s.hash ? `#${esc(s.hash)}` : ''}" data-k="${s.k}"${s.hash ? ` data-hash="${esc(s.hash)}"` : ''}>
         <span class="tape" aria-hidden="true"></span>
-        ${s.img ? `<img src="${esc(s.img.src)}" alt="" loading="lazy">` : ''}
+        ${s.img ? `<img ${srcAttrs(s.img.src, SCRAP_SIZES)} alt="" loading="lazy">` : ''}
         <span class="scrap-label">
           <span class="scrap-name">${esc(s.name)}</span>
           ${s.when ? `<span class="scrap-when">${esc(s.when)}</span>` : ''}

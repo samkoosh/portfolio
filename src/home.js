@@ -1,6 +1,12 @@
 import { beat, excite } from './heart.js';
 import { createFigure } from './figure.js';
 import { track, trackVisit, trackOutbound } from './track.js';
+import { frame, cancelFrame } from './frame.js';
+import { createLaundry, loadPhysics } from './laundry.js';
+import * as restMod from './rest.js';
+import * as layMod from './layouts.js';
+import * as career from './career.js';
+import { nameTargets as spellName } from './name.js';
 // Analytics (src/track.js): a page view each time the address changes.
 let lastViewed = null;
 const viewed = () => { if (location.pathname !== lastViewed) { lastViewed = location.pathname; track('view', { path: lastViewed }); } };
@@ -54,15 +60,33 @@ const placeMoon = (a) => {
   moon.setAttribute('cy', (oy + oR * Math.sin(a)).toFixed(2));
   placeOuter(-a);
 };
-if (stillMotion) {
-  placeMoon(orbitAt(0));
-} else {
-  const spin = (now) => {
-    placeMoon(orbitAt(now));
-    requestAnimationFrame(spin);
-  };
-  requestAnimationFrame(spin);
+// The orbit and the heartbeat run while there's something to see: at home, and
+// while the parts are on their way. go() sets them off again (stir).
+// The heart beats: lub-dub, about once a second, by its radius (a CSS scale
+// would fight the pose transform it carries). The 3D heart keeps the same time
+// (src/heart.js), and races for a few seconds after a spin.
+// It beats only on the home page; everywhere else it's just a circle, and holds still (Sam).
+const heart = svg.querySelector('.part-heart');
+const heartR = Number(heart.getAttribute('r'));
+const LINGER = 700;   // ms: longer than any fade between the drawing and the model
+let stirring = 0, seenUntil = 0, flatUntil = 0;
+const inBody = (c) => document.body.classList.contains(c);
+function alive(now) {
+  if (page === 'home' || inBody('is-moving')) seenUntil = now + LINGER;
+  const model = inBody('is-3d') || inBody('is-moving');
+  if (!model) flatUntil = now + LINGER;
+  const a = orbitAt(now);
+  // The drawing's own ball, arcs and heart only need moving while they show.
+  if (now < flatUntil) {
+    placeMoon(a);
+    heart.setAttribute('r', (heartR * (document.body.dataset.page !== 'home' ? 1 : beat(now))).toFixed(2));
+  } else {
+    orbitA = a;
+    fig3d?.setOrbit(a);
+  }
+  stirring = now < seenUntil ? frame(alive) : 0;
 }
+function stir() { if (!stillMotion && !stirring) stirring = frame(alive); }
 
 // 3D: a button turns the person into an unshaded 3D model. The camera stays
 // dead front, where the model matches the drawing exactly, until you drag to
@@ -92,7 +116,7 @@ function fromCentre(e) {
 svg.addEventListener('pointerdown', (e) => {
   if (mode !== '3d' || page !== 'home' || e.button !== 0 || e.target.closest('a, .company')) return;
   e.preventDefault();   // no text selection while turning
-  cancelAnimationFrame(anim);   // catching it stops any coasting
+  cancelFrame(anim);   // catching it stops any coasting
   trick.stop();
   drag = { x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, moved: false, t: performance.now(), wa: 0, wb: 0, wc: 0 };
 });
@@ -100,7 +124,7 @@ window.addEventListener('pointermove', (e) => {
   if (!drag) return;
   if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 4) drag.moved = true;
   if (!drag.moved) { drag.x = e.clientX; drag.y = e.clientY; return; }
-  cancelAnimationFrame(anim);
+  cancelFrame(anim);
   const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
   drag.x = e.clientX; drag.y = e.clientY;
   // How much of this drag goes round the rim (0 near the middle, 1 at the circle).
@@ -272,10 +296,10 @@ function coast(wa, wb, wc) {
     const laps = Math.floor(turned / (Math.PI * 2));
     if (laps > shown) { shown = laps; trick.show(name, laps); }
     excite(Math.max(1, laps));   // the heart races while he spins, faster with each lap
-    if (Math.hypot(wa, wb, wc) > 0.000002) anim = requestAnimationFrame(step);
+    if (Math.hypot(wa, wb, wc) > 0.000002) anim = frame(step);
     else if (shown) { trick.record(name, shown); trick.later(shown); excite(shown); track('spin', { trick: name, turns: shown }); }
   };
-  anim = requestAnimationFrame(step);
+  anim = frame(step);
 }
 window.addEventListener('pointerup', () => {
   // A toss (still moving when let go) coasts; a pause before letting go doesn't.
@@ -309,6 +333,7 @@ async function start3D() {
     if (page !== 'home') fig3d.setCircle(false, true);
     mode = '3d';
     if (page === 'home') document.body.classList.add('is-3d');
+    fontsIn.then(() => fig3d.resize());   // the header can change height as its font arrives, and move the drawing
   } catch {
     mode = '2d';   // no WebGL: the flat drawing it is
   }
@@ -317,7 +342,7 @@ async function start3D() {
 // flat drawing (they match exactly from the front, so the swap is invisible).
 function toFront(over) {
   return new Promise((done) => {
-    cancelAnimationFrame(anim);   // stop any coasting
+    cancelFrame(anim);   // stop any coasting
     trick.later();
     const off = fig3d ? fig3d.offFront() : 0;
     if (off < 1e-4) { done(); return; }
@@ -327,10 +352,10 @@ function toFront(over) {
     const step = (now) => {
       const k = Math.min(1, (now - t0) / ms);
       at(ease(k));
-      if (k < 1) anim = requestAnimationFrame(step);
+      if (k < 1) anim = frame(step);
       else done();
     };
-    anim = requestAnimationFrame(step);
+    anim = frame(step);
   });
 }
 
@@ -339,7 +364,6 @@ function toFront(over) {
 // eases them all home. The same poses drive the drawing and the 3D model.
 const parts = anchors.shapes.filter((s) => !s.ghost);
 let laundry = null;
-let restMod = null;
 
 function applyPoses(poses) {
   poses.forEach((p, i) => {
@@ -358,23 +382,12 @@ function applyPoses(poses) {
 // Clicking the circle can glide the same parts into the letters S, A and M.
 let nameTargets = null;
 
-let layouts = null;
-let layMod = null;
-let career = null;
 let chosen = -1;   // the company open on Career (the newest, until one is picked)
-async function ensureLaundry() {
+function ensureLaundry() {
   if (laundry) return;
-  const [{ createLaundry }, rest, name, lay, car] = await Promise.all([
-    import('./laundry.js'), import('./rest.js'), import('./name.js'), import('./layouts.js'), import('./career.js'),
-  ]);
-  layMod = lay;
-  career = car;
-  restMod = rest;
   laundry = createLaundry(parts, anchors.frame, applyPoses, orbitAt,
     () => (fig3d && document.body.classList.contains('is-3d') ? fig3d.down() : [0, 1]), onGlide);
-  nameTargets = name.nameTargets(parts, anchors.frame);
-  layouts = {
-  };
+  nameTargets = spellName(parts, anchors.frame);
   window.__laundry = laundry;
 }
 
@@ -442,11 +455,18 @@ svg.addEventListener('click', onAreaClick);
 svg.addEventListener('pointermove', onAreaMove);
 
 async function cycle() {
-  await ensureLaundry();
+  ensureLaundry();
   toFront();
   const s = laundry.state;
+  const physics = loadPhysics();   // for the drum, the click after SAM: fetched now, so it's ready by then
   if (s === 'home' || s === 'returning') { laundry.arrange(nameTargets); track('tap', { to: 'sam' }); }
-  else if (s === 'arranged' || s === 'arranging') { laundry.release(); fig3d?.kick(); track('tap', { to: 'laundry' }); }
+  else if (s === 'arranged' || s === 'arranging') {
+    try { await physics; } catch { if (page === 'home') goHome(); return; }   // offline, say: just the man again
+    if (page !== 'home' || laundry.state === 'released') return;   // moved on, or clicked again, meanwhile
+    laundry.release();
+    fig3d?.kick();
+    track('tap', { to: 'laundry' });
+  }
   else { goHome(); track('tap', { to: 'man' }); return; }
   labels();
 }
@@ -555,8 +575,7 @@ function measureCareer(box, ol, k) {
 const layoutFor = (p) => (p === 'career'
   ? layMod.LAYOUTS.career(parts, anchors.frame, career.companies, chosen, careerGeo())
   : p === 'projects' ? (SCRAP ? scrapLayout() : layMod.LAYOUTS.projects(parts, anchors.frame, career.projectNames, viewFor('projects'), shownProjects()))
-  : p === 'project' ? projectLayout()
-  : layouts[p]);
+  : projectLayout());
 
 // A carousel of pictures: the track scrolls sideways (so a swipe works), and
 // the arrows, dots and arrow keys move it one picture at a time.
@@ -862,16 +881,16 @@ function fitWidth() { svg.style.width = `${(svg.viewBox.baseVal.width * unit()).
 function viewBox(to, ms = 900 * PACE) {
   const vb = svg.viewBox.baseVal;
   const from = [vb.x, vb.y, vb.width, vb.height], t0 = performance.now();
-  cancelAnimationFrame(vbAnim);
+  cancelFrame(vbAnim);
   const step = (now) => {
     const k = ms ? Math.min(1, (now - t0) / ms) : 1;
     const v = from.map((f, i) => (f + (to[i] - f) * ease(k)).toFixed(2));
     svg.setAttribute('viewBox', v.join(' '));
     fitWidth();
     fig3d?.resize();
-    if (k < 1) vbAnim = requestAnimationFrame(step);
+    if (k < 1) vbAnim = frame(step);
   };
-  vbAnim = requestAnimationFrame(step);
+  vbAnim = frame(step);
 }
 fitWidth();
 // A new window size re-fits the drawing, and re-lays a section to the new width.
@@ -879,15 +898,25 @@ let refit = 0;
 window.addEventListener('resize', () => {
   clearTimeout(refit);
   refit = setTimeout(() => {
-    if (!layMod) { fitWidth(); return; }
+    if (!laundry) { fitWidth(); return; }
     viewBox(viewFor(page), 0);
-    if (page !== 'home') {
-      const L = layoutFor(page);
-      laundry.arrange(L.poses, 300);
-      drawLabels(L);
-    }
+    if (page !== 'home') relay(300);
   }, 120);
 });
+function relay(ms) {
+  const L = layoutFor(page);
+  laundry.arrange(L.poses, ms);
+  drawLabels(L);
+}
+// A section is laid out on its own text, so it needs the fonts in to measure.
+// They load with the page; on a very slow line, don't hold the page up for them:
+// lay it out as it is, and again once they're in.
+const fontsIn = Promise.all(['700 20px Jost', '400 13px "IBM Plex Mono"'].map((f) => document.fonts.load(f))).catch(() => {});
+async function fontsOrSoon() {
+  let late = true;
+  await Promise.race([fontsIn.then(() => { late = false; }), new Promise((r) => setTimeout(r, 1000))]);
+  if (late) fontsIn.then(() => { if (page !== 'home' && laundry?.state === 'arranged') relay(0); });
+}
 
 // instant: a fresh load or reload lands with everything already in place (Sam):
 // no glide, no fade; only moves between pages animate.
@@ -897,6 +926,7 @@ async function go(next, href, k, instant = false) {
   if (href) { try { history.pushState({ page: next }, '', href); } catch { /* sandboxed preview */ } }
   const prev = page;
   page = next;
+  stir();
   viewed();
   clearTimeout(settle);
   // The old section's text and labels fade out first...
@@ -926,7 +956,11 @@ async function go(next, href, k, instant = false) {
   }
   markNav();
   if (next !== 'home') document.body.classList.remove('is-3d');   // also after a quick hop through home
-  await ensureLaundry();
+  if (instant) {
+    await fontsOrSoon();
+    if (page !== next) return;   // already off somewhere else
+  }
+  ensureLaundry();
   viewBox(viewFor(next), instant ? 0 : undefined);
   if (next === 'career') {
     renderJobs();
@@ -995,7 +1029,7 @@ for (const a of document.querySelectorAll('.home-about a[href^="/"]')) {
     const target = pageOf(href);
     e.preventDefault();
     if (target === 'project') {
-      await ensureLaundry();   // the projects list comes with the parts' layouts
+      ensureLaundry();   // the projects list comes with the parts' layouts
       const k = career.projectSlugs.indexOf(projectFromPath(href));
       if (k >= 0) { openProject(k); return; }
     }
@@ -1025,7 +1059,7 @@ async function openType(t, push = true) {
   markNav();
   clearTimeout(settle);
   pageLabels.classList.remove('is-on');
-  await ensureLaundry();
+  ensureLaundry();
   viewBox(viewFor('projects'));
   if (SCRAP) renderScrap();
   const L = layoutFor('projects');
@@ -1041,16 +1075,15 @@ for (const a of subNav.querySelectorAll('a')) {
 }
 
 // A project's slug, as its index (0 if it isn't one we know).
-async function projectIndex(path) {
-  const { projectSlugs } = await import('./career.js');
-  return Math.max(0, projectSlugs.indexOf(projectFromPath(path)));
+function projectIndex(path) {
+  return Math.max(0, career.projectSlugs.indexOf(projectFromPath(path)));
 }
-window.addEventListener('popstate', async () => {
+window.addEventListener('popstate', () => {
   const p = pageOf(location.pathname);
   const t = typeFromPath(location.pathname);
   if (p === 'projects' && page === 'projects') { openType(t || lastTab, false); return; }
   if (t) ptype = t;
-  go(p, null, p === 'project' ? await projectIndex(location.pathname) : undefined);
+  go(p, null, p === 'project' ? projectIndex(location.pathname) : undefined);
 });
 // Arriving straight at a section (a load or reload): everything is already in
 // place, with no glide or fade-in (Sam). Transitions are switched off until it's laid out.
@@ -1062,31 +1095,19 @@ if (typeFromPath(location.pathname)) ptype = typeFromPath(location.pathname);
 if (ptype !== 'interviews') lastTab = ptype;
 document.body.classList.add('is-landing');
 const landed = () => requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove('is-landing')));
-start3D();
+// The page's first paint comes first; the 3D model a moment after.
+requestAnimationFrame(() => setTimeout(start3D));
+if (stillMotion) placeMoon(orbitAt(0)); else stir();
 trackVisit();
 trackOutbound();
 viewed();
 if (first === 'home') { showPanel('home'); landed(); }
-else if (first === 'project') projectIndex(location.pathname).then((k) => go(first, null, k, true)).then(landed);
-else go(first, null, undefined, true).then(landed);
+else go(first, null, first === 'project' ? projectIndex(location.pathname) : undefined, true).then(landed);
 markNav();
 
 // The hands are drawn over the torso, so where they're eyes on it (We Gotta Go's
 // shape) they sit on top.
 for (const n of svg.querySelectorAll('.body circle.part-hands')) n.parentNode.appendChild(n);
 
-// The heart beats: lub-dub, about once a second, by its radius (a CSS scale
-// would fight the pose transform it carries). The 3D heart keeps the same time
-// (src/heart.js), and races for a few seconds after a spin.
-{
-  const heart = svg.querySelector('.part-heart');
-  const r0 = heart && Number(heart.getAttribute('r'));
-  if (heart && r0 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    // It beats only on the home page; everywhere else it's just a circle, and holds still (Sam).
-    const tick = (now) => { const k = document.body.dataset.page !== 'home' ? 1 : beat(now); heart.setAttribute('r', (r0 * k).toFixed(2)); requestAnimationFrame(tick); };
-    requestAnimationFrame(tick);
-  }
-}
-
 // Lets a test pin the 3D camera: window.__view3d(yaw, pitch).
-window.__view3d = (y, p) => { cancelAnimationFrame(anim); fig3d?.setView(y, p); };
+window.__view3d = (y, p) => { cancelFrame(anim); fig3d?.setView(y, p); };
